@@ -1,226 +1,69 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>KEA FDA / SDA Mock Test Portal</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Kannada:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KEA FDA / SDA Preparation Portal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Kannada:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--navy:#10224f;--blue:#1749d1;--blue2:#2457c5;--bg:#f3f6fc;--ink:#10213f;--muted:#61718f;--line:#d8e1f0;--white:#fff;--green:#11834e;--red:#d22f27;--softblue:#eaf0ff}
-*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);font-family:Inter,"Noto Sans Kannada",sans-serif;font-size:16px;line-height:1.65;color:var(--ink)}
-[lang="kn"],:lang(kn){font-family:"Noto Sans Kannada",Inter,sans-serif}
-header{background:#fff;color:var(--navy);padding:17px max(20px,calc((100% - 1500px)/2));display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);box-shadow:0 2px 10px #10224f08;position:sticky;top:0;z-index:20}
-header strong{font-size:21px;font-weight:800;letter-spacing:-.4px}main{max-width:1500px;margin:28px auto;padding:0 24px}.panel{background:white;border:1px solid var(--line);border-radius:18px;padding:26px;margin:18px 0;box-shadow:0 5px 22px #10224f08}
-h1,h2,h3{margin:0 0 14px;line-height:1.4}h1{font-size:29px;font-weight:800}h2{font-size:22px;font-weight:750}h3{font-size:22px;font-weight:700}p{color:var(--muted)}
-input,textarea,select{width:100%;padding:13px 14px;border:1px solid #cbd6e7;border-radius:10px;font:inherit;margin:6px 0 14px;background:white;color:var(--ink)}textarea{min-height:150px;font-family:ui-monospace,monospace;font-size:13px}
-button{border:0;border-radius:11px;background:var(--blue);color:white;padding:13px 20px;font:600 15px Inter,"Noto Sans Kannada",sans-serif;cursor:pointer;margin:4px 7px 4px 0;transition:.15s}button:hover{filter:brightness(.96);transform:translateY(-1px)}button.secondary{background:#edf2ff;color:#2449b8}button.danger{background:#bd241c}button:disabled{opacity:.42;cursor:not-allowed;transform:none}
-.row{display:flex;gap:14px;flex-wrap:wrap}.row>*{flex:1;min-width:180px}.hidden{display:none!important}.muted{color:var(--muted)}.pill{display:inline-block;background:#e8efff;color:#1749bd;padding:5px 12px;border-radius:99px;font-size:13px;font-weight:700}
-.notice{padding:14px 16px;border-radius:12px;background:#edf3ff;color:#1749bd;margin:12px 0}.error{background:#fff0ef;color:var(--red)}.success{background:#eaf8f0;color:var(--green)}
-.test-card{border:1px solid var(--line);border-radius:15px;padding:20px;margin:14px 0;background:#fff}.question{border:1px solid var(--line);border-radius:18px;padding:26px 28px;margin:18px 0;background:#fff}.question h3{font-size:23px;line-height:1.7;margin:12px 0 18px}.question h3[lang="kn"]{font-size:24px;line-height:1.85;font-weight:700}
-.option{display:block;padding:17px 18px;border:1px solid #d7e1f0;border-radius:14px;margin:12px 0;cursor:pointer;font-size:18px;line-height:1.7;background:#fff;transition:.12s}.option:hover{border-color:#8ca9f5;background:#f8faff}.option:has(input:checked){border:1.5px solid var(--blue);background:#eef3ff}.option input{width:19px;height:19px;margin:0 10px 0 0;vertical-align:middle;accent-color:#1677ff}.option strong{font-weight:750}.option span[lang="kn"]{font-size:18px;display:inline-block;margin-top:3px}
-.topline{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.small{font-size:13px}.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px}.stat{background:#eaf0fa;border:1px solid #e3eaf5;border-radius:15px;padding:19px}.stat b{font-size:29px;display:block;color:var(--navy)}
-table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:13px;border-bottom:1px solid var(--line);font-size:14px}th{color:#52627d;background:#f8faff}footer{text-align:center;padding:30px;color:var(--muted);font-size:12px}
-#testRunner{padding:26px}#timer{font-size:16px;padding:8px 16px}#qProgress{font-size:15px;font-weight:650}#submitBtn{margin-top:16px}
-@media(max-width:700px){header{align-items:flex-start;flex-direction:column;position:static}header strong{font-size:18px}main{margin:14px auto;padding:0 12px}.panel{padding:17px;border-radius:14px}.question{padding:18px 15px}.question h3,.question h3[lang="kn"]{font-size:19px}.option{font-size:16px;padding:13px}.option span[lang="kn"]{font-size:16px}}
-</style>
-</head>
+:root{--navy:#102b4e;--blue:#1769aa;--blue2:#eaf4ff;--bg:#f4f7fb;--ink:#1d2939;--muted:#667085;--line:#e4eaf1;--green:#16834a;--red:#c0392b;--gold:#f3b43f;--white:#fff;--shadow:0 8px 28px rgba(16,43,78,.07)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 Inter,'Noto Sans Kannada',sans-serif} [lang=kn],.kn{font-family:'Noto Sans Kannada',sans-serif}
+header{height:68px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 max(20px,calc((100% - 1240px)/2));position:sticky;top:0;z-index:20}.brand{display:flex;align-items:center;gap:12px;font-weight:800;color:var(--navy);font-size:17px}.brandmark{width:38px;height:38px;border-radius:11px;background:var(--navy);color:#fff;display:grid;place-items:center;font-weight:800}.header-right{display:flex;align-items:center;gap:14px;color:var(--muted);font-size:13px}
+main{max-width:1240px;margin:28px auto;padding:0 20px}.hidden{display:none!important}.panel{background:#fff;border:1px solid var(--line);border-radius:15px;padding:22px;box-shadow:var(--shadow);margin-bottom:18px}h1,h2,h3,p{margin-top:0}h1{font-size:27px;line-height:1.25;color:var(--navy);margin-bottom:8px}h2{font-size:19px;color:var(--navy);margin-bottom:14px}h3{font-size:18px;line-height:1.55}.muted{color:var(--muted)}.small{font-size:12px}.pill{display:inline-flex;align-items:center;background:var(--blue2);color:var(--blue);padding:5px 10px;border-radius:30px;font-size:12px;font-weight:700}
+button,input,select,textarea{font:inherit}button{border:0;border-radius:9px;background:var(--blue);color:#fff;padding:11px 17px;font-weight:700;cursor:pointer;transition:.15s}button:hover{filter:brightness(.95);transform:translateY(-1px)}button:disabled{opacity:.45;cursor:not-allowed;transform:none}.secondary{background:#edf2f7;color:#344054}.outline{background:#fff;color:var(--blue);border:1px solid #b8d3eb}.danger{background:var(--red)}input,select,textarea{width:100%;padding:12px;border:1px solid #cfd8e3;border-radius:9px;background:#fff;margin:5px 0 13px}textarea{min-height:130px;font:13px ui-monospace,monospace}.row{display:flex;gap:12px;flex-wrap:wrap}.row>*{flex:1;min-width:180px}.notice{padding:12px 14px;border-radius:10px;background:#edf6ff;color:#155b91;margin:12px 0}.error{background:#fff0ef;color:var(--red)}.success{background:#eaf8ef;color:var(--green)}
+#loginPanel{max-width:600px;margin:7vh auto}.login-head{padding:10px 0 20px}.login-mark{width:54px;height:54px;background:var(--navy);border-radius:15px;color:white;display:grid;place-items:center;font-size:22px;font-weight:800;margin-bottom:16px}
+.welcome{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:22px}.welcome p{margin:5px 0 0;color:var(--muted)}.dash-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:20px 0}.dash-tile{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px;text-align:left;box-shadow:var(--shadow);color:var(--ink);min-height:126px}.dash-tile .ico{width:38px;height:38px;border-radius:10px;background:var(--blue2);color:var(--blue);display:grid;place-items:center;font-size:19px;margin-bottom:12px}.dash-tile b{display:block;font-size:15px;color:var(--navy)}.dash-tile span{font-size:12px;color:var(--muted)}.section-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:15px}.tabs{display:flex;gap:7px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:12px;margin-bottom:18px}.tab{background:transparent;color:#475467;padding:9px 13px}.tab.active{background:var(--navy);color:#fff}.test-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}.test-card{border:1px solid var(--line);border-radius:13px;padding:18px;background:#fff}.test-card h3{font-size:16px;margin:10px 0 5px}.test-meta{display:flex;gap:12px;flex-wrap:wrap;color:var(--muted);font-size:12px;margin:13px 0}.test-card button{width:100%}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.stat{background:#f8fafc;border:1px solid var(--line);border-radius:12px;padding:15px}.stat b{display:block;font-size:25px;color:var(--navy)}.stat span{font-size:12px;color:var(--muted)}
+.exam-top{display:flex;justify-content:space-between;align-items:center;gap:14px;border-bottom:1px solid var(--line);padding-bottom:16px;margin-bottom:18px}.timer{background:#fff4e5;color:#9a5700;border:1px solid #f5d7a5;border-radius:9px;padding:9px 15px;font-weight:800;font-variant-numeric:tabular-nums}.exam-layout{display:grid;grid-template-columns:minmax(0,1fr) 265px;gap:18px}.question-box{border:1px solid var(--line);border-radius:13px;padding:24px;background:#fff}.q-label{color:var(--blue);font-weight:800;font-size:13px;margin-bottom:14px}.q-en{font-size:19px;font-weight:700;line-height:1.5;margin:0 0 12px;color:#172b45}.q-kn{font-family:'Noto Sans Kannada',sans-serif;font-size:19px;font-weight:600;line-height:1.8;padding:13px 15px;background:#f7faff;border-left:3px solid var(--blue);border-radius:7px;margin:14px 0 20px}.option{display:flex;align-items:flex-start;gap:12px;padding:14px 15px;border:1px solid #dce4ed;border-radius:10px;margin:10px 0;cursor:pointer;transition:.12s}.option:hover{border-color:#8bb8df;background:#f8fbff}.option.selected{border:2px solid var(--blue);background:#edf6ff;padding:13px 14px}.opt-letter{width:28px;height:28px;flex:0 0 28px;border-radius:7px;background:#edf2f7;display:grid;place-items:center;font-weight:800;color:#344054}.option.selected .opt-letter{background:var(--blue);color:#fff}.opt-text{font-size:15px;line-height:1.55}.opt-kn{display:block;font-family:'Noto Sans Kannada',sans-serif;color:#475467;margin-top:4px;line-height:1.65}.exam-actions{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:18px}.palette{background:#fff;border:1px solid var(--line);border-radius:13px;padding:17px;height:max-content;position:sticky;top:88px}.palette h3{font-size:15px;margin-bottom:12px}.palette-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}.qnum{padding:0;height:36px;border-radius:8px;background:#eef2f6;color:#344054;font-size:12px}.qnum.answered{background:#16834a;color:#fff}.qnum.current{outline:3px solid #9ac5e9;outline-offset:1px}.qnum.review{background:#f3b43f;color:#473000}.legend{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:15px;font-size:11px;color:var(--muted)}.legend i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:5px}.exam-foot{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}.history-table{width:100%;border-collapse:collapse}.history-table th,.history-table td{text-align:left;padding:12px;border-bottom:1px solid var(--line);font-size:13px}.admin-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}.empty{padding:28px;text-align:center;color:var(--muted);border:1px dashed #ccd6e2;border-radius:12px}
+@media(max-width:850px){.dash-grid{grid-template-columns:repeat(2,1fr)}.exam-layout{grid-template-columns:1fr}.palette{position:static;order:-1}.palette-grid{grid-template-columns:repeat(10,1fr)}.admin-grid{grid-template-columns:1fr}}
+@media(max-width:560px){header{padding:0 14px}.header-right #userBadge{display:none}main{padding:0 12px;margin:18px auto}.panel{padding:16px}.dash-grid{gap:9px}.dash-tile{padding:13px;min-height:112px}.test-grid{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}.welcome{align-items:flex-start}.q-en,.q-kn{font-size:17px}.question-box{padding:16px}.palette-grid{grid-template-columns:repeat(6,1fr)}.exam-top{align-items:flex-start}}
+</style></head>
 <body>
-<header><strong>KEA FDA / SDA Mock Test Portal</strong><span id="userBadge" class="small">Practice • Progress • Performance</span></header>
+<header><div class="brand"><div class="brandmark">K</div><span>KEA FDA / SDA <span class="muted" style="font-weight:500">Preparation Portal</span></span></div><div class="header-right"><span id="userBadge">Practice • Progress • Performance</span><button id="logoutBtn" class="secondary hidden">Sign out</button></div></header>
 <main>
-<section id="loginPanel" class="panel">
-<h1>Welcome</h1><p>Sign in to access your mock tests and performance dashboard.</p>
-<div class="row"><div><label>Email</label><input id="email" type="email" autocomplete="username" placeholder="Enter registered email"></div><div><label>Password</label><input id="password" type="password" autocomplete="current-password" placeholder="Password"></div></div>
-<button id="loginBtn">Sign in</button><div id="loginMsg" class="notice hidden"></div>
-<p class="small">Accounts are created by the portal administrator. If you cannot sign in, ask the administrator to check your Supabase account.</p>
-</section>
-
-<section id="appPanel" class="hidden">
-<div class="panel topline"><div><h1 id="welcome">Dashboard</h1><span id="rolePill" class="pill"></span></div><button class="secondary" id="logoutBtn">Sign out</button></div>
-
+<section id="loginPanel" class="panel"><div class="login-head"><div class="login-mark">K</div><h1>Welcome back</h1><p class="muted">Sign in to continue your KEA FDA / SDA preparation.</p></div><label>Email address</label><input id="email" type="email" autocomplete="username" placeholder="Enter registered email"><label>Password</label><input id="password" type="password" autocomplete="current-password" placeholder="Enter password"><button id="loginBtn" style="width:100%">Sign in to your account</button><div id="loginMsg" class="notice hidden"></div><p class="small muted" style="margin:15px 0 0">Accounts are created by the portal administrator.</p></section>
+<section id="appPanel" class="hidden"><div class="welcome"><div><h1 id="welcome">Good evening!</h1><p>Your preparation dashboard</p></div><span id="rolePill" class="pill"></span></div>
 <section id="studentView" class="hidden">
-<div class="panel"><h2>Available mock tests</h2><div id="testList"><p>Loading tests…</p></div></div>
-<div class="panel hidden" id="testRunner">
-<div class="topline"><div><h2 id="runTitle">Mock test</h2><span id="runMeta" class="muted small"></span></div><span class="pill" id="timer">--:--</span></div>
-<div id="questionArea"></div>
-<div class="topline"><button class="secondary" id="prevBtn">Previous</button><span id="qProgress" class="muted small"></span><button id="nextBtn">Next</button></div>
-<button class="danger" id="submitBtn">Submit test</button><div id="runMsg" class="notice hidden"></div>
-</div>
-<div class="panel"><h2>My test history</h2><div id="history"></div></div>
+<div class="dash-grid"><button class="dash-tile" data-view="papers"><div class="ico">▤</div><b>Previous Papers</b><span>Practice paper-wise questions</span></button><button class="dash-tile" data-view="mocks"><div class="ico">◷</div><b>Mock Tests</b><span>Attempt timed examinations</span></button><button class="dash-tile" data-view="subjects"><div class="ico">▦</div><b>Subject Practice</b><span>Choose a subject and practise</span></button><button class="dash-tile" data-view="mistakes"><div class="ico">✓</div><b>My Performance</b><span>Review attempts and progress</span></button></div>
+<div class="panel"><div class="section-head"><div><h2 id="catalogTitle">Available practice papers</h2><p class="muted small" id="catalogSub">Choose a paper to begin.</p></div><span class="pill" id="testCount">Loading…</span></div><div class="tabs"><button class="tab active" data-tab="all">All tests</button><button class="tab" data-tab="papers">Previous papers</button><button class="tab" data-tab="mocks">Mock tests</button><button class="tab" data-tab="subjects">Subject practice</button></div><div id="testList" class="test-grid"><p>Loading tests…</p></div></div>
+<div class="panel"><div class="section-head"><h2>My recent attempts</h2><span class="small muted">Your saved progress</span></div><div id="history"></div></div>
 <div class="panel hidden" id="resultPanel"><h2>Test result</h2><div id="resultContent"></div></div>
+<div class="panel hidden" id="reviewPanel"><h2>Answer review</h2><div id="reviewContent"></div></div>
 </section>
-
-<section id="adminView" class="hidden">
-<div class="panel"><h2>Admin dashboard</h2><p>Create a test, add bilingual questions with answer keys, then publish it for Sushma.</p>
-<label>Test title</label><input id="newTitle" placeholder="Example: FDA/SDA Full Mock Test 01">
-<label>Description</label><input id="newDescription" placeholder="Paper 1 / Paper 2 / Full mock">
-<div class="row"><div><label>Duration (minutes)</label><input id="newDuration" type="number" min="1" value="120"></div><div><label>Total marks</label><input id="newMarks" type="number" min="1" value="100"></div></div>
-<button id="createTestBtn">Create draft test</button><div id="adminMsg" class="notice hidden"></div>
-</div>
-<div class="panel"><h2>Add questions to a draft</h2><label>Select draft test</label><select id="draftSelect"><option value="">Loading drafts…</option></select>
-<p class="small">Paste a JSON array. Each question needs subject, question_en, options_en (A–D), correct_option. Kannada text and explanations are optional. Example:</p>
-<textarea id="questionJson" spellcheck="false" placeholder='[
-  {
-    "subject":"General Knowledge",
-    "question_en":"Which is the capital of Karnataka?",
-    "question_kn":"ಕರ್ನಾಟಕದ ರಾಜಧಾನಿ ಯಾವುದು?",
-    "options_en":{"A":"Mysuru","B":"Bengaluru","C":"Hubballi","D":"Mangaluru"},
-    "options_kn":{"A":"ಮೈಸೂರು","B":"ಬೆಂಗಳೂರು","C":"ಹುಬ್ಬಳ್ಳಿ","D":"ಮಂಗಳೂರು"},
-    "correct_option":"B",
-    "explanation_en":"Bengaluru is the capital of Karnataka.",
-    "explanation_kn":"ಬೆಂಗಳೂರು ಕರ್ನಾಟಕದ ರಾಜಧಾನಿ."
-  }
-]'></textarea>
-<button id="addQuestionsBtn">Add questions and answer keys</button>
-<button class="secondary" id="refreshDraftsBtn">Refresh drafts</button>
-</div>
-<div class="panel"><h2>Manage tests</h2><div id="adminTests"></div></div>
-<div class="panel"><h2>Student performance</h2><div id="adminResults"></div></div>
+<section id="testRunner" class="panel hidden"><div class="exam-top"><div><span class="pill">KEA PRACTICE EXAM</span><h2 id="runTitle" style="margin:9px 0 2px">Mock test</h2><span id="runMeta" class="small muted"></span></div><div class="timer" id="timer">--:--</div></div><div class="exam-layout"><div><div id="questionArea"></div><div class="exam-actions"><button class="secondary" id="prevBtn">← Previous</button><span class="muted small" id="qProgress"></span><button id="nextBtn">Save & Next →</button></div><div class="exam-foot"><button class="outline" id="markBtn">☆ Mark for review</button><button class="danger" id="submitBtn">Submit test</button></div><div id="runMsg" class="notice hidden"></div></div><aside class="palette"><h3>Question Palette</h3><div id="paletteGrid" class="palette-grid"></div><div class="legend"><span><i style="background:#16834a"></i>Answered</span><span><i style="background:#eef2f6;border:1px solid #ccd5df"></i>Not answered</span><span><i style="background:#f3b43f"></i>Review</span><span><i style="background:#fff;border:2px solid #9ac5e9"></i>Current</span></div><p class="small muted" id="paletteSummary" style="margin:14px 0 0"></p></aside></div></section>
 </section>
-</section>
-</main>
-<footer>KEA FDA / SDA practice portal • Your progress is saved online</footer>
-
+<section id="adminView" class="hidden"><div class="panel"><h2>Admin dashboard</h2><p class="muted">Create practice tests, add bilingual questions and publish them for students.</p><div class="admin-grid"><div><label>Test title</label><input id="newTitle" placeholder="KEA FDA/SDA – Paper 1 General Knowledge"><label>Description</label><input id="newDescription" placeholder="Paper 1 / Paper 2 / Subject practice"><div class="row"><div><label>Duration (minutes)</label><input id="newDuration" type="number" min="1" value="120"></div><div><label>Total marks</label><input id="newMarks" type="number" min="1" value="100"></div></div><button id="createTestBtn">Create draft test</button></div><div><label>Select draft test</label><select id="draftSelect"><option value="">Loading drafts…</option></select><label>Questions JSON</label><textarea id="questionJson" spellcheck="false" placeholder='Paste bilingual question JSON array here'></textarea><button id="addQuestionsBtn">Add questions and answer keys</button><button class="secondary" id="refreshDraftsBtn">Refresh drafts</button></div></div><div id="adminMsg" class="notice hidden"></div></div><div class="panel"><h2>Manage tests</h2><div id="adminTests"></div></div><div class="panel"><h2>Student performance</h2><div id="adminResults"></div></div></section>
+</section></main><footer class="small muted" style="text-align:center;padding:25px">KEA FDA / SDA practice portal • Your progress is saved online</footer>
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
-
-const SUPABASE_URL = 'https://fjjktwdawzicfumemwwu.supabase.co';
-const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_oGnZGT6eQXLDY3AfdDWPyw_V2J6ghKX';
-const db = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
-
-const $ = id => document.getElementById(id);
-let currentUser=null, profile=null, activeAttempt=null, activeQuestions=[], questionIndex=0, timerHandle=null, secondsLeft=0;
-const showMsg=(id,msg,error=false)=>{const el=$(id);el.textContent=msg;el.classList.remove('hidden','error','success');el.classList.add(error?'error':'success')};
-const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const opts=o=>Array.isArray(o)?Object.fromEntries(o.map((v,i)=>[String.fromCharCode(65+i),v])):(o||{});
+const SUPABASE_URL='https://fjjktwdawzicfumemwwu.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY='sb_publishable_oGnZGT6eQXLDY3AfdDWPyw_V2J6ghKX';
+const db=createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);const $=id=>document.getElementById(id);
+let currentUser=null,profile=null,activeAttempt=null,activeQuestions=[],questionIndex=0,timerHandle=null,secondsLeft=0,currentTest=null,answers={},marked=new Set(),allTests=[],activeFilter='all';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));const opts=o=>Array.isArray(o)?Object.fromEntries(o.map((v,i)=>[String.fromCharCode(65+i),v])):(o||{});
+const showMsg=(id,msg,error=false)=>{const e=$(id);e.textContent=msg;e.classList.remove('hidden','error','success');e.classList.add(error?'error':'success')};
 async function getProfile(){const {data,error}=await db.from('profiles').select('*').eq('id',currentUser.id).single();if(error)throw error;return data}
-async function boot(){
- const {data:{session}}=await db.auth.getSession();
- if(session){currentUser=session.user;await loadApp()}else{$('loginPanel').classList.remove('hidden');$('appPanel').classList.add('hidden')}
-}
-async function loadApp(){
- profile=await getProfile();
- $('loginPanel').classList.add('hidden');$('appPanel').classList.remove('hidden');
- $('welcome').textContent=profile.display_name||currentUser.email;
- $('rolePill').textContent=profile.role.toUpperCase();
- $('userBadge').textContent=currentUser.email;
- if(profile.role==='admin'){$('adminView').classList.remove('hidden');$('studentView').classList.add('hidden');await loadAdmin()}
- else{$('studentView').classList.remove('hidden');$('adminView').classList.add('hidden');await loadStudent()}
-}
-$('loginBtn').onclick=async()=>{
- $('loginMsg').classList.add('hidden');
- const {data,error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});
- if(error){showMsg('loginMsg',error.message,true);return}
- currentUser=data.user;try{await loadApp()}catch(e){showMsg('loginMsg','Could not load profile: '+e.message,true)}
-};
-$('logoutBtn').onclick=async()=>{if(timerHandle)clearInterval(timerHandle);await db.auth.signOut();location.reload()};
-db.auth.onAuthStateChange((_event,session)=>{if(!session){currentUser=null}});
-async function loadStudent(){
- const {data:tests,error}=await db.from('mock_tests').select('*').eq('is_published',true).order('created_at',{ascending:false});
- if(error){$('testList').textContent=error.message;return}
- $('testList').innerHTML=tests.length?tests.map(t=>`<div class="test-card"><div class="topline"><strong>${esc(t.title)}</strong><span class="pill">${t.duration_minutes} min</span></div><p>${esc(t.description||'')} • ${t.total_marks??'—'} marks</p><button data-start="${t.id}">Start test</button></div>`).join(''):'<p>No published tests yet. Please check again later.</p>';
- $('testList').querySelectorAll('[data-start]').forEach(b=>b.onclick=()=>startTest(b.dataset.start));
- await loadHistory();
-}
-async function loadHistory(){
- const {data,error}=await db.from('test_attempts').select('id,test_id,status,score,correct_count,wrong_count,unanswered_count,completed_at,created_at,mock_tests(title)').eq('user_id',currentUser.id).order('created_at',{ascending:false});
- if(error){$('history').textContent=error.message;return}
- $('history').innerHTML=data.length?`<table><thead><tr><th>Test</th><th>Status</th><th>Score</th><th>Completed</th></tr></thead><tbody>${data.map(a=>`<tr><td>${esc(a.mock_tests?.title||'Mock test')}</td><td>${esc(a.status)}</td><td>${a.status==='completed'?`${a.score}`:'—'}</td><td>${a.completed_at?new Date(a.completed_at).toLocaleString():'—'}</td></tr>`).join('')}</tbody></table>`:'<p>No attempts yet.</p>';
-}
-async function startTest(testId){
- const {data:questions,error:qerr}=await db.from('questions').select('id,test_id,subject,question_number,question_en,question_kn,options_en,options_kn').eq('test_id',testId).order('question_number');
- if(qerr){alert(qerr.message);return}if(!questions.length){alert('This test has no questions yet.');return}
- const {data:attempt,error}=await db.from('test_attempts').insert({user_id:currentUser.id,test_id:testId,status:'started'}).select().single();
- if(error){alert(error.message);return}
- activeAttempt=attempt;activeQuestions=questions;questionIndex=0;
- const {data:test}=await db.from('mock_tests').select('*').eq('id',testId).single();
- $('testRunner').classList.remove('hidden');$('runTitle').textContent=test.title;$('runMeta').textContent=`${questions.length} questions • ${test.duration_minutes} minutes`;
- secondsLeft=(test.duration_minutes||60)*60;startTimer();renderQuestion();window.scrollTo({top:$('testRunner').offsetTop,behavior:'smooth'});
-}
-function startTimer(){if(timerHandle)clearInterval(timerHandle);updateTimer();timerHandle=setInterval(()=>{secondsLeft--;updateTimer();if(secondsLeft<=0){clearInterval(timerHandle);submitTest(true)}},1000)}
-function updateTimer(){$('timer').textContent=`${Math.floor(Math.max(0,secondsLeft)/60).toString().padStart(2,'0')}:${(Math.max(0,secondsLeft)%60).toString().padStart(2,'0')}`}
-async function saveCurrent(){
- const q=activeQuestions[questionIndex],selected=document.querySelector('input[name="answer"]:checked')?.value??null;
- const {error}=await db.from('attempt_answers').upsert({attempt_id:activeAttempt.id,question_id:q.id,selected_option:selected},{onConflict:'attempt_id,question_id'});
- if(error)throw error;
-}
-async function renderQuestion(){
- const q=activeQuestions[questionIndex];
- const {data:ans}=await db.from('attempt_answers').select('selected_option').eq('attempt_id',activeAttempt.id).eq('question_id',q.id).maybeSingle();
- const en=opts(q.options_en),kn=opts(q.options_kn);
- $('questionArea').innerHTML=`<div class="question"><span class="pill">${esc(q.subject)}</span><p class="muted">Question ${questionIndex+1} of ${activeQuestions.length}</p><h3>${esc(q.question_en)}</h3>${q.question_kn?`<h3 lang="kn">${esc(q.question_kn)}</h3>`:''}${Object.entries(en).map(([k,v])=>`<label class="option"><input type="radio" name="answer" value="${esc(k)}" ${ans?.selected_option===k?'checked':''}><strong>${esc(k)}.</strong> ${esc(v)}${kn[k]?`<br><span lang="kn">${esc(kn[k])}</span>`:''}</label>`).join('')}</div>`;
- $('qProgress').textContent=`${questionIndex+1} / ${activeQuestions.length}`;
- $('prevBtn').disabled=questionIndex===0;$('nextBtn').textContent=questionIndex===activeQuestions.length-1?'Review answers':'Next';
-}
-$('prevBtn').onclick=async()=>{try{await saveCurrent();questionIndex--;await renderQuestion()}catch(e){showMsg('runMsg',e.message,true)}};
-$('nextBtn').onclick=async()=>{try{await saveCurrent();if(questionIndex<activeQuestions.length-1)questionIndex++;else{const {data}=await db.from('attempt_answers').select('question_id,selected_option').eq('attempt_id',activeAttempt.id);const answered=new Set((data||[]).filter(x=>x.selected_option).map(x=>x.question_id));showMsg('runMsg',`${answered.size} answered • ${activeQuestions.length-answered.size} unanswered. Press Submit test when ready.`)}await renderQuestion()}catch(e){showMsg('runMsg',e.message,true)}};
-$('submitBtn').onclick=()=>submitTest(false);
-async function submitTest(auto){
- if(!activeAttempt)return;
- if(!auto&&!confirm('Submit this test now? You cannot change answers after submission.'))return;
- try{await saveCurrent();if(timerHandle)clearInterval(timerHandle);
- const {data,error}=await db.rpc('submit_mock_test',{p_attempt_id:activeAttempt.id});
- if(error)throw error;
- $('testRunner').classList.add('hidden');$('resultPanel').classList.remove('hidden');
- $('resultContent').innerHTML=`<div class="stats"><div class="stat"><span class="muted">Score</span><b>${data.score}/${data.total_questions}</b></div><div class="stat"><span class="muted">Correct</span><b>${data.correct}</b></div><div class="stat"><span class="muted">Wrong</span><b>${data.wrong}</b></div><div class="stat"><span class="muted">Unanswered</span><b>${data.unanswered}</b></div></div><p>${auto?'Time is up. Your test was submitted automatically.':'Your test has been submitted successfully.'}</p>`;
- activeAttempt=null;await loadHistory();
- }catch(e){showMsg('runMsg','Submission failed: '+e.message,true)}
-}
-async function loadAdmin(){
- await refreshDrafts();await loadAdminTests();await loadAdminResults();
-}
-$('createTestBtn').onclick=async()=>{
- const title=$('newTitle').value.trim();if(!title){showMsg('adminMsg','Enter a test title.',true);return}
- const {data,error}=await db.from('mock_tests').insert({title,description:$('newDescription').value.trim(),duration_minutes:Number($('newDuration').value),total_marks:Number($('newMarks').value),is_published:false}).select().single();
- if(error){showMsg('adminMsg',error.message,true);return}
- $('newTitle').value='';$('newDescription').value='';showMsg('adminMsg','Draft test created. Add questions below.');await refreshDrafts();await loadAdminTests();
-};
-async function refreshDrafts(){
- const {data,error}=await db.from('mock_tests').select('id,title').eq('is_published',false).order('created_at',{ascending:false});
- if(error){$('draftSelect').innerHTML=`<option>${esc(error.message)}</option>`;return}
- $('draftSelect').innerHTML='<option value="">Choose a draft test</option>'+data.map(t=>`<option value="${t.id}">${esc(t.title)}</option>`).join('');
-}
+async function boot(){const {data:{session}}=await db.auth.getSession();if(session){currentUser=session.user;await loadApp()}else $('loginPanel').classList.remove('hidden')}
+async function loadApp(){profile=await getProfile();$('loginPanel').classList.add('hidden');$('appPanel').classList.remove('hidden');$('welcome').textContent=`Welcome, ${profile.display_name||currentUser.email}`;$('rolePill').textContent=profile.role.toUpperCase();$('userBadge').textContent=currentUser.email;$('logoutBtn').classList.remove('hidden');if(profile.role==='admin'){$('adminView').classList.remove('hidden');$('studentView').classList.add('hidden');await loadAdmin()}else{$('studentView').classList.remove('hidden');$('adminView').classList.add('hidden');await loadStudent()}}
+$('loginBtn').onclick=async()=>{const {data,error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error){showMsg('loginMsg',error.message,true);return}currentUser=data.user;try{await loadApp()}catch(e){showMsg('loginMsg','Could not load profile: '+e.message,true)}};
+$('logoutBtn').onclick=async()=>{if(timerHandle)clearInterval(timerHandle);await db.auth.signOut();location.reload()};db.auth.onAuthStateChange((_e,s)=>{if(!s)currentUser=null});
+async function loadStudent(){const {data,error}=await db.from('mock_tests').select('*').eq('is_published',true).order('created_at',{ascending:false});if(error){$('testList').textContent=error.message;return}allTests=data||[];$('testCount').textContent=`${allTests.length} available`;renderCatalog();await loadHistory()}
+function testKind(t){const s=((t.title||'')+' '+(t.description||'')).toLowerCase();if(/previous|year|paper|question paper/.test(s))return'papers';if(/subject|topic|practice/.test(s))return'subjects';return'mocks'}
+function renderCatalog(){let list=allTests;if(activeFilter!=='all')list=list.filter(t=>testKind(t)===activeFilter);$('testList').innerHTML=list.length?list.map(t=>`<article class="test-card"><span class="pill">${testKind(t)==='papers'?'PREVIOUS PAPER':testKind(t)==='subjects'?'SUBJECT PRACTICE':'MOCK TEST'}</span><h3>${esc(t.title)}</h3><p class="muted small">${esc(t.description||'KEA FDA / SDA practice')}</p><div class="test-meta"><span>◷ ${t.duration_minutes} minutes</span><span>▤ ${t.total_marks??'—'} marks</span></div><button data-start="${t.id}">Start practice →</button></article>`).join(''):'<div class="empty" style="grid-column:1/-1">No tests in this section yet. Your administrator can publish tests here.</div>';$('testList').querySelectorAll('[data-start]').forEach(b=>b.onclick=()=>startTest(b.dataset.start))}
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{activeFilter=b.dataset.tab;document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===b));renderCatalog()});document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{const v=b.dataset.view;activeFilter=v==='mistakes'?'all':v;document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x.dataset.tab===activeFilter));renderCatalog();if(v==='mistakes')$('history').scrollIntoView({behavior:'smooth'});else $('catalogTitle').scrollIntoView({behavior:'smooth'})});
+async function loadHistory(){const {data,error}=await db.from('test_attempts').select('id,test_id,status,score,correct_count,wrong_count,unanswered_count,completed_at,created_at,mock_tests(title)').eq('user_id',currentUser.id).order('created_at',{ascending:false});if(error){$('history').textContent=error.message;return}const rows=data||[];$('history').innerHTML=rows.length?`<table class="history-table"><thead><tr><th>Test</th><th>Status</th><th>Score</th><th>Correct / Wrong / Blank</th><th>Completed</th></tr></thead><tbody>${rows.map(a=>`<tr><td>${esc(a.mock_tests?.title||'Practice test')}</td><td>${esc(a.status)}</td><td>${a.status==='completed'?a.score:'—'}</td><td>${a.status==='completed'?`${a.correct_count??0} / ${a.wrong_count??0} / ${a.unanswered_count??0}`:'—'}</td><td>${a.completed_at?new Date(a.completed_at).toLocaleString():'—'}</td></tr>`).join('')}</tbody></table>`:'<div class="empty">You have not attempted a test yet. Start your first practice test above.</div>'}
+async function startTest(id){const {data:qs,error}=await db.from('questions').select('id,test_id,subject,question_number,question_en,question_kn,options_en,options_kn').eq('test_id',id).order('question_number');if(error){alert(error.message);return}if(!qs?.length){alert('This test has no questions yet.');return}const {data:attempt,error:ae}=await db.from('test_attempts').insert({user_id:currentUser.id,test_id:id,status:'started'}).select().single();if(ae){alert(ae.message);return}const {data:t}=await db.from('mock_tests').select('*').eq('id',id).single();activeAttempt=attempt;activeQuestions=qs;currentTest=t;answers={};marked=new Set();questionIndex=0;$('studentView').classList.add('hidden');$('testRunner').classList.remove('hidden');$('runTitle').textContent=t.title;$('runMeta').textContent=`${qs.length} questions • ${t.total_marks??qs.length} marks • ${t.duration_minutes} minutes`;secondsLeft=(t.duration_minutes||60)*60;await loadSavedAnswers();startTimer();await renderQuestion();window.scrollTo({top:0,behavior:'smooth'})}
+async function loadSavedAnswers(){const {data}=await db.from('attempt_answers').select('question_id,selected_option').eq('attempt_id',activeAttempt.id);(data||[]).forEach(a=>{if(a.selected_option)answers[a.question_id]=a.selected_option})}
+function startTimer(){if(timerHandle)clearInterval(timerHandle);updateTimer();timerHandle=setInterval(()=>{secondsLeft--;updateTimer();if(secondsLeft<=0){clearInterval(timerHandle);submitTest(true)}},1000)}function updateTimer(){$('timer').textContent=`${Math.floor(Math.max(0,secondsLeft)/60).toString().padStart(2,'0')}:${(Math.max(0,secondsLeft)%60).toString().padStart(2,'0')}`}
+async function saveAnswer(){const q=activeQuestions[questionIndex];const selected=document.querySelector('input[name="answer"]:checked')?.value??answers[q.id]??null;if(selected)answers[q.id]=selected;const {error}=await db.from('attempt_answers').upsert({attempt_id:activeAttempt.id,question_id:q.id,selected_option:selected},{onConflict:'attempt_id,question_id'});if(error)throw error}
+async function renderQuestion(){const q=activeQuestions[questionIndex],en=opts(q.options_en),kn=opts(q.options_kn);$('questionArea').innerHTML=`<div class="question-box"><div class="q-label">${esc(q.subject||'GENERAL KNOWLEDGE')} &nbsp; • &nbsp; QUESTION ${questionIndex+1} OF ${activeQuestions.length}</div><p class="q-en">${esc(q.question_en)}</p>${q.question_kn?`<div class="q-kn" lang="kn">${esc(q.question_kn)}</div>`:''}<div>${Object.entries(en).map(([k,v])=>`<label class="option ${answers[q.id]===k?'selected':''}" data-option="${esc(k)}"><span class="opt-letter">${esc(k)}</span><span class="opt-text">${esc(v)}${kn[k]?`<span class="opt-kn" lang="kn">${esc(kn[k])}</span>`:''}</span><input type="radio" name="answer" value="${esc(k)}" ${answers[q.id]===k?'checked':''} style="display:none"></label>`).join('')}</div></div>`;$('questionArea').querySelectorAll('[data-option]').forEach(el=>el.onclick=()=>{const val=el.dataset.option;answers[q.id]=val;$('questionArea').querySelectorAll('.option').forEach(x=>x.classList.toggle('selected',x===el));el.querySelector('input').checked=true;renderPalette()});$('qProgress').textContent=`Question ${questionIndex+1} / ${activeQuestions.length}`;$('prevBtn').disabled=questionIndex===0;$('nextBtn').textContent=questionIndex===activeQuestions.length-1?'Review answers →':'Save & Next →';$('markBtn').textContent=marked.has(q.id)?'★ Marked for review':'☆ Mark for review';renderPalette()}
+function renderPalette(){const q=activeQuestions[questionIndex];$('paletteGrid').innerHTML=activeQuestions.map((x,i)=>`<button class="qnum ${answers[x.id]?'answered':''} ${marked.has(x.id)?'review':''} ${i===questionIndex?'current':''}" data-q="${i}">${i+1}</button>`).join('');$('paletteGrid').querySelectorAll('[data-q]').forEach(b=>b.onclick=async()=>{try{await saveAnswer();questionIndex=Number(b.dataset.q);await renderQuestion()}catch(e){showMsg('runMsg',e.message,true)}});const n=Object.keys(answers).filter(k=>answers[k]).length;$('paletteSummary').textContent=`${n} answered • ${activeQuestions.length-n} unanswered • ${marked.size} for review`}
+$('prevBtn').onclick=async()=>{try{await saveAnswer();questionIndex--;await renderQuestion()}catch(e){showMsg('runMsg',e.message,true)}};$('nextBtn').onclick=async()=>{try{await saveAnswer();if(questionIndex<activeQuestions.length-1){questionIndex++;await renderQuestion()}else{showMsg('runMsg','You have reached the last question. Review the palette and submit when ready.')}}catch(e){showMsg('runMsg',e.message,true)}};$('markBtn').onclick=()=>{const id=activeQuestions[questionIndex].id;if(marked.has(id))marked.delete(id);else marked.add(id);renderQuestion()};$('submitBtn').onclick=()=>submitTest(false);
+async function submitTest(auto){if(!activeAttempt)return;if(!auto&&!confirm('Submit this test now? You cannot change answers after submission.'))return;try{await saveAnswer();if(timerHandle)clearInterval(timerHandle);const {data,error}=await db.rpc('submit_mock_test',{p_attempt_id:activeAttempt.id});if(error)throw error;$('testRunner').classList.add('hidden');$('studentView').classList.remove('hidden');$('resultPanel').classList.remove('hidden');$('resultContent').innerHTML=`<div class="stats"><div class="stat"><span>Score</span><b>${data.score}/${data.total_questions}</b></div><div class="stat"><span>Correct</span><b>${data.correct}</b></div><div class="stat"><span>Wrong</span><b>${data.wrong}</b></div><div class="stat"><span>Unanswered</span><b>${data.unanswered}</b></div></div><p class="success notice">${auto?'Time is up. Your test was submitted automatically.':'Your test has been submitted successfully.'}</p>`;activeAttempt=null;await loadHistory();window.scrollTo({top:$('resultPanel').offsetTop,behavior:'smooth'})}catch(e){showMsg('runMsg','Submission failed: '+e.message,true)}}
+async function loadAdmin(){await refreshDrafts();await loadAdminTests();await loadAdminResults()}$('createTestBtn').onclick=async()=>{const title=$('newTitle').value.trim();if(!title){showMsg('adminMsg','Enter a test title.',true);return}const {error}=await db.from('mock_tests').insert({title,description:$('newDescription').value.trim(),duration_minutes:Number($('newDuration').value),total_marks:Number($('newMarks').value),is_published:false});if(error){showMsg('adminMsg',error.message,true);return}$('newTitle').value='';$('newDescription').value='';showMsg('adminMsg','Draft test created. Add questions below.');await refreshDrafts();await loadAdminTests()};
+async function refreshDrafts(){const {data,error}=await db.from('mock_tests').select('id,title').eq('is_published',false).order('created_at',{ascending:false});if(error){$('draftSelect').innerHTML=`<option>${esc(error.message)}</option>`;return}$('draftSelect').innerHTML='<option value="">Choose a draft test</option>'+(data||[]).map(t=>`<option value="${t.id}">${esc(t.title)}</option>`).join('') }
 $('refreshDraftsBtn').onclick=refreshDrafts;
-$('addQuestionsBtn').onclick=async()=>{
- const testId=$('draftSelect').value;if(!testId){showMsg('adminMsg','Select a draft test first.',true);return}
- let rows;try{rows=JSON.parse($('questionJson').value)}catch(e){showMsg('adminMsg','Invalid JSON: '+e.message,true);return}
- if(!Array.isArray(rows)||!rows.length){showMsg('adminMsg','Paste a non-empty JSON array.',true);return}
- try{
-  const {count}=await db.from('questions').select('*',{count:'exact',head:true}).eq('test_id',testId);
-  let n=count||0;
-  for(const r of rows){
-   if(!r.question_en||!r.subject||!r.options_en||!r.correct_option)throw new Error('Every question needs subject, question_en, options_en and correct_option.');
-   const {data:q,error:qe}=await db.from('questions').insert({test_id:testId,subject:r.subject,question_number:++n,question_en:r.question_en,question_kn:r.question_kn||null,options_en:r.options_en,options_kn:r.options_kn||null}).select().single();
-   if(qe)throw qe;
-   const {error:ae}=await db.from('answer_keys').insert({question_id:q.id,correct_option:String(r.correct_option).toUpperCase(),explanation_en:r.explanation_en||null,explanation_kn:r.explanation_kn||null});
-   if(ae)throw ae;
-  }
-  $('questionJson').value='';showMsg('adminMsg',`${rows.length} questions and answer keys added successfully.`);await loadAdminTests();
- }catch(e){showMsg('adminMsg','Could not finish adding questions: '+e.message+'. Check the draft before retrying to avoid duplicate questions.',true)}
-};
-async function loadAdminTests(){
- const {data,error}=await db.from('mock_tests').select('id,title,description,duration_minutes,total_marks,is_published,created_at,questions(count)').order('created_at',{ascending:false});
- if(error){$('adminTests').textContent=error.message;return}
- $('adminTests').innerHTML=data.length?data.map(t=>`<div class="test-card"><div class="topline"><strong>${esc(t.title)}</strong><span class="pill">${t.is_published?'Published':'Draft'}</span></div><p>${t.duration_minutes} min • ${t.total_marks??'—'} marks • ${t.questions?.[0]?.count??0} questions</p>${!t.is_published?`<button data-publish="${t.id}">Publish test</button>`:''}</div>`).join(''):'<p>No tests created yet.</p>';
- $('adminTests').querySelectorAll('[data-publish]').forEach(b=>b.onclick=async()=>{if(!confirm('Publish this test? Students will be able to see and attempt it.'))return;const {error}=await db.from('mock_tests').update({is_published:true}).eq('id',b.dataset.publish);if(error)alert(error.message);else{await refreshDrafts();await loadAdminTests()}});
-}
-async function loadAdminResults(){
- // Fetch attempts first, then profiles separately. This avoids requiring a PostgREST
- // foreign-key relationship between test_attempts.user_id and profiles.id.
- const {data:attempts,error}=await db.from('test_attempts').select('id,user_id,test_id,status,score,correct_count,wrong_count,unanswered_count,completed_at,created_at').order('created_at',{ascending:false}).limit(100);
- if(error){$('adminResults').textContent=error.message;return}
- if(!attempts.length){$('adminResults').innerHTML='<p>No student attempts yet.</p>';return}
- const userIds=[...new Set(attempts.map(a=>a.user_id).filter(Boolean))];
- const testIds=[...new Set(attempts.map(a=>a.test_id).filter(Boolean))];
- const [{data:profiles},{data:tests}]=await Promise.all([
-   db.from('profiles').select('id,display_name').in('id',userIds),
-   db.from('mock_tests').select('id,title').in('id',testIds)
- ]);
- const profileMap=new Map((profiles||[]).map(p=>[p.id,p.display_name]));
- const testMap=new Map((tests||[]).map(t=>[t.id,t.title]));
- $('adminResults').innerHTML=`<table><thead><tr><th>Student</th><th>Test</th><th>Status</th><th>Score</th><th>Correct / Wrong / Blank</th></tr></thead><tbody>${attempts.map(a=>`<tr><td>${esc(profileMap.get(a.user_id)||'Student')}</td><td>${esc(testMap.get(a.test_id)||'')}</td><td>${esc(a.status)}</td><td>${a.score??'—'}</td><td>${a.correct_count??'—'} / ${a.wrong_count??'—'} / ${a.unanswered_count??'—'}</td></tr>`).join('')}</tbody></table>`;
-}
-boot().catch(e=>{showMsg('loginMsg','Portal setup error: '+e.message,true)});
-</script>
-</body></html>
+$('addQuestionsBtn').onclick=async()=>{const testId=$('draftSelect').value;if(!testId){showMsg('adminMsg','Select a draft test first.',true);return}let rows;try{rows=JSON.parse($('questionJson').value)}catch(e){showMsg('adminMsg','Invalid JSON: '+e.message,true);return}if(!Array.isArray(rows)||!rows.length){showMsg('adminMsg','Paste a non-empty JSON array.',true);return}try{const {count}=await db.from('questions').select('*',{count:'exact',head:true}).eq('test_id',testId);let n=count||0;for(const r of rows){if(!r.question_en||!r.subject||!r.options_en||!r.correct_option)throw new Error('Every question needs subject, question_en, options_en and correct_option.');const {data:q,error:qe}=await db.from('questions').insert({test_id:testId,subject:r.subject,question_number:++n,question_en:r.question_en,question_kn:r.question_kn||null,options_en:r.options_en,options_kn:r.options_kn||null}).select().single();if(qe)throw qe;const {error:ae}=await db.from('answer_keys').insert({question_id:q.id,correct_option:String(r.correct_option).toUpperCase(),explanation_en:r.explanation_en||null,explanation_kn:r.explanation_kn||null});if(ae)throw ae}$('questionJson').value='';showMsg('adminMsg',`${rows.length} questions and answer keys added successfully.`);await loadAdminTests()}catch(e){showMsg('adminMsg','Could not finish adding questions: '+e.message+'. Check the draft before retrying to avoid duplicates.',true)}};
+async function loadAdminTests(){const {data,error}=await db.from('mock_tests').select('id,title,description,duration_minutes,total_marks,is_published,created_at,questions(count)').order('created_at',{ascending:false});if(error){$('adminTests').textContent=error.message;return}$('adminTests').innerHTML=(data||[]).map(t=>`<div class="test-card"><div class="section-head"><b>${esc(t.title)}</b><span class="pill">${t.is_published?'Published':'Draft'}</span></div><p class="muted small">${t.duration_minutes} min • ${t.total_marks??'—'} marks • ${t.questions?.[0]?.count??0} questions</p>${!t.is_published?`<button data-publish="${t.id}">Publish test</button>`:''}</div>`).join('')||'<p>No tests created yet.</p>';$('adminTests').querySelectorAll('[data-publish]').forEach(b=>b.onclick=async()=>{if(!confirm('Publish this test? Students will be able to see and attempt it.'))return;const {error}=await db.from('mock_tests').update({is_published:true}).eq('id',b.dataset.publish);if(error)alert(error.message);else{await refreshDrafts();await loadAdminTests()}})}
+async function loadAdminResults(){const {data,error}=await db.from('test_attempts').select('id,user_id,test_id,status,score,correct_count,wrong_count,unanswered_count,completed_at,mock_tests(title)').order('created_at',{ascending:false}).limit(100);if(error){$('adminResults').textContent=error.message;return}$('adminResults').innerHTML=data?.length?`<table class="history-table"><thead><tr><th>Student ID</th><th>Test</th><th>Status</th><th>Score</th><th>Correct / Wrong / Blank</th></tr></thead><tbody>${data.map(a=>`<tr><td>${esc(a.user_id)}</td><td>${esc(a.mock_tests?.title||'')}</td><td>${esc(a.status)}</td><td>${a.score??'—'}</td><td>${a.correct_count??'—'} / ${a.wrong_count??'—'} / ${a.unanswered_count??'—'}</td></tr>`).join('')}</tbody></table>`:'<p>No student attempts yet.</p>'}
+boot().catch(e=>showMsg('loginMsg','Portal setup error: '+e.message,true));
+</script></body></html>
