@@ -4,25 +4,26 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>KEA FDA / SDA Mock Test Portal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Kannada:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{--navy:#14233b;--blue:#2457c5;--bg:#f4f6fb;--ink:#172033;--muted:#64748b;--line:#e2e8f0;--white:#fff;--green:#16834a;--red:#b42318}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--ink)}
-header{background:var(--navy);color:white;padding:18px max(18px,calc((100% - 1080px)/2));display:flex;align-items:center;justify-content:space-between;gap:12px}
-header strong{font-size:18px}main{max-width:1080px;margin:28px auto;padding:0 16px}.panel{background:white;border:1px solid var(--line);border-radius:16px;padding:22px;margin:16px 0;box-shadow:0 4px 18px #14233b0a}
-h1,h2,h3{margin:0 0 12px}h1{font-size:25px}h2{font-size:20px}p{color:var(--muted)}
-input,textarea,select{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:9px;font:inherit;margin:5px 0 12px;background:white}
-textarea{min-height:110px;font-family:ui-monospace,monospace;font-size:13px}
-button{border:0;border-radius:9px;background:var(--blue);color:white;padding:11px 16px;font:600 14px inherit;cursor:pointer;margin:4px 6px 4px 0}
-button.secondary{background:#eaf0ff;color:#1e40af}button.danger{background:#b42318}button:disabled{opacity:.5;cursor:not-allowed}
-.row{display:flex;gap:12px;flex-wrap:wrap}.row>*{flex:1;min-width:180px}.hidden{display:none!important}.muted{color:var(--muted)}.pill{display:inline-block;background:#eaf0ff;color:#1e40af;padding:4px 10px;border-radius:99px;font-size:12px;font-weight:700}
-.notice{padding:12px;border-radius:10px;background:#eff6ff;color:#1e40af;margin:10px 0}.error{background:#fef2f2;color:var(--red)}.success{background:#ecfdf3;color:var(--green)}
-.test-card,.question{border:1px solid var(--line);border-radius:12px;padding:16px;margin:12px 0}
-.option{display:block;padding:10px;border:1px solid var(--line);border-radius:9px;margin:8px 0;cursor:pointer}.option:has(input:checked){border-color:var(--blue);background:#eff4ff}.option input{width:auto;margin:0 8px 0 0}
-.topline{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
-.small{font-size:13px}.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}.stat{background:#f8fafc;border:1px solid var(--line);border-radius:12px;padding:14px}.stat b{font-size:23px;display:block}
-table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:10px;border-bottom:1px solid var(--line);font-size:14px}
-footer{text-align:center;padding:28px;color:var(--muted);font-size:12px}
-@media(max-width:600px){header{align-items:flex-start;flex-direction:column}main{margin:16px auto}.panel{padding:16px}}
+:root{--navy:#10224f;--blue:#1749d1;--blue2:#2457c5;--bg:#f3f6fc;--ink:#10213f;--muted:#61718f;--line:#d8e1f0;--white:#fff;--green:#11834e;--red:#d22f27;--softblue:#eaf0ff}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);font-family:Inter,"Noto Sans Kannada",sans-serif;font-size:16px;line-height:1.65;color:var(--ink)}
+[lang="kn"],:lang(kn){font-family:"Noto Sans Kannada",Inter,sans-serif}
+header{background:#fff;color:var(--navy);padding:17px max(20px,calc((100% - 1500px)/2));display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);box-shadow:0 2px 10px #10224f08;position:sticky;top:0;z-index:20}
+header strong{font-size:21px;font-weight:800;letter-spacing:-.4px}main{max-width:1500px;margin:28px auto;padding:0 24px}.panel{background:white;border:1px solid var(--line);border-radius:18px;padding:26px;margin:18px 0;box-shadow:0 5px 22px #10224f08}
+h1,h2,h3{margin:0 0 14px;line-height:1.4}h1{font-size:29px;font-weight:800}h2{font-size:22px;font-weight:750}h3{font-size:22px;font-weight:700}p{color:var(--muted)}
+input,textarea,select{width:100%;padding:13px 14px;border:1px solid #cbd6e7;border-radius:10px;font:inherit;margin:6px 0 14px;background:white;color:var(--ink)}textarea{min-height:150px;font-family:ui-monospace,monospace;font-size:13px}
+button{border:0;border-radius:11px;background:var(--blue);color:white;padding:13px 20px;font:600 15px Inter,"Noto Sans Kannada",sans-serif;cursor:pointer;margin:4px 7px 4px 0;transition:.15s}button:hover{filter:brightness(.96);transform:translateY(-1px)}button.secondary{background:#edf2ff;color:#2449b8}button.danger{background:#bd241c}button:disabled{opacity:.42;cursor:not-allowed;transform:none}
+.row{display:flex;gap:14px;flex-wrap:wrap}.row>*{flex:1;min-width:180px}.hidden{display:none!important}.muted{color:var(--muted)}.pill{display:inline-block;background:#e8efff;color:#1749bd;padding:5px 12px;border-radius:99px;font-size:13px;font-weight:700}
+.notice{padding:14px 16px;border-radius:12px;background:#edf3ff;color:#1749bd;margin:12px 0}.error{background:#fff0ef;color:var(--red)}.success{background:#eaf8f0;color:var(--green)}
+.test-card{border:1px solid var(--line);border-radius:15px;padding:20px;margin:14px 0;background:#fff}.question{border:1px solid var(--line);border-radius:18px;padding:26px 28px;margin:18px 0;background:#fff}.question h3{font-size:23px;line-height:1.7;margin:12px 0 18px}.question h3[lang="kn"]{font-size:24px;line-height:1.85;font-weight:700}
+.option{display:block;padding:17px 18px;border:1px solid #d7e1f0;border-radius:14px;margin:12px 0;cursor:pointer;font-size:18px;line-height:1.7;background:#fff;transition:.12s}.option:hover{border-color:#8ca9f5;background:#f8faff}.option:has(input:checked){border:1.5px solid var(--blue);background:#eef3ff}.option input{width:19px;height:19px;margin:0 10px 0 0;vertical-align:middle;accent-color:#1677ff}.option strong{font-weight:750}.option span[lang="kn"]{font-size:18px;display:inline-block;margin-top:3px}
+.topline{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.small{font-size:13px}.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px}.stat{background:#eaf0fa;border:1px solid #e3eaf5;border-radius:15px;padding:19px}.stat b{font-size:29px;display:block;color:var(--navy)}
+table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:13px;border-bottom:1px solid var(--line);font-size:14px}th{color:#52627d;background:#f8faff}footer{text-align:center;padding:30px;color:var(--muted);font-size:12px}
+#testRunner{padding:26px}#timer{font-size:16px;padding:8px 16px}#qProgress{font-size:15px;font-weight:650}#submitBtn{margin-top:16px}
+@media(max-width:700px){header{align-items:flex-start;flex-direction:column;position:static}header strong{font-size:18px}main{margin:14px auto;padding:0 12px}.panel{padding:17px;border-radius:14px}.question{padding:18px 15px}.question h3,.question h3[lang="kn"]{font-size:19px}.option{font-size:16px;padding:13px}.option span[lang="kn"]{font-size:16px}}
 </style>
 </head>
 <body>
@@ -205,9 +206,20 @@ async function loadAdminTests(){
  $('adminTests').querySelectorAll('[data-publish]').forEach(b=>b.onclick=async()=>{if(!confirm('Publish this test? Students will be able to see and attempt it.'))return;const {error}=await db.from('mock_tests').update({is_published:true}).eq('id',b.dataset.publish);if(error)alert(error.message);else{await refreshDrafts();await loadAdminTests()}});
 }
 async function loadAdminResults(){
- const {data,error}=await db.from('test_attempts').select('id,user_id,test_id,status,score,correct_count,wrong_count,unanswered_count,completed_at,profiles(display_name),mock_tests(title)').order('created_at',{ascending:false}).limit(100);
+ // Fetch attempts first, then profiles separately. This avoids requiring a PostgREST
+ // foreign-key relationship between test_attempts.user_id and profiles.id.
+ const {data:attempts,error}=await db.from('test_attempts').select('id,user_id,test_id,status,score,correct_count,wrong_count,unanswered_count,completed_at,created_at').order('created_at',{ascending:false}).limit(100);
  if(error){$('adminResults').textContent=error.message;return}
- $('adminResults').innerHTML=data.length?`<table><thead><tr><th>Student</th><th>Test</th><th>Status</th><th>Score</th><th>Correct / Wrong / Blank</th></tr></thead><tbody>${data.map(a=>`<tr><td>${esc(a.profiles?.display_name||'Student')}</td><td>${esc(a.mock_tests?.title||'')}</td><td>${esc(a.status)}</td><td>${a.score??'—'}</td><td>${a.correct_count??'—'} / ${a.wrong_count??'—'} / ${a.unanswered_count??'—'}</td></tr>`).join('')}</tbody></table>`:'<p>No student attempts yet.</p>';
+ if(!attempts.length){$('adminResults').innerHTML='<p>No student attempts yet.</p>';return}
+ const userIds=[...new Set(attempts.map(a=>a.user_id).filter(Boolean))];
+ const testIds=[...new Set(attempts.map(a=>a.test_id).filter(Boolean))];
+ const [{data:profiles},{data:tests}]=await Promise.all([
+   db.from('profiles').select('id,display_name').in('id',userIds),
+   db.from('mock_tests').select('id,title').in('id',testIds)
+ ]);
+ const profileMap=new Map((profiles||[]).map(p=>[p.id,p.display_name]));
+ const testMap=new Map((tests||[]).map(t=>[t.id,t.title]));
+ $('adminResults').innerHTML=`<table><thead><tr><th>Student</th><th>Test</th><th>Status</th><th>Score</th><th>Correct / Wrong / Blank</th></tr></thead><tbody>${attempts.map(a=>`<tr><td>${esc(profileMap.get(a.user_id)||'Student')}</td><td>${esc(testMap.get(a.test_id)||'')}</td><td>${esc(a.status)}</td><td>${a.score??'—'}</td><td>${a.correct_count??'—'} / ${a.wrong_count??'—'} / ${a.unanswered_count??'—'}</td></tr>`).join('')}</tbody></table>`;
 }
 boot().catch(e=>{showMsg('loginMsg','Portal setup error: '+e.message,true)});
 </script>
