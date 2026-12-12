@@ -1,0 +1,26 @@
+[
+  {
+    "question_number": 1,
+    "subject": "Indian Constitution",
+    "topic": "Fundamental Rights",
+    "question_en": "Which Article of the Indian Constitution abolishes Untouchability?",
+    "question_kn": "ಭಾರತೀಯ ಸಂವಿಧಾನದ ಯಾವ ವಿಧಿಯು ಅಸ್ಪೃಶ್ಯತೆಯನ್ನು ರದ್ದುಗೊಳಿಸುತ್ತದೆ?",
+    "options_en": [
+      "Article 14",
+      "Article 15",
+      "Article 17",
+      "Article 18"
+    ],
+    "options_kn": [
+      "ವಿಧಿ 14",
+      "ವಿಧಿ 15",
+      "ವಿಧಿ 17",
+      "ವಿಧಿ 18"
+    ],
+    "correct_option_index": 2,
+    "explanation_en": "Article 17 abolishes untouchability and forbids its practice in any form.",
+    "explanation_kn": "ವಿಧಿ 17 ಅಸ್ಪೃಶ್ಯತೆಯನ್ನು ರದ್ದುಗೊಳಿಸುತ್ತದೆ ಮತ್ತು ಅದರ ಆಚರಣೆಯನ್ನು ನಿಷೇಧಿಸುತ್ತದೆ.",
+    "official_key_note": "KEA Final Key 2024",
+    "difficulty": "moderate"
+  }
+]

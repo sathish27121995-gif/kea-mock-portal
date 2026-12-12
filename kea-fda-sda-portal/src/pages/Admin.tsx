@@ -1,0 +1,19 @@
+import {useState} from "react";import {UploadCloud,CheckCircle2} from "lucide-react";import {importPaper,validateImport,type ImportQuestion} from "../lib/importer";import {supabase} from "../lib/supabase";
+export default function Admin(){const [exam,setExam]=useState<"FDA"|"SDA">("FDA");const [kind,setKind]=useState<"PYQ"|"MOCK"|"SECTIONAL">("PYQ");const [title,setTitle]=useState("");const [year,setYear]=useState("");const [subject,setSubject]=useState("");const [duration,setDuration]=useState(90);const [negative,setNegative]=useState(.25);const [json,setJson]=useState("");const [status,setStatus]=useState("");const [busy,setBusy]=useState(false);
+ async function submit(e:React.FormEvent){e.preventDefault();setStatus("");setBusy(true);try{const parsed=JSON.parse(json);validateImport(parsed);const id=await importPaper(exam,kind,title,year?Number(year):null,subject||null,parsed as ImportQuestion[],duration,negative);setStatus(`Imported ${parsed.length} questions successfully. Paper ID: ${id}. It is saved as draft; publish it from Supabase after checking the paper.`);setJson("");}catch(err:any){setStatus(err.message||"Import failed");}finally{setBusy(false);}}
+ async function publishLast(){setStatus("Publish a paper only after verifying its content and official key in Supabase. This safety step prevents accidental publication.");}
+ return <><div className="page-title"><span className="eyebrow">ADMIN WORKSPACE</span><h1>Import question paper</h1><p className="muted">Paste one complete bilingual question array. Validation runs before database insertion.</p></div><form className="admin-form" onSubmit={submit}><div className="form-grid"><label>Exam<select value={exam} onChange={e=>setExam(e.target.value as any)}><option>FDA</option><option>SDA</option></select></label><label>Paper type<select value={kind} onChange={e=>setKind(e.target.value as any)}><option value="PYQ">Previous year paper</option><option value="MOCK">Mock test</option><option value="SECTIONAL">Subject sectional</option></select></label><label>Paper / test title<input required value={title} onChange={e=>setTitle(e.target.value)} placeholder="e.g. FDA Paper 1 - 2024"/></label><label>Year (optional)<input type="number" value={year} onChange={e=>setYear(e.target.value)} placeholder="2024"/></label><label>Subject (for sectional)<input value={subject} onChange={e=>setSubject(e.target.value)} placeholder="General Knowledge"/></label><label>Duration (minutes)<input type="number" min="1" value={duration} onChange={e=>setDuration(Number(e.target.value))}/></label><label>Negative mark per wrong answer<input type="number" min="0" step="0.05" value={negative} onChange={e=>setNegative(Number(e.target.value))}/></label></div><label>Questions JSON<textarea className="json-area" required rows={18} value={json} onChange={e=>setJson(e.target.value)} placeholder={'[
+  {
+    "question_number": 1,
+    "subject": "Indian Constitution",
+    "topic": "Fundamental Rights",
+    "question_en": "Question in English?",
+    "question_kn": "ಕನ್ನಡದಲ್ಲಿ ಪ್ರಶ್ನೆ?",
+    "options_en": ["A","B","C","D"],
+    "options_kn": ["ಎ","ಬಿ","ಸಿ","ಡಿ"],
+    "correct_option_index": 2,
+    "explanation_en": "Explanation...",
+    "explanation_kn": "ವಿವರಣೆ...",
+    "official_key_note": "Official key reference"
+  }
+]'}/></label><button className="primary" disabled={busy}><UploadCloud size={17}/>{busy?"Importing…":"Import paper"}</button>{status&&<div className="status-message"><CheckCircle2 size={17}/>{status}</div>}</form><div className="notice-panel"><h3>Before publishing</h3><p className="muted">Verify bilingual text, option order, correct answers, explanations and the official key. Imported papers remain unpublished until an administrator approves them.</p><button className="secondary" type="button" onClick={publishLast}>Review publishing checklist</button></div></>}

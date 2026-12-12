@@ -1,0 +1,90 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "KEA Bilingual Question Import",
+  "type": "array",
+  "minItems": 1,
+  "items": {
+    "type": "object",
+    "required": [
+      "question_number",
+      "subject",
+      "question_en",
+      "question_kn",
+      "options_en",
+      "options_kn",
+      "correct_option_index"
+    ],
+    "properties": {
+      "question_number": {
+        "type": "integer",
+        "minimum": 1
+      },
+      "subject": {
+        "type": "string",
+        "minLength": 1
+      },
+      "topic": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "question_en": {
+        "type": "string",
+        "minLength": 1
+      },
+      "question_kn": {
+        "type": "string",
+        "minLength": 1
+      },
+      "options_en": {
+        "type": "array",
+        "minItems": 4,
+        "maxItems": 4,
+        "items": {
+          "type": "string"
+        }
+      },
+      "options_kn": {
+        "type": "array",
+        "minItems": 4,
+        "maxItems": 4,
+        "items": {
+          "type": "string"
+        }
+      },
+      "correct_option_index": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 3
+      },
+      "explanation_en": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "explanation_kn": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "official_key_note": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "difficulty": {
+        "enum": [
+          "easy",
+          "moderate",
+          "difficult",
+          "tricky"
+        ]
+      }
+    },
+    "additionalProperties": false
+  }
+}
