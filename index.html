@@ -124,9 +124,81 @@ main{max-width:1700px!important;width:calc(100% - 64px)!important;margin:22px au
   .exam-top{align-items:flex-start!important;flex-wrap:wrap}
 }
 
+
+/* Final responsive reading layout + question language selector */
+header{height:auto;min-height:62px;padding:8px max(14px,calc((100% - 1280px)/2));gap:12px}
+.header-right{gap:10px}
+.language-switch{display:flex;align-items:center;gap:3px;padding:3px;border:1px solid #d6e0ee;border-radius:999px;background:#fff;flex-shrink:0}
+.lang-btn{background:transparent!important;color:#52627b!important;border-radius:999px!important;padding:6px 13px!important;font-size:13px!important;line-height:1.2!important;min-width:48px}
+.lang-btn.active{background:#214bd2!important;color:#fff!important}
+main{max-width:1320px!important;width:calc(100% - 40px)!important;margin:18px auto!important;padding:0!important}
+#testRunner.panel{padding:16px 18px!important;margin:14px 0!important}
+.exam-top{padding:0 0 10px!important;margin:0 0 12px!important;gap:12px!important}
+.exam-top h2{font-size:20px!important;line-height:1.3!important;margin:4px 0!important}
+.exam-top .pill{font-size:12px!important;letter-spacing:.2px!important}
+#runMeta{font-size:12px!important}
+.timer{font-size:15px!important;padding:7px 12px!important}
+.exam-layout{grid-template-columns:minmax(0,1fr) 245px!important;gap:14px!important}
+.question-box{padding:18px!important;border-radius:13px!important}
+.q-label{font-size:12px!important;line-height:1.45!important;margin-bottom:12px!important}
+.q-en{font-size:18px!important;line-height:1.55!important;margin:0 0 12px!important}
+.q-kn{font-size:18px!important;line-height:1.7!important;padding:0!important;margin:0 0 12px!important;background:transparent!important;border:0!important}
+.option{padding:10px 12px!important;gap:10px!important;margin:7px 0!important;border-radius:10px!important;align-items:center!important}
+.option.selected{padding:9px 11px!important}
+.opt-letter{width:30px!important;height:30px!important;flex:0 0 30px!important;font-size:13px!important;border-width:2px!important}
+.opt-text{font-size:16px!important;line-height:1.55!important}
+.opt-kn{font-size:16px!important;line-height:1.6!important}
+.palette{padding:14px!important;border-radius:13px!important;top:82px!important}
+.palette h3{font-size:15px!important;margin-bottom:10px!important}
+.palette-grid{grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:7px!important}
+.qnum{width:100%!important;height:38px!important;font-size:12px!important;border-width:2px!important}
+.legend{font-size:11px!important;gap:7px!important;margin-top:12px!important}
+#paletteSummary{font-size:12px!important}
+.exam-actions{margin-top:14px!important}
+.exam-actions button,.exam-foot button{font-size:13px!important;padding:9px 13px!important;border-radius:9px!important}
+@media(max-width:900px){
+  main{width:calc(100% - 24px)!important}
+  .exam-layout{grid-template-columns:minmax(0,1fr) 210px!important;gap:10px!important}
+  .question-box{padding:15px!important}
+  .q-en,.q-kn{font-size:17px!important}
+  .opt-text,.opt-kn{font-size:15px!important}
+  .qnum{height:34px!important}
+}
+@media(max-width:680px){
+  header{padding:7px 10px!important;min-height:56px!important}
+  .brand{font-size:14px!important;gap:7px!important}
+  .brandmark{width:32px!important;height:32px!important;flex:0 0 32px!important}
+  .header-right{gap:6px!important}
+  .header-right #userBadge{display:none!important}
+  .lang-btn{padding:6px 10px!important;min-width:42px!important;font-size:12px!important}
+  main{width:100%!important;padding:0 9px!important;margin:10px auto!important}
+  #testRunner.panel{padding:11px!important}
+  .exam-top{align-items:center!important;flex-wrap:wrap!important}
+  .exam-top h2{font-size:17px!important}
+  .exam-layout{grid-template-columns:1fr!important;gap:10px!important}
+  .palette{position:static!important;order:0!important;padding:10px!important}
+  .palette-grid{grid-template-columns:repeat(8,minmax(0,1fr))!important;gap:5px!important}
+  .qnum{height:32px!important;font-size:11px!important}
+  .question-box{padding:13px!important}
+  .q-label{font-size:11px!important;margin-bottom:9px!important}
+  .q-en,.q-kn{font-size:17px!important;line-height:1.65!important}
+  .option{padding:9px 10px!important;margin:6px 0!important;gap:8px!important}
+  .option.selected{padding:8px 9px!important}
+  .opt-letter{width:28px!important;height:28px!important;flex-basis:28px!important}
+  .opt-text,.opt-kn{font-size:15px!important;line-height:1.55!important}
+  .exam-actions{gap:6px!important;flex-wrap:wrap!important}
+  .exam-actions button,.exam-foot button{padding:8px 10px!important;font-size:12px!important}
+}
+@media(max-width:380px){
+  .brand{font-size:12px!important}
+  .brandmark{width:29px!important;height:29px!important;flex-basis:29px!important}
+  .lang-btn{padding:5px 8px!important;min-width:38px!important}
+  .palette-grid{grid-template-columns:repeat(6,minmax(0,1fr))!important}
+}
+
 </style></head>
 <body>
-<header><div class="brand"><div class="brandmark">K</div><span>KEA FDA / SDA <span class="muted" style="font-weight:500">Preparation Portal</span></span></div><div class="header-right"><span id="userBadge">Practice • Progress • Performance</span><button id="logoutBtn" class="secondary hidden">Sign out</button></div></header>
+<header><div class="brand"><div class="brandmark">K</div><span>KEA FDA / SDA <span class="muted" style="font-weight:500">Preparation Portal</span></span></div><div class="header-right"><div class="language-switch" role="group" aria-label="Choose question language"><button type="button" class="lang-btn active" id="langEnglish" aria-pressed="true">EN</button><button type="button" class="lang-btn" id="langKannada" aria-pressed="false">ಕನ್ನಡ</button></div><span id="userBadge">Practice • Progress • Performance</span><button id="logoutBtn" class="secondary hidden">Sign out</button></div></header>
 <main>
 <section id="loginPanel" class="panel"><div class="login-head"><div class="login-mark">K</div><h1>Welcome back</h1><p class="muted">Sign in to continue your KEA FDA / SDA preparation.</p></div><label>Email address</label><input id="email" type="email" autocomplete="username" placeholder="Enter registered email"><label>Password</label><input id="password" type="password" autocomplete="current-password" placeholder="Enter password"><button id="loginBtn" style="width:100%">Sign in to your account</button><div id="loginMsg" class="notice hidden"></div><p class="small muted" style="margin:15px 0 0">Accounts are created by the portal administrator.</p></section>
 <section id="appPanel" class="hidden"><div class="welcome"><div><h1 id="welcome">Good evening!</h1><p>Your preparation dashboard</p></div><span id="rolePill" class="pill"></span></div>
@@ -148,6 +220,7 @@ const SUPABASE_URL='https://fjjktwdawzicfumemwwu.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY='sb_publishable_oGnZGT6eQXLDY3AfdDWPyw_V2J6ghKX';
 const db=createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);const $=id=>document.getElementById(id);
 let currentUser=null,profile=null,activeAttempt=null,activeQuestions=[],questionIndex=0,timerHandle=null,secondsLeft=0,currentTest=null,answers={},marked=new Set(),allTests=[],activeFilter='all';
+let questionLanguage=localStorage.getItem('keaQuestionLanguage')==='kn'?'kn':'en';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));const opts=o=>Array.isArray(o)?Object.fromEntries(o.map((v,i)=>[String.fromCharCode(65+i),v])):(o||{});
 const toArray=o=>Array.isArray(o)?o:Object.keys(o||{}).sort().map(k=>o[k]);
 const optionIndex=v=>typeof v==='number'?v:Math.max(0,String(v??'A').toUpperCase().charCodeAt(0)-65);
@@ -167,7 +240,9 @@ async function startTest(id){const t=allTests.find(x=>x.id===id);if(!t)return;co
 async function loadSavedAnswers(){const {data,error}=await db.from('user_attempt_answers').select('question_id,selected_option_index,marked_for_review').eq('attempt_id',activeAttempt.id);if(error)throw error;(data||[]).forEach(a=>{if(a.selected_option_index!==null)answers[a.question_id]=optionLetter(a.selected_option_index);if(a.marked_for_review)marked.add(a.question_id)})}
 function startTimer(){if(timerHandle)clearInterval(timerHandle);updateTimer();timerHandle=setInterval(()=>{secondsLeft--;updateTimer();if(secondsLeft<=0){clearInterval(timerHandle);submitTest(true)}},1000)}function updateTimer(){$('timer').textContent=`${Math.floor(Math.max(0,secondsLeft)/60).toString().padStart(2,'0')}:${(Math.max(0,secondsLeft)%60).toString().padStart(2,'0')}`}
 async function saveAnswer(){const q=activeQuestions[questionIndex];const selected=document.querySelector('input[name="answer"]:checked')?.value??answers[q.id]??null;if(selected)answers[q.id]=selected;const payload={attempt_id:activeAttempt.id,user_id:currentUser.id,question_id:q.id,selected_option_index:selected?optionIndex(selected):null,marked_for_review:marked.has(q.id)};const {error}=await db.from('user_attempt_answers').upsert(payload,{onConflict:'attempt_id,question_id'});if(error)throw error}
-async function renderQuestion(){const q=activeQuestions[questionIndex],en=opts(q.options_en),kn=opts(q.options_kn);$('questionArea').innerHTML=`<div class="question-box"><div class="q-label">${esc(q.subject||'GENERAL KNOWLEDGE')} &nbsp; • &nbsp; QUESTION ${questionIndex+1} OF ${activeQuestions.length}</div><p class="q-en">${esc(q.question_en)}</p>${q.question_kn?`<div class="q-kn" lang="kn">${esc(q.question_kn)}</div>`:''}<div>${Object.entries(en).map(([k,v])=>`<label class="option ${answers[q.id]===k?'selected':''}" data-option="${esc(k)}"><span class="opt-letter">${esc(k)}</span><span class="opt-text">${esc(v)}${kn[k]?`<span class="opt-kn" lang="kn">${esc(kn[k])}</span>`:''}</span><input type="radio" name="answer" value="${esc(k)}" ${answers[q.id]===k?'checked':''} style="display:none"></label>`).join('')}</div></div>`;$('questionArea').querySelectorAll('[data-option]').forEach(el=>el.onclick=()=>{const val=el.dataset.option;answers[q.id]=val;$('questionArea').querySelectorAll('.option').forEach(x=>x.classList.toggle('selected',x===el));el.querySelector('input').checked=true;renderPalette()});$('qProgress').textContent=`Question ${questionIndex+1} / ${activeQuestions.length}`;$('prevBtn').disabled=questionIndex===0;$('nextBtn').textContent=questionIndex===activeQuestions.length-1?'Review answers →':'Save & Next →';$('markBtn').textContent=marked.has(q.id)?'★ Marked for review':'☆ Mark for review';renderPalette()}
+async function renderQuestion(){const q=activeQuestions[questionIndex],en=opts(q.options_en),kn=opts(q.options_kn);const isKn=questionLanguage==='kn';const questionText=isKn?(q.question_kn||q.question_en):(q.question_en||q.question_kn);const optionSet=isKn?(Object.keys(kn).length?kn:en):en;$('questionArea').innerHTML=`<div class="question-box"><div class="q-label">${esc(q.subject||'GENERAL KNOWLEDGE')} &nbsp; • &nbsp; QUESTION ${questionIndex+1} OF ${activeQuestions.length}</div><p class="${isKn?'q-kn':'q-en'}" ${isKn?'lang="kn"':''}>${esc(questionText||'Question text unavailable')}</p><div>${Object.entries(optionSet).map(([k,v])=>`<label class="option ${answers[q.id]===k?'selected':''}" data-option="${esc(k)}"><span class="opt-letter">${esc(k)}</span><span class="opt-text" ${isKn?'lang="kn"':''}>${esc(v)}</span><input type="radio" name="answer" value="${esc(k)}" ${answers[q.id]===k?'checked':''} style="display:none"></label>`).join('')}</div></div>`;$('questionArea').querySelectorAll('[data-option]').forEach(el=>el.onclick=()=>{const val=el.dataset.option;answers[q.id]=val;$('questionArea').querySelectorAll('.option').forEach(x=>x.classList.toggle('selected',x===el));el.querySelector('input').checked=true;renderPalette()});$('qProgress').textContent=`Question ${questionIndex+1} / ${activeQuestions.length}`;$('prevBtn').disabled=questionIndex===0;$('nextBtn').textContent=questionIndex===activeQuestions.length-1?'Review answers →':'Save & Next →';$('markBtn').textContent=marked.has(q.id)?'★ Marked for review':'☆ Mark for review';renderPalette()}
+function setQuestionLanguage(lang){questionLanguage=lang;localStorage.setItem('keaQuestionLanguage',lang);$('langEnglish').classList.toggle('active',lang==='en');$('langKannada').classList.toggle('active',lang==='kn');$('langEnglish').setAttribute('aria-pressed',String(lang==='en'));$('langKannada').setAttribute('aria-pressed',String(lang==='kn'));if(activeQuestions.length)renderQuestion()}
+$('langEnglish').onclick=()=>setQuestionLanguage('en');$('langKannada').onclick=()=>setQuestionLanguage('kn');setQuestionLanguage(questionLanguage);
 function renderPalette(){const q=activeQuestions[questionIndex];$('paletteGrid').innerHTML=activeQuestions.map((x,i)=>`<button class="qnum ${answers[x.id]?'answered':''} ${marked.has(x.id)?'review':''} ${i===questionIndex?'current':''}" data-q="${i}">${i+1}</button>`).join('');$('paletteGrid').querySelectorAll('[data-q]').forEach(b=>b.onclick=async()=>{try{await saveAnswer();questionIndex=Number(b.dataset.q);await renderQuestion()}catch(e){showMsg('runMsg',e.message,true)}});const n=Object.keys(answers).filter(k=>answers[k]).length;$('paletteSummary').textContent=`${n} answered • ${activeQuestions.length-n} unanswered • ${marked.size} for review`}
 $('prevBtn').onclick=async()=>{try{await saveAnswer();questionIndex--;await renderQuestion()}catch(e){showMsg('runMsg',e.message,true)}};$('nextBtn').onclick=async()=>{try{await saveAnswer();if(questionIndex<activeQuestions.length-1){questionIndex++;await renderQuestion()}else{showMsg('runMsg','You have reached the last question. Review the palette and submit when ready.')}}catch(e){showMsg('runMsg',e.message,true)}};$('markBtn').onclick=async()=>{const id=activeQuestions[questionIndex].id;if(marked.has(id))marked.delete(id);else marked.add(id);try{await saveAnswer();await renderQuestion()}catch(e){showMsg('runMsg',e.message,true)}};$('submitBtn').onclick=()=>submitTest(false);
 async function submitTest(auto){if(!activeAttempt)return;if(!auto&&!confirm('Submit this test now? You cannot change answers after submission.'))return;try{await saveAnswer();if(timerHandle)clearInterval(timerHandle);const {data,error}=await db.rpc('submit_attempt',{p_attempt_id:activeAttempt.id,p_timed_out:auto});if(error)throw error;const result=Array.isArray(data)?data[0]:data;if(!result)throw new Error('No result returned by the submit function.');$('testRunner').classList.add('hidden');$('studentView').classList.remove('hidden');$('resultPanel').classList.remove('hidden');$('resultContent').innerHTML=`<div class="stats"><div class="stat"><span>Score</span><b>${result.score}/${result.total_marks}</b></div><div class="stat"><span>Correct</span><b>${result.correct_count}</b></div><div class="stat"><span>Wrong</span><b>${result.wrong_count}</b></div><div class="stat"><span>Unanswered</span><b>${result.unanswered_count}</b></div></div><p class="success notice">${auto?'Time is up. Your test was submitted automatically.':'Your test has been submitted successfully.'}</p>`;activeAttempt=null;await loadHistory();window.scrollTo({top:$('resultPanel').offsetTop,behavior:'smooth'})}catch(e){showMsg('runMsg','Submission failed: '+e.message,true)}}
