@@ -1,0 +1,158 @@
+{
+  "tests": [
+    {
+      "id": "mock-001",
+      "title": "Demo Mock Test 1",
+      "description": "Sample questions to test the portal. Replace these with verified KEA practice questions.",
+      "durationMinutes": 10,
+      "negativeMarking": 0,
+      "sections": [
+        {
+          "name": "General Knowledge",
+          "questions": [
+            {
+              "id": "gk1",
+              "en": "Which is the capital of Karnataka?",
+              "kn": "ಕರ್ನಾಟಕದ ರಾಜಧಾನಿ ಯಾವುದು?",
+              "options": [
+                {
+                  "en": "Mysuru",
+                  "kn": "ಮೈಸೂರು"
+                },
+                {
+                  "en": "Bengaluru",
+                  "kn": "ಬೆಂಗಳೂರು"
+                },
+                {
+                  "en": "Hubballi",
+                  "kn": "ಹುಬ್ಬಳ್ಳಿ"
+                },
+                {
+                  "en": "Mangaluru",
+                  "kn": "ಮಂಗಳೂರು"
+                }
+              ],
+              "answer": 1,
+              "explanation": "Bengaluru is the capital of Karnataka."
+            },
+            {
+              "id": "gk2",
+              "en": "Which is the national animal of India?",
+              "kn": "ಭಾರತದ ರಾಷ್ಟ್ರೀಯ ಪ್ರಾಣಿ ಯಾವುದು?",
+              "options": [
+                {
+                  "en": "Lion",
+                  "kn": "ಸಿಂಹ"
+                },
+                {
+                  "en": "Elephant",
+                  "kn": "ಆನೆ"
+                },
+                {
+                  "en": "Bengal Tiger",
+                  "kn": "ಬಂಗಾಳ ಹುಲಿ"
+                },
+                {
+                  "en": "Leopard",
+                  "kn": "ಚಿರತೆ"
+                }
+              ],
+              "answer": 2,
+              "explanation": "The Bengal tiger is India's national animal."
+            }
+          ]
+        },
+        {
+          "name": "Kannada",
+          "questions": [
+            {
+              "id": "ka1",
+              "en": "Choose the synonym of 'ಸೂರ್ಯ'.",
+              "kn": "'ಸೂರ್ಯ' ಪದದ ಸಮಾನಾರ್ಥಕ ಪದವನ್ನು ಆಯ್ಕೆಮಾಡಿ.",
+              "options": [
+                {
+                  "en": "ಚಂದ್ರ",
+                  "kn": "ಚಂದ್ರ"
+                },
+                {
+                  "en": "ರವಿ",
+                  "kn": "ರವಿ"
+                },
+                {
+                  "en": "ನಕ್ಷತ್ರ",
+                  "kn": "ನಕ್ಷತ್ರ"
+                },
+                {
+                  "en": "ಭೂಮಿ",
+                  "kn": "ಭೂಮಿ"
+                }
+              ],
+              "answer": 1,
+              "explanation": "ರವಿ is a synonym for ಸೂರ್ಯ."
+            }
+          ]
+        },
+        {
+          "name": "English",
+          "questions": [
+            {
+              "id": "en1",
+              "en": "Choose the correct plural of 'Child'.",
+              "kn": "'Child' ಪದದ ಸರಿಯಾದ ಬಹುವಚನವನ್ನು ಆಯ್ಕೆಮಾಡಿ.",
+              "options": [
+                {
+                  "en": "Childs",
+                  "kn": "Childs"
+                },
+                {
+                  "en": "Childes",
+                  "kn": "Childes"
+                },
+                {
+                  "en": "Children",
+                  "kn": "Children"
+                },
+                {
+                  "en": "Childrens",
+                  "kn": "Childrens"
+                }
+              ],
+              "answer": 2,
+              "explanation": "'Children' is the irregular plural of 'child'."
+            }
+          ]
+        },
+        {
+          "name": "Computer Knowledge",
+          "questions": [
+            {
+              "id": "co1",
+              "en": "What does CPU stand for?",
+              "kn": "CPU ಯ ಪೂರ್ಣ ರೂಪ ಯಾವುದು?",
+              "options": [
+                {
+                  "en": "Central Processing Unit",
+                  "kn": "Central Processing Unit"
+                },
+                {
+                  "en": "Computer Personal Unit",
+                  "kn": "Computer Personal Unit"
+                },
+                {
+                  "en": "Central Program Utility",
+                  "kn": "Central Program Utility"
+                },
+                {
+                  "en": "Control Processing User",
+                  "kn": "Control Processing User"
+                }
+              ],
+              "answer": 0,
+              "explanation": "CPU stands for Central Processing Unit."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
