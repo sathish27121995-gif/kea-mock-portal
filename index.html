@@ -145,7 +145,7 @@ main{max-width:1700px!important;width:calc(100% - 64px)!important;margin:22px au
 
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 const SUPABASE_URL='https://fjjktwdawzicfumemwwu.supabase.co';
-const SUPABASE_PUBLISHABLE_KEY='sb_publishable_oGnZGT6eQXLDY3AfdDWPyw_V2JJ6ghKX';
+const SUPABASE_PUBLISHABLE_KEY='sb_publishable_oGnZGT6eQXLDY3AfdDWPyw_V2J6ghKX';
 const db=createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);const $=id=>document.getElementById(id);
 let currentUser=null,profile=null,activeAttempt=null,activeQuestions=[],questionIndex=0,timerHandle=null,secondsLeft=0,currentTest=null,answers={},marked=new Set(),allTests=[],activeFilter='all';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));const opts=o=>Array.isArray(o)?Object.fromEntries(o.map((v,i)=>[String.fromCharCode(65+i),v])):(o||{});
