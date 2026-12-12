@@ -180,3 +180,4 @@ async function loadAdminTests(){const {data,error}=await db.from('papers').selec
 async function loadAdminResults(){const {data,error}=await db.from('user_attempts').select('id,user_id,paper_id,status,score,correct_count,wrong_count,unanswered_count,submitted_at,papers(title)').order('created_at',{ascending:false}).limit(100);if(error){$('adminResults').textContent=error.message;return}$('adminResults').innerHTML=data?.length?`<table class="history-table"><thead><tr><th>Student ID</th><th>Paper</th><th>Status</th><th>Score</th><th>Correct / Wrong / Blank</th></tr></thead><tbody>${data.map(a=>`<tr><td>${esc(a.user_id)}</td><td>${esc(a.papers?.title||'')}</td><td>${esc(a.status)}</td><td>${a.score??'—'}</td><td>${a.correct_count??'—'} / ${a.wrong_count??'—'} / ${a.unanswered_count??'—'}</td></tr>`).join('')}</tbody></table>`:'<p>No student attempts yet.</p>'}
 boot().catch(e=>showMsg('loginMsg','Portal setup error: '+e.message,true));
 </script></body></html>
+ 
