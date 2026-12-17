@@ -201,7 +201,7 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
   const [lang, setLang] = useState("Bilingual");
   const [mode, setMode] = useState("Practice");
   const [count, setCount] = useState(25);
-  const [picked, setPicked] = useState(["Indian History", "Geography", "Indian Polity", "Karnataka GK"]);
+  const [picked, setPicked] = useState<string[]>([]);
   const [running, setRunning] = useState(false);
   const [done, setDone] = useState(false);
   const [idx, setIdx] = useState(0);
@@ -211,7 +211,7 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
   const [showExplain, setShowExplain] = useState(false);
   const [resolved, setResolved] = useState<number[]>([]);
   const [note, setNote] = useState("");
-  const [json, setJson] = useState('[\\n  {\\n    "exam": "FDA",\\n    "paper": "paper1",\\n    "subject_slug": "polity",\\n    "question_text": { "en": "Which Article guarantees the Right to Life and Personal Liberty?", "kn": "ಜೀವಿಸುವ ಹಕ್ಕು ಮತ್ತು ವೈಯಕ್ತಿಕ ಸ್ವಾತಂತ್ರ್ಯವನ್ನು ಯಾವ ವಿಧಿಯು ಖಾತರಿಪಡಿಸುತ್ತದೆ?" },\\n    "options": [\\n      { "en": "Article 14", "kn": "ವಿಧಿ 14" },\\n      { "en": "Article 19", "kn": "ವಿಧಿ 19" },\\n      { "en": "Article 21", "kn": "ವಿಧಿ 21" },\\n      { "en": "Article 32", "kn": "ವಿಧಿ 32" }\\n    ],\\n    "correct_option": 2,\\n    "difficulty": "moderate",\\n    "source_type": "mock",\\n    "source_year": null,\\n    "source_exam": "KEA",\\n    "source_paper": "FDA Paper 1",\\n    "source_reference": "",\\n    "explanation": { "en": "Article 21 protects life and personal liberty.", "kn": "ವಿಧಿ 21 ಜೀವ ಮತ್ತು ವೈಯಕ್ತಿಕ ಸ್ವಾತಂತ್ರ್ಯವನ್ನು ರಕ್ಷಿಸುತ್ತದೆ." },\\n    "status": "draft"\\n  }\\n]');
+  const [json, setJson] = useState('[\n  {\n    "exam": "FDA",\n    "paper": "paper1",\n    "subject_slug": "polity",\n    "question_text": { "en": "Which Article guarantees the Right to Life and Personal Liberty?", "kn": "ಜೀವಿಸುವ ಹಕ್ಕು ಮತ್ತು ವೈಯಕ್ತಿಕ ಸ್ವಾತಂತ್ರ್ಯವನ್ನು ಯಾವ ವಿಧಿಯು ಖಾತರಿಪಡಿಸುತ್ತದೆ?" },\n    "options": [\n      { "en": "Article 14", "kn": "ವಿಧಿ 14" },\n      { "en": "Article 19", "kn": "ವಿಧಿ 19" },\n      { "en": "Article 21", "kn": "ವಿಧಿ 21" },\n      { "en": "Article 32", "kn": "ವಿಧಿ 32" }\n    ],\n    "correct_option": 2,\n    "difficulty": "moderate",\n    "source_type": "mock",\n    "source_year": null,\n    "source_exam": "KEA",\n    "source_paper": "FDA Paper 1",\n    "source_reference": "",\n    "explanation": { "en": "Article 21 protects life and personal liberty.", "kn": "ವಿಧಿ 21 ಜೀವ ಮತ್ತು ವೈಯಕ್ತಿಕ ಸ್ವಾತಂತ್ರ್ಯವನ್ನು ರಕ್ಷಿಸುತ್ತದೆ." },\n    "status": "draft"\n  }\n]');
   const [imported, setImported] = useState(0);
   const question = qs[idx % qs.length];
   const n = Math.min(count, qs.length);
