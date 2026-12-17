@@ -1313,7 +1313,7 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
           </div>
         </section>
 
-        <div className="grid grid-cols-1 items-start gap-2 lg:min-h-0 lg:flex-1 lg:grid-cols-[minmax(0,1fr)_205px] lg:items-stretch">
+        <div className="grid grid-cols-1 items-start gap-2 lg:min-h-0 lg:flex-1 lg:grid-cols-[minmax(0,1fr)_350px] lg:items-stretch">
           <div className="min-w-0 lg:flex lg:min-h-0 lg:flex-col">
             <Panel className="flex min-w-0 flex-col rounded-lg border border-[#C7D1DF] bg-white p-3 shadow-sm lg:min-h-0 lg:flex-1 lg:overflow-hidden">
               <div className="flex shrink-0 flex-wrap items-center gap-1">
@@ -1390,10 +1390,10 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
           </div>
 
           <div className="min-w-0 lg:min-h-0">
-            <Panel className="flex flex-col rounded-lg border border-[#D0D8E4] bg-white p-2 shadow-sm lg:h-full lg:min-h-0 lg:overflow-hidden">
-              <div className="mb-2 shrink-0 text-xs font-extrabold text-[#111827]">Question palette</div>
+            <Panel className="flex flex-col rounded-xl border border-[#D0D8E4] bg-white p-3 shadow-sm lg:h-full lg:min-h-0 lg:overflow-hidden">
+              <div className="mb-3 shrink-0 text-lg font-extrabold leading-6 text-[#101827]">Question palette</div>
               <div className="min-h-0 flex-1 overflow-y-auto">
-                <div className="grid grid-cols-5 gap-x-1 gap-y-1.5">
+                <div className="grid grid-cols-5 gap-x-2 gap-y-2.5">
                   {activeQuestions.map((q, i) => {
                     const isCurrent = i === idx;
                     const isAnswered = answers[q.id] !== undefined;
@@ -1401,21 +1401,23 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
                     return <button key={q.id} type="button" onClick={() => setIdx(i)}
                       aria-label={"Go to question " + (i + 1)}
                       className={cls(
-                        "mx-auto flex h-7 w-7 items-center justify-center rounded-full border text-[10px] font-extrabold transition",
-                        isCurrent ? "border-[#111827] bg-white text-[#111827] ring-2 ring-[#111827] ring-offset-1"
+                        "mx-auto flex h-11 w-11 items-center justify-center rounded-full border-2 text-sm font-bold transition sm:h-[52px] sm:w-[52px]",
+                        isCurrent ? "border-[#111827] bg-white text-[#111827] ring-[3px] ring-[#111827] ring-offset-1"
                           : isMarked ? "border-amber-500 bg-amber-50 text-amber-800"
                           : isAnswered ? "border-[#214FC0] bg-[#214FC0] text-white"
-                          : "border-[#C9D2DF] bg-white text-[#475569] hover:border-[#91A4C2]"
+                          : "border-[#CBD5E1] bg-white text-[#475569] hover:border-[#91A4C2]"
                       )}>
                       {i + 1}
                     </button>;
                   })}
                 </div>
               </div>
-              <div className="mt-2 shrink-0 border-t border-slate-100 pt-2 text-[9px] font-semibold leading-4 text-[#475569]">
-                <div><i className="mr-1 inline-block h-2 w-2 rounded-full bg-[#214FC0]" />Answered</div>
-                <div><i className="mr-1 inline-block h-2 w-2 rounded-full border border-[#C9D2DF] bg-white" />Not answered</div>
-                <div className="mt-1 font-extrabold text-[#344054]">{answeredCount}/{n} done</div>
+              <div className="mt-3 shrink-0 border-t border-slate-100 pt-3">
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs font-semibold text-[#475569]">
+                  <span className="inline-flex items-center"><i className="mr-2 inline-block h-3 w-3 rounded-full bg-[#214FC0]" />Answered</span>
+                  <span className="inline-flex items-center"><i className="mr-2 inline-block h-3 w-3 rounded-full border-2 border-[#CBD5E1] bg-white" />Not answered</span>
+                </div>
+                <div className="mt-2 text-sm font-extrabold text-[#344054]">{answeredCount} / {n} answered</div>
               </div>
             </Panel>
           </div>
