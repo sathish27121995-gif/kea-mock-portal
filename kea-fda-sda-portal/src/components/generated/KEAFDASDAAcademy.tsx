@@ -1801,22 +1801,22 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
             const options = item.options || [];
             const correctOptionText = feedback && options[feedback.correct_option] ? localized(options[feedback.correct_option]) : "";
             const explanation = feedback ? localized(feedback.answer_note) : "";
-            return <Panel key={item.question_id} className="overflow-hidden">
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E6EAF1] bg-slate-50 px-3 py-2">
+            return <Panel key={item.question_id} className="overflow-hidden border-slate-300">
+              <div className="flex flex-wrap items-center justify-between gap-1.5 border-b border-slate-300 bg-slate-100 px-3 py-1.5">
                 <div className="flex min-w-0 flex-wrap items-center gap-1.5">
-                  <span className="rounded-md bg-blue-50 px-2 py-1 text-[11px] font-extrabold text-[#2856A5]">{subjectName}</span>
-                  {topicName && <span className="text-xs font-medium text-slate-600">{topicName}</span>}
-                  <span className="text-[11px] text-slate-500">{paperName}</span>
+                  <span className="rounded-md bg-blue-100 px-2 py-0.5 text-[10px] font-extrabold text-[#1E427C]">{subjectName}</span>
+                  {topicName && <span className="text-[11px] font-semibold text-slate-700">{topicName}</span>}
+                  <span className="text-[10px] font-semibold text-slate-600">{paperName}</span>
                 </div>
-                <div className="flex shrink-0 items-center gap-2 text-xs font-bold text-slate-600">
+                <div className="flex shrink-0 items-center gap-1.5 text-[11px] font-bold text-slate-700">
                   <span>{item.wrong_count} wrong</span>
-                  <span className="rounded-full bg-amber-100 px-2 py-1 text-amber-800">Needs review</span>
+                  <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-extrabold text-amber-900">Needs review</span>
                 </div>
               </div>
-              <div className="p-3 sm:p-4">
-                <div className="text-[11px] font-extrabold uppercase tracking-wide text-slate-500">Question {itemIndex + 1}</div>
-                <div className="mt-1 whitespace-normal break-words text-base font-semibold leading-7 text-slate-900 sm:text-lg">{localized(item.question_text)}</div>
-                <div className="mt-3 grid grid-cols-1 gap-2">
+              <div className="p-3">
+                <div className="text-[10px] font-extrabold uppercase tracking-wide text-slate-600">Question {itemIndex + 1}</div>
+                <div className="mt-1 whitespace-normal break-words text-sm font-bold leading-6 text-slate-950">{localized(item.question_text)}</div>
+                <div className="mt-2 grid grid-cols-1 gap-1.5">
                   {options.map((option, optionIndex) => {
                     const isSelected = selectedOption === optionIndex;
                     const isCorrect = feedback?.correct_option === optionIndex;
@@ -1827,20 +1827,20 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
                       disabled={Boolean(feedback) || Boolean(mistakeReviewingId)}
                       onClick={() => setMistakeSelections(current => ({ ...current, [item.question_id]: optionIndex }))}
                       className={cls(
-                        "flex w-full min-w-0 items-center gap-3 rounded-xl border-2 px-3 py-2 text-left text-sm leading-6 transition sm:px-4 sm:py-2.5 sm:text-base",
+                        "flex w-full min-w-0 items-center gap-2.5 rounded-lg border-2 px-3 py-1.5 text-left text-sm font-medium leading-5 text-slate-950 transition",
                         feedback && isCorrect ? "border-emerald-500 bg-emerald-50 text-emerald-900" :
                         isWrongSelection ? "border-rose-400 bg-rose-50 text-rose-900" :
                         isSelected ? "border-[#2856A5] bg-[#EEF4FF] text-[#214D91]" :
-                        "border-[#D9DEE7] bg-white text-slate-800 hover:border-[#2856A5] hover:bg-[#F8FAFF]"
+                        "border-slate-400 bg-white text-slate-950 hover:border-[#2856A5] hover:bg-slate-50"
                       )}
                     >
                       <span className={cls(
-                        "flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-2 text-sm font-extrabold",
+                        "flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-2 text-xs font-extrabold",
                         feedback && isCorrect ? "border-emerald-600 text-emerald-700" :
                         isWrongSelection ? "border-rose-500 text-rose-700" :
                         isSelected ? "border-[#2856A5] text-[#2856A5]" : "border-slate-500 text-slate-700"
                       )}>{String.fromCharCode(65 + optionIndex)}</span>
-                      <span className="min-w-0 flex-1 whitespace-normal break-words leading-6">{localized(option)}</span>
+                      <span className="min-w-0 flex-1 whitespace-normal break-words text-sm font-semibold leading-5 text-slate-950">{localized(option)}</span>
                     </button>;
                   })}
                 </div>
@@ -1865,13 +1865,13 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
                     });
                   }} className="mt-2 text-xs font-extrabold text-[#2856A5]">Try this question again →</button>}
                 </div>}
-                <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-                  <div className="text-xs text-slate-600">{item.source_type}{item.source_year ? " · " + item.source_year : ""} · Earlier wrong choice: {String.fromCharCode(65 + item.last_wrong_option)}</div>
+                <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
+                  <div className="text-[11px] font-medium text-slate-700">{item.source_type}{item.source_year ? " · " + item.source_year : ""} · Earlier wrong choice: {String.fromCharCode(65 + item.last_wrong_option)}</div>
                   <button
                     type="button"
                     disabled={selectedOption === undefined || Boolean(feedback) || mistakeReviewingId === item.question_id}
                     onClick={() => void submitMistakeReview(item.question_id)}
-                    className="rounded-lg bg-[#2856A5] px-4 py-2.5 text-sm font-extrabold text-white hover:bg-[#204887] disabled:cursor-not-allowed disabled:opacity-40"
+                    className="rounded-lg bg-[#244E8D] px-3 py-2 text-xs font-extrabold text-white hover:bg-[#1B3F75] disabled:cursor-not-allowed disabled:opacity-40"
                   >{mistakeReviewingId === item.question_id ? "Checking…" : "Check answer →"}</button>
                 </div>
               </div>
