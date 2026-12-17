@@ -1680,7 +1680,7 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
       if (!value) return "";
       if (lang === "English") return value.en || value.kn || "";
       if (lang === "ಕನ್ನಡ") return value.kn || value.en || "";
-      return [value.en, value.kn].filter(Boolean).join("\\n");
+      return [value.en, value.kn].filter(Boolean).join("\n");
     };
     const pendingCount = mistakeItems.length;
     return <div className="space-y-3">
@@ -1767,11 +1767,18 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
                   </div>
                   {!feedback.is_correct && <div className="mt-1 text-xs text-slate-700"><b>Correct answer:</b> {String.fromCharCode(65 + feedback.correct_option)}. {correctOptionText}</div>}
                   {explanation && <div className="mt-1 whitespace-pre-line text-xs leading-5 text-slate-700">{explanation}</div>}
-                  {!feedback.resolved && <button type="button" onClick={() => setMistakeFeedback(current => {
-                    const next = { ...current };
-                    delete next[item.question_id];
-                    return next;
-                  })} className="mt-2 text-[11px] font-extrabold text-[#2856A5]">Try this question again →</button>}
+                  {!feedback.resolved && <button type="button" onClick={() => {
+                    setMistakeFeedback(current => {
+                      const next = { ...current };
+                      delete next[item.question_id];
+                      return next;
+                    });
+                    setMistakeSelections(current => {
+                      const next = { ...current };
+                      delete next[item.question_id];
+                      return next;
+                    });
+                  }} className="mt-2 text-[11px] font-extrabold text-[#2856A5]">Try this question again →</button>}
                 </div>}
                 <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
                   <div className="text-[10px] text-slate-500">{item.source_type}{item.source_year ? " · " + item.source_year : ""} · Wrong answer selected: {String.fromCharCode(65 + item.last_wrong_option)}</div>
