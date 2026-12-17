@@ -357,7 +357,7 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
       supabaseClient.from("study_materials").select("id, title, description, exam, paper, file_url, material_type, created_at").eq("published", true).eq("material_type", "pdf").order("created_at", { ascending: false }),
       supabaseClient.from("mock_tests").select("id, title, exam, paper, duration_minutes, total_questions, negative_mark").eq("published", true).eq("test_type", "pyq").order("created_at", { ascending: false }),
       supabaseClient.from("mock_tests").select("id, title, exam, paper, duration_minutes, total_questions, negative_mark").eq("published", true).eq("test_type", "mock_series").order("created_at", { ascending: true }),
-      supabaseClient.from("mock_tests").select("id, title, exam, paper, duration_minutes, total_questions, negative_mark").eq("published", true).eq("test_type", "sectional").eq("paper", "paper2").order("created_at", { ascending: true })
+      supabaseClient.from("mock_tests").select("id, title, exam, paper, duration_minutes, total_questions, negative_mark").eq("published", true).eq("test_type", "sectional").order("created_at", { ascending: true })
     ]);
     const questionResult = await fetchAllBankQuestions();
     if (subjectResult.error || questionResult.error || mockTestResult.error || pyqTestResult.error || mockSeriesTestResult.error || sectionalTestResult.error) {
@@ -1175,7 +1175,7 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
 
     {page === "mock" && <div className="mt-1.5 rounded-lg border border-[#D9E1ED] bg-white p-2.5">
       <div className="grid items-center gap-1.5 sm:grid-cols-[minmax(170px,.8fr)_minmax(0,2fr)]">
-        <div><div className="text-sm font-extrabold leading-5 text-slate-900">Paper 2 subject-wise tests</div><label className="text-xs text-slate-500" htmlFor="paper2-sectional-test">Choose Kannada, English or Computer practice</label></div>
+        <div><div className="text-sm font-extrabold leading-5 text-slate-900">Subject-wise practice tests</div><label className="text-xs text-slate-500" htmlFor="paper2-sectional-test">Choose a subject-specific test</label></div>
         {publishedSectionalTests.length === 0
           ? <p className="text-xs text-slate-500">Subject-wise tests will appear here when published.</p>
           : <select id="paper2-sectional-test" value={selectedSectionalTestId} onChange={event => setSelectedSectionalTestId(event.target.value)} style={{ border: "2px solid #64748B", borderRadius: "10px", boxSizing: "border-box" }} className="min-w-0 w-full rounded-lg border-2 border-solid bg-white px-3 py-1.5 text-sm font-bold text-slate-800">
