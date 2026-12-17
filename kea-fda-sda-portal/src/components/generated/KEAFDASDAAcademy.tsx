@@ -2371,8 +2371,8 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
                 {feedback && <div className={cls("mt-3 rounded-lg border p-3", feedback.is_correct ? "border-emerald-200 bg-emerald-50" : "border-rose-200 bg-rose-50")}>
                   <div className={cls("text-sm font-extrabold", feedback.is_correct ? "text-emerald-800" : "text-rose-800")}>
                     {feedback.is_correct
-                      ? "Correct — mistake cleared!"
-                      : "Incorrect — this question remains in your mistake notebook. Try again."}
+                      ? (feedback.resolved ? "Correct twice in a row — mistake cleared!" : "Correct — " + feedback.correct_streak + "/2 in a row. One more correct review to clear this mistake.")
+                      : "Incorrect — your correct streak has reset. Try again."}
                   </div>
                   {!feedback.is_correct && <div className="mt-1 text-sm text-slate-800"><b>Correct answer:</b> {String.fromCharCode(65 + feedback.correct_option)}. {correctOptionText}</div>}
                   {explanation && <div className="mt-1 whitespace-normal break-words text-sm leading-6 text-slate-700">{explanation}</div>}
@@ -2402,7 +2402,7 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
             </Panel>;
           })}
         </div>}
-      <p className="text-[11px] text-slate-500">A mistake disappears after one correct answer in this notebook. A later wrong answer in a new test adds it back.</p>
+      <p className="text-[11px] text-slate-500">A mistake clears after two consecutive correct reviews. Any wrong review resets the streak; a later wrong answer in a new test adds it back.</p>
     </div>;
   };
     const performance = () => {
