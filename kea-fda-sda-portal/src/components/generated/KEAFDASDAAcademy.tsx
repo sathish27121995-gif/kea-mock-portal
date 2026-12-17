@@ -1,4 +1,5 @@
 import { useEffect, useState, type ReactNode } from "react";
+import type { SupabaseClient } from "@supabase/supabase-js";
 type Q = {
   subject: string;
   en: string;
@@ -144,10 +145,58 @@ function Panel({
 }) {
   return <section className={cls("rounded-2xl border border-slate-200 bg-white shadow-sm", className)}>{children}</section>;
 }
-type AcademyProps = { userRole: "admin" | "student"; displayName?: string; onSignOut?: () => void | Promise<unknown> };
-export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut }: AcademyProps) => {
+type BankSubject = { id: string; paper: string; slug: string; name: { en?: string; kn?: string }; sort_order: number; active: boolean };
+type BankQuestion = {
+  id: string;
+  exam: string;
+  paper: string;
+  subject_id: string;
+  question_text: { en?: string; kn?: string };
+  options: Array<{ en?: string; kn?: string }>;
+  source_type: string;
+  source_year: number | null;
+  source_exam: string | null;
+  source_paper: string | null;
+  status: string;
+  created_at: string;
+};
+type AcademyProps = { userRole: "admin" | "student"; displayName?: string; onSignOut?: () => void | Promise<unknown>; supabaseClient: SupabaseClient };
+export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut, supabaseClient }: AcademyProps) => {
   const visibleNav = userRole === "admin" ? nav : nav.filter(x => x.id !== "admin");
   const [page, setPage] = useState("dashboard");
+  const [bankSubjects, setBankSubjects] = useState<BankSubject[]>([]);
+  const [bankQuestions, setBankQuestions] = useState<BankQuestion[]>([]);
+  const [bankLoading, setBankLoading] = useState(true);
+  const [bankError, setBankError] = useState("");
+  const [importBusy, setImportBusy] = useState(false);
+  const loadBank = async () => {
+    setBankLoading(true);
+    setBankError("");
+    const [subjectResult, questionResult] = await Promise.all([
+      supabaseClient.from("subjects").select("id, paper, slug, name, sort_order, active").eq("active", true).order("sort_order", { ascending: true }),
+      supabaseClient.from("questions").select("id, exam, paper, subject_id, question_text, options, source_type, source_year, source_exam, source_paper, status, created_at").order("created_at", { ascending: false }).limit(1000)
+    ]);
+    if (subjectResult.error || questionResult.error) {
+      setBankError(subjectResult.error?.message || questionResult.error?.message || "Could not load the question bank.");
+    } else {
+      const subjects = (subjectResult.data || []) as BankSubject[];
+      const questions = (questionResult.data || []) as BankQuestion[];
+      setBankSubjects(subjects);
+      setBankQuestions(questions);
+      setPicked(current => current.length ? current : subjects.filter(s => s.paper === "paper1").slice(0, 4).map(s => s.slug));
+    }
+    setBankLoading(false);
+  };
+  useEffect(() => {
+    void loadBank();
+  }, [supabaseClient]);
+  const paperCode = paper.startsWith("Paper 1") ? "paper1" : paper.startsWith("Paper 2") ? "paper2" : "kannada_qualifying";
+  const subjectsForPaper = bankSubjects.filter(s => s.paper === paperCode);
+  const selectedSubjects = subjectsForPaper.filter(s => picked.includes(s.slug));
+  const selectedQuestionCount = bankQuestions.filter(q => q.paper === paperCode && picked.includes(bankSubjects.find(s => s.id === q.subject_id)?.slug || "")).length;
+  const publishedQuestionCount = bankQuestions.filter(q => q.status === "published").length;
+  const draftQuestionCount = bankQuestions.filter(q => q.status === "draft").length;
+  const pyqQuestions = bankQuestions.filter(q => q.source_type === "official_pyq");
   const [paper, setPaper] = useState<keyof typeof papers>("Paper 1 · General Knowledge");
   const [lang, setLang] = useState("Bilingual");
   const [mode, setMode] = useState("Practice");
@@ -162,7 +211,7 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut 
   const [showExplain, setShowExplain] = useState(false);
   const [resolved, setResolved] = useState<number[]>([]);
   const [note, setNote] = useState("");
-  const [json, setJson] = useState('[{"question":"Sample question?","options":["A","B","C","D"],"answer":0,"subject":"General Knowledge"}]');
+  const [json, setJson] = useState('[\\n  {\\n    "exam": "FDA",\\n    "paper": "paper1",\\n    "subject_slug": "polity",\\n    "question_text": { "en": "Which Article guarantees the Right to Life and Personal Liberty?", "kn": "ಜೀವಿಸುವ ಹಕ್ಕು ಮತ್ತು ವೈಯಕ್ತಿಕ ಸ್ವಾತಂತ್ರ್ಯವನ್ನು ಯಾವ ವಿಧಿಯು ಖಾತರಿಪಡಿಸುತ್ತದೆ?" },\\n    "options": [\\n      { "en": "Article 14", "kn": "ವಿಧಿ 14" },\\n      { "en": "Article 19", "kn": "ವಿಧಿ 19" },\\n      { "en": "Article 21", "kn": "ವಿಧಿ 21" },\\n      { "en": "Article 32", "kn": "ವಿಧಿ 32" }\\n    ],\\n    "correct_option": 2,\\n    "difficulty": "moderate",\\n    "source_type": "mock",\\n    "source_year": null,\\n    "source_exam": "KEA",\\n    "source_paper": "FDA Paper 1",\\n    "source_reference": "",\\n    "explanation": { "en": "Article 21 protects life and personal liberty.", "kn": "ವಿಧಿ 21 ಜೀವ ಮತ್ತು ವೈಯಕ್ತಿಕ ಸ್ವಾತಂತ್ರ್ಯವನ್ನು ರಕ್ಷಿಸುತ್ತದೆ." },\\n    "status": "draft"\\n  }\\n]');
   const [imported, setImported] = useState(0);
   const question = qs[idx % qs.length];
   const n = Math.min(count, qs.length);
@@ -201,7 +250,8 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut 
   <div className="grid gap-5 md:grid-cols-2">
    <div><label className="mb-2 block text-[11px] font-extrabold uppercase tracking-wider text-slate-500">01 · Select paper</label><div className="space-y-2">{Object.keys(papers).map(p => <button key={p} onClick={() => {
             setPaper(p as keyof typeof papers);
-            setPicked(papers[p as keyof typeof papers].slice(0, 4));
+            const nextPaper = p.startsWith("Paper 1") ? "paper1" : p.startsWith("Paper 2") ? "paper2" : "kannada_qualifying";
+            setPicked(bankSubjects.filter(s => s.paper === nextPaper).slice(0, 4).map(s => s.slug));
           }} className={cls("w-full rounded-xl border px-3 py-3 text-left text-sm font-bold", paper === p ? "border-[#2856A5] bg-blue-50 text-[#2856A5]" : "border-slate-200 text-slate-600")}>{paper === p ? "◉" : "○"}　{p}</button>)}</div></div>
    <div className="space-y-5">
     <div><label className="mb-2 block text-[11px] font-extrabold uppercase tracking-wider text-slate-500">02 · Language</label><div className="grid grid-cols-3 gap-1 rounded-xl bg-slate-100 p-1">{["English", "ಕನ್ನಡ", "Bilingual"].map(x => <button key={x} onClick={() => setLang(x)} className={cls("rounded-lg px-2 py-2.5 text-xs font-bold", lang === x ? "bg-white text-[#2856A5] shadow-sm" : "text-slate-500")}>{x}</button>)}</div></div>
@@ -209,9 +259,11 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut 
     <div><label className="mb-2 block text-[11px] font-extrabold uppercase tracking-wider text-slate-500">04 · Test mode</label><div className="grid grid-cols-2 gap-2">{["Practice", "Exam"].map(x => <button key={x} onClick={() => setMode(x)} className={cls("rounded-xl border p-3 text-left", mode === x ? "border-[#2856A5] bg-blue-50 text-[#2856A5]" : "border-slate-200 text-slate-600")}><div className="text-sm font-bold">{x === "Exam" ? "◷ Exam Mode" : "✎ Practice Mode"}</div><div className="mt-1 text-[10px] opacity-70">{x === "Exam" ? "Timed · answers at end" : "Learn with explanations"}</div></button>)}</div></div>
    </div>
   </div>
-  <div className="mt-5 border-t border-slate-100 pt-5"><div className="mb-3 flex justify-between"><label className="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">05 · Select subjects</label><button onClick={() => setPicked(papers[paper])} className="text-xs font-bold text-[#2856A5]">Select all</button></div><div className="flex flex-wrap gap-2">{papers[paper].map(s => <button key={s} onClick={() => toggle(s)} className={cls("rounded-lg border px-3 py-2 text-xs font-bold", picked.includes(s) ? "border-[#2856A5] bg-[#2B59A5] text-white" : "border-slate-200 text-slate-600")}>{picked.includes(s) ? "✓ " : "＋ "}{s}</button>)}</div>
-  <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-slate-50 px-4 py-3 text-xs text-slate-600"><div className="flex flex-wrap gap-x-5 gap-y-2"><span><b className="text-slate-900">TIME</b> · {mode === "Exam" ? count + " min approx." : "Flexible"}</span><span><b className="text-slate-900">MARKING</b> · +1 / −0.25</span><span><b className="text-slate-900">SKIPPED</b> · 0</span></div><span className="text-slate-400">8 sample questions in preview</span></div>
-  <div className="mt-4 flex justify-end"><Btn onClick={start} disabled={!picked.length}>Start {mode === "Exam" ? "Mock Test" : "Practice"}　→</Btn></div></div>
+  <div className="mt-5 border-t border-slate-100 pt-5"><div className="mb-3 flex justify-between"><label className="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">05 · Select subjects</label><button onClick={() => setPicked(subjectsForPaper.map(s => s.slug))} className="text-xs font-bold text-[#2856A5]">Select all</button></div><div className="flex flex-wrap gap-2">{subjectsForPaper.map(s => { const label = lang === "ಕನ್ನಡ" ? (s.name.kn || s.slug) : lang === "Bilingual" ? (s.name.en || s.slug) + " · " + (s.name.kn || "") : (s.name.en || s.slug); return <button key={s.id} onClick={() => toggle(s.slug)} className={cls("rounded-lg border px-3 py-2 text-xs font-bold", picked.includes(s.slug) ? "border-[#2856A5] bg-[#2B59A5] text-white" : "border-slate-200 text-slate-600")}>{picked.includes(s.slug) ? "✓ " : "＋ "}{label}</button>; })}</div>
+  <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-slate-50 px-4 py-3 text-xs text-slate-600"><div className="flex flex-wrap gap-x-5 gap-y-2"><span><b className="text-slate-900">QUESTIONS</b> · {selectedQuestionCount} available</span><span><b className="text-slate-900">MARKING</b> · +1 / −0.25</span><span><b className="text-slate-900">SKIPPED</b> · 0</span></div><span className="text-slate-400">{bankLoading ? "Loading bank…" : "Live Supabase bank"}</span></div>
+  {bankError && <p className="mt-3 rounded-lg bg-rose-50 p-3 text-xs text-rose-700">{bankError}</p>}
+  <div className="mt-4 rounded-xl border border-amber-100 bg-amber-50 p-4 text-xs leading-5 text-amber-800">{selectedQuestionCount === 0 ? "No questions are available for these selected subjects yet. Admin can add bilingual questions from Question Import." : selectedQuestionCount + " questions are in the bank. The timed/practice engine will be connected in the next step."}</div>
+  <div className="mt-4 flex justify-end"><Btn disabled>Practice engine · next step</Btn></div></div>
  </Panel>;
   const test = () => <div className="space-y-4">
   <div className="flex flex-wrap items-center justify-between gap-3"><div><div className="text-xs font-extrabold uppercase tracking-wider text-[#2856A5]">{mode} · {paper}</div><h2 className="mt-1 text-xl font-extrabold text-slate-900">General Knowledge Practice Set</h2></div><div className="rounded-xl bg-amber-50 px-4 py-2 text-sm font-extrabold text-amber-700">◷ {mode === "Exam" ? timer : "Untimed"}</div></div>
@@ -331,13 +383,15 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut 
                   width: x.v
                 }} /></div></div></div>)}</div></Panel></div>
  </div>;
-  const pyq = () => <div className="space-y-5"><div><h2 className="text-xl font-black">Previous Year Question Papers</h2><p className="mt-1 text-sm text-slate-500">Browse year-wise paper slots and attempt imported papers in exam mode.</p></div><Panel className="overflow-hidden"><div className="grid grid-cols-[1fr_90px_100px] bg-slate-50 px-5 py-3 text-[10px] font-extrabold uppercase text-slate-500"><span>Paper / Exam</span><span>Type</span><span className="text-right">Action</span></div>{["FDA · General Knowledge", "FDA · Kannada, English & Computer", "SDA · General Knowledge", "SDA · Kannada, English & Computer"].map((t, i) => <div key={t} className="grid grid-cols-[1fr_90px_100px] items-center gap-2 border-t border-slate-100 px-5 py-4"><div><div className="text-sm font-bold">{t}</div><div className="mt-1 text-xs text-slate-400">Year-wise verified paper content to be imported</div></div><span className="text-xs text-slate-500">Paper {i % 2 + 1}</span><button onClick={() => {
-          setPaper(i % 2 === 0 ? "Paper 1 · General Knowledge" : "Paper 2 · Languages & Computer");
-          setMode("Exam");
-          setCount(100);
-          setPage("mock");
-          setNote("This is a paper placeholder until verified source questions are imported.");
-        }} className="rounded-lg bg-blue-50 px-3 py-2 text-xs font-extrabold text-[#2856A5]">Attempt →</button></div>)}</Panel><p className="text-xs text-slate-400">These are starter slots, not verified PYQ records. Import official/source-checked question sets before exam use.</p></div>;
+  const pyq = () => {
+    const groups = Array.from(new Map(pyqQuestions.map(q => {
+      const key = [q.source_exam || q.exam, q.source_paper || q.paper, q.source_year || "Year not set"].join(" · ");
+      return [key, { key, count: pyqQuestions.filter(x => [x.source_exam || x.exam, x.source_paper || x.paper, x.source_year || "Year not set"].join(" · ") === key).length, status: q.status }] as const;
+    })).values());
+    return <div className="space-y-5"><div><h2 className="text-xl font-black">Previous Year Question Papers</h2><p className="mt-1 text-sm text-slate-500">Only source-tagged PYQ records from the Academy question bank appear here.</p></div>
+      {bankLoading ? <Panel className="p-6 text-sm text-slate-500">Loading previous-year papers…</Panel> : bankError ? <Panel className="p-6 text-sm text-rose-700">{bankError}</Panel> : groups.length === 0 ? <Panel className="p-6"><h3 className="font-extrabold text-slate-900">No PYQ papers imported yet</h3><p className="mt-2 text-sm leading-6 text-slate-500">This page now reads from Supabase. Import verified previous-year questions with source_type set to official_pyq to populate it.</p></Panel> : <Panel className="overflow-hidden"><div className="grid grid-cols-[1fr_100px] bg-slate-50 px-5 py-3 text-[10px] font-extrabold uppercase text-slate-500"><span>Paper / source</span><span className="text-right">Questions</span></div>{groups.map(g => <div key={g.key} className="grid grid-cols-[1fr_100px] items-center gap-2 border-t border-slate-100 px-5 py-4"><div><div className="text-sm font-bold">{g.key}</div><div className="mt-1 text-xs text-slate-400">Imported source-tagged records · {g.status}</div></div><span className="text-right text-sm font-extrabold text-[#2856A5]">{g.count}</span></div>)}</Panel>}
+    </div>;
+  };
   const notes = () => <div className="space-y-5"><div><h2 className="text-xl font-black">Study Notes & Revision</h2><p className="mt-1 text-sm text-slate-500">{lang === "ಕನ್ನಡ" ? "ಪತ್ರಿಕೆ ಮತ್ತು ವಿಷಯದ ಪ್ರಕಾರ ಪುನರಾವರ್ತನೆ ಮಾಡಿ." : lang === "Bilingual" ? "Organise revision by paper and subject. · ಪತ್ರಿಕೆ ಮತ್ತು ವಿಷಯದ ಪ್ರಕಾರ ಪುನರಾವರ್ತನೆ ಮಾಡಿ." : "Organise revision by paper and subject."}</p></div><div className="grid gap-3 md:grid-cols-2">{[{
         t: "Indian Constitution",
         tk: "ಭಾರತದ ಸಂವಿಧಾನ",
@@ -401,16 +455,32 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut 
         n: "180+",
         t: "Target score"
       }].map(x => <Panel className="p-5" key={x.t}><div className="text-2xl font-black">{x.n}</div><div className="mt-1 text-sm font-bold">{x.t}</div><div className="mt-1 text-xs text-slate-400">Awaiting test data</div></Panel>)}</div><Panel className="p-5"><h3 className="font-extrabold">Topic accuracy heatmap</h3><div className="mt-5 space-y-4">{["Indian Polity", "Indian History", "Karnataka GK", "Geography", "Computer Knowledge", "English"].map(x => <div key={x} className="grid grid-cols-[140px_1fr_26px] items-center gap-3"><span className="text-xs font-semibold text-slate-600">{x}</span><div className="h-2 rounded-full bg-slate-100" /><span className="text-xs text-slate-400">—</span></div>)}</div></Panel></div>;
-  const admin = () => <div className="space-y-5"><div><h2 className="text-xl font-black">Question Bank Import</h2><p className="mt-1 text-sm text-slate-500">Bulk import questions using the JSON array format.</p></div><Panel className="p-5"><div className="grid gap-3 md:grid-cols-2"><label className="text-xs font-bold text-slate-500">EXAM<select className="mt-2 w-full rounded-xl border border-slate-200 p-3 text-sm"><option>FDA</option><option>SDA</option><option>Kannada Qualifying</option></select></label><label className="text-xs font-bold text-slate-500">PAPER TYPE<select className="mt-2 w-full rounded-xl border border-slate-200 p-3 text-sm"><option>PYQ</option><option>Mock Test</option><option>Subject Practice</option></select></label><label className="text-xs font-bold text-slate-500">YEAR / TEST TITLE<input defaultValue="KEA FDA Mock Test 01" className="mt-2 w-full rounded-xl border border-slate-200 p-3 text-sm" /></label><label className="text-xs font-bold text-slate-500">SUBJECT<select className="mt-2 w-full rounded-xl border border-slate-200 p-3 text-sm"><option>General Knowledge</option><option>Kannada</option><option>English</option><option>Computer Knowledge</option></select></label></div><label className="mt-5 block text-xs font-bold text-slate-500">JSON QUESTION ARRAY<textarea rows={9} value={json} onChange={e => setJson(e.target.value)} className="mt-2 w-full rounded-xl border border-slate-200 bg-slate-950 p-4 font-mono text-xs leading-6 text-emerald-100" /></label><div className="mt-4 flex flex-wrap items-center justify-between gap-3"><span className="text-xs text-slate-400">Fields: question, options, answer, subject; bilingual fields supported.</span><Btn onClick={() => {
-          try {
-            const data = JSON.parse(json);
-            if (!Array.isArray(data)) throw new Error("Expected an array");
-            setImported(data.length);
-            setNote("JSON validation passed: " + data.length + " questions. Demo only; no database is connected.");
-          } catch (e) {
-            setNote("JSON error: " + (e instanceof Error ? e.message : "Invalid JSON"));
-          }
-        }}>Validate & Import</Btn></div>{imported > 0 && <p className="mt-3 rounded-lg bg-emerald-50 p-3 text-sm font-bold text-emerald-800">Validated batch: {imported} questions</p>}</Panel><div className="rounded-xl border border-amber-100 bg-amber-50 p-4 text-xs leading-5 text-amber-800">Demo only: database, secure admin login and shared imports are not connected in this preview.</div></div>;
+  const admin = () => <div className="space-y-5"><div><h2 className="text-xl font-black">Question Bank Import</h2><p className="mt-1 text-sm text-slate-500">Import bilingual questions into Supabase. Answer keys remain restricted to admins.</p></div>
+    <div className="grid gap-3 sm:grid-cols-3"><Panel className="p-4"><div className="text-2xl font-black text-slate-900">{bankQuestions.length}</div><div className="mt-1 text-xs font-bold text-slate-500">Questions visible to admin</div></Panel><Panel className="p-4"><div className="text-2xl font-black text-emerald-700">{publishedQuestionCount}</div><div className="mt-1 text-xs font-bold text-slate-500">Published</div></Panel><Panel className="p-4"><div className="text-2xl font-black text-amber-700">{draftQuestionCount}</div><div className="mt-1 text-xs font-bold text-slate-500">Draft / pending review</div></Panel></div>
+    <Panel className="p-5"><div className="mb-4"><h3 className="font-extrabold text-slate-900">Bilingual JSON import</h3><p className="mt-1 text-xs leading-5 text-slate-500">Each item carries its exam, paper, subject_slug, English/Kannada question, bilingual options, correct_option (zero-based), explanation and source details.</p></div>
+      <label className="block text-xs font-bold text-slate-500">JSON QUESTION ARRAY<textarea rows={17} value={json} onChange={e => setJson(e.target.value)} spellCheck={false} className="mt-2 w-full rounded-xl border border-slate-200 bg-slate-950 p-4 font-mono text-xs leading-6 text-emerald-100" /></label>
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-3"><span className="text-xs text-slate-400">Imports default to draft. Use status: "published" only after checking the question and answer.</span><Btn disabled={importBusy || bankLoading} onClick={async () => {
+        setImportBusy(true);
+        try {
+          const payload = JSON.parse(json);
+          if (!Array.isArray(payload) || payload.length === 0) throw new Error("Paste a non-empty JSON array.");
+          const { data, error } = await supabaseClient.rpc("admin_import_questions", { p_payload: payload });
+          if (error) throw error;
+          const importedCount = Number((data as { imported?: number } | null)?.imported || 0);
+          setImported(importedCount);
+          setNote("Successfully saved " + importedCount + " bilingual questions to Supabase. New records are drafts unless marked published.");
+          await loadBank();
+        } catch (e) {
+          setNote("Import failed: " + (e instanceof Error ? e.message : "Check the JSON structure and admin permissions."));
+        } finally {
+          setImportBusy(false);
+        }
+      }}>{importBusy ? "Saving to Supabase…" : "Import into Question Bank"}</Btn></div>
+      {imported > 0 && <p className="mt-3 rounded-lg bg-emerald-50 p-3 text-sm font-bold text-emerald-800">Last successful batch: {imported} questions</p>}
+    </Panel>
+    <Panel className="overflow-hidden"><div className="flex items-center justify-between bg-slate-50 px-5 py-3"><b className="text-sm">Recently imported questions</b><button className="text-xs font-bold text-[#2856A5]" onClick={() => void loadBank()}>Refresh</button></div>{bankQuestions.length === 0 ? <div className="p-5 text-sm text-slate-500">The database currently has no question records. Add a verified bilingual batch using the importer above.</div> : bankQuestions.slice(0, 8).map(q => { const subject = bankSubjects.find(s => s.id === q.subject_id); return <div key={q.id} className="border-t border-slate-100 px-5 py-4"><div className="flex flex-wrap items-center justify-between gap-2"><span className="text-xs font-bold text-[#2856A5]">{subject?.name.en || subject?.slug || "Subject"} · {q.exam} · {q.paper}</span><span className={cls("rounded-full px-2.5 py-1 text-[10px] font-bold", q.status === "published" ? "bg-emerald-50 text-emerald-700" : "bg-amber-50 text-amber-700")}>{q.status}</span></div><p className="mt-2 text-sm font-semibold text-slate-800">{q.question_text.en}</p><p className="mt-1 text-sm text-slate-600">{q.question_text.kn}</p><p className="mt-2 text-[10px] text-slate-400">{q.source_type}{q.source_year ? " · " + q.source_year : ""}</p></div>; })}</Panel>
+    <div className="rounded-xl border border-blue-100 bg-blue-50 p-4 text-xs leading-5 text-blue-800">Security: this import runs through an authenticated, admin-only database function. Students can read published question text and options, but the answer_keys table is not exposed to student accounts.</div>
+  </div>;
   const body = () => {
     if (running && !done) return test();
     if (done) return results();
@@ -451,9 +521,9 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut 
             setRunning(false);
             setDone(false);
             setNote("");
-          }} className={cls("flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-bold", page === x.id ? "bg-blue-50 text-[#2856A5]" : "text-slate-500 hover:bg-slate-50")}><span className="w-6 text-center text-base">{x.icon}</span>{x.label}{x.id === "admin" && <span className="ml-auto text-[9px] text-slate-400">ADMIN</span>}</button>)}</nav><div className="mt-auto rounded-2xl bg-[#F3F6FC] p-4"><div className="text-xs font-extrabold">Your target</div><div className="mt-1 text-2xl font-black text-[#2856A5]">180+</div><p className="mt-1 text-[11px] leading-5 text-slate-500">Accuracy first. Revise mistakes and build speed.</p><div className="mt-3 h-1.5 rounded-full bg-slate-200"><div className="h-1.5 w-[12%] rounded-full bg-[#2B59A5]" /></div></div></aside><main className="min-w-0 flex-1"><header className="sticky top-0 z-20 flex items-center justify-between border-b border-slate-200 bg-white/95 px-4 py-3 backdrop-blur md:px-7"><div className="flex items-center gap-3 lg:hidden"><div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#2856A5] font-black text-white">K</div><b className="text-sm">KEA ACADEMY</b></div><div className="hidden lg:block"><div className="text-sm font-extrabold">{title}</div><div className="text-[11px] text-slate-400">Personal FDA & SDA preparation workspace</div></div><div className="flex items-center gap-2"><span className="hidden rounded-full bg-emerald-50 px-3 py-1.5 text-[10px] font-bold text-emerald-700 sm:inline-flex">● Demo workspace</span><button onClick={() => setLang(lang === "Bilingual" ? "ಕನ್ನಡ" : lang === "ಕನ್ನಡ" ? "English" : "Bilingual")} className="rounded-lg border border-slate-200 px-3 py-2 text-xs font-bold text-slate-600">{lang === "Bilingual" ? "ಕನ್ನಡ / EN" : lang}</button><button type="button" onClick={onSignOut} title="Sign out" aria-label="Sign out" className="flex h-9 w-9 items-center justify-center rounded-full bg-blue-100 text-xs font-black text-[#2856A5]">{displayName.slice(0, 1).toUpperCase()}</button></div></header><div className="border-b border-slate-200 bg-white px-3 py-2 lg:hidden"><div className="flex gap-1 overflow-x-auto">{visibleNav.slice(0, 7).map(x => <button key={x.id} onClick={() => {
+          }} className={cls("flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-bold", page === x.id ? "bg-blue-50 text-[#2856A5]" : "text-slate-500 hover:bg-slate-50")}><span className="w-6 text-center text-base">{x.icon}</span>{x.label}{x.id === "admin" && <span className="ml-auto text-[9px] text-slate-400">ADMIN</span>}</button>)}</nav><div className="mt-auto rounded-2xl bg-[#F3F6FC] p-4"><div className="text-xs font-extrabold">Your target</div><div className="mt-1 text-2xl font-black text-[#2856A5]">180+</div><p className="mt-1 text-[11px] leading-5 text-slate-500">Accuracy first. Revise mistakes and build speed.</p><div className="mt-3 h-1.5 rounded-full bg-slate-200"><div className="h-1.5 w-[12%] rounded-full bg-[#2B59A5]" /></div></div></aside><main className="min-w-0 flex-1"><header className="sticky top-0 z-20 flex items-center justify-between border-b border-slate-200 bg-white/95 px-4 py-3 backdrop-blur md:px-7"><div className="flex items-center gap-3 lg:hidden"><div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#2856A5] font-black text-white">K</div><b className="text-sm">KEA ACADEMY</b></div><div className="hidden lg:block"><div className="text-sm font-extrabold">{title}</div><div className="text-[11px] text-slate-400">Personal FDA & SDA preparation workspace</div></div><div className="flex items-center gap-2"><span className="hidden rounded-full bg-emerald-50 px-3 py-1.5 text-[10px] font-bold text-emerald-700 sm:inline-flex">● Supabase connected</span><button onClick={() => setLang(lang === "Bilingual" ? "ಕನ್ನಡ" : lang === "ಕನ್ನಡ" ? "English" : "Bilingual")} className="rounded-lg border border-slate-200 px-3 py-2 text-xs font-bold text-slate-600">{lang === "Bilingual" ? "ಕನ್ನಡ / EN" : lang}</button><button type="button" onClick={onSignOut} title="Sign out" aria-label="Sign out" className="flex h-9 w-9 items-center justify-center rounded-full bg-blue-100 text-xs font-black text-[#2856A5]">{displayName.slice(0, 1).toUpperCase()}</button></div></header><div className="border-b border-slate-200 bg-white px-3 py-2 lg:hidden"><div className="flex gap-1 overflow-x-auto">{visibleNav.slice(0, 7).map(x => <button key={x.id} onClick={() => {
               setPage(x.id);
               setRunning(false);
               setDone(false);
-            }} className={cls("shrink-0 rounded-lg px-3 py-2 text-xs font-bold", page === x.id ? "bg-blue-50 text-[#2856A5]" : "text-slate-500")}>{x.label}</button>)}</div></div><div className="mx-auto max-w-[1280px] px-4 py-6 md:px-7 md:py-8">{!running && !done && <div className="mb-5 flex flex-wrap items-center justify-between gap-2"><div><div className="text-[11px] font-bold text-slate-400">YOUR STUDY WORKSPACE</div><h1 className="mt-1 text-2xl font-black tracking-tight">{page === "dashboard" ? "Good afternoon, {displayName}" : title}</h1><p className="mt-1 text-sm text-slate-500">{page === "dashboard" ? "Let’s make today’s study session count." : "Build your confidence, one topic at a time."}</p></div>{page !== "dashboard" && <Btn kind="line" onClick={() => setPage("dashboard")}>⌂ Dashboard</Btn>}</div>}{note && <div className="mb-4 flex justify-between gap-3 rounded-xl border border-blue-100 bg-blue-50 px-4 py-3 text-sm text-blue-800"><span>{note}</span><button onClick={() => setNote("")}>×</button></div>}{body()}<footer className="mt-10 border-t border-slate-200 pt-5 text-center text-[10px] leading-5 text-slate-400">KEA Academy · Personal preparation preview · Sample questions are for interface demonstration only. Verify syllabus, PYQs and marking rules against the official KEA notification.</footer></div></main></div></div>;
+            }} className={cls("shrink-0 rounded-lg px-3 py-2 text-xs font-bold", page === x.id ? "bg-blue-50 text-[#2856A5]" : "text-slate-500")}>{x.label}</button>)}</div></div><div className="mx-auto max-w-[1280px] px-4 py-6 md:px-7 md:py-8">{!running && !done && <div className="mb-5 flex flex-wrap items-center justify-between gap-2"><div><div className="text-[11px] font-bold text-slate-400">YOUR STUDY WORKSPACE</div><h1 className="mt-1 text-2xl font-black tracking-tight">{page === "dashboard" ? `Good afternoon, ${displayName}` : title}</h1><p className="mt-1 text-sm text-slate-500">{page === "dashboard" ? "Let’s make today’s study session count." : "Build your confidence, one topic at a time."}</p></div>{page !== "dashboard" && <Btn kind="line" onClick={() => setPage("dashboard")}>⌂ Dashboard</Btn>}</div>}{note && <div className="mb-4 flex justify-between gap-3 rounded-xl border border-blue-100 bg-blue-50 px-4 py-3 text-sm text-blue-800"><span>{note}</span><button onClick={() => setNote("")}>×</button></div>}{body()}<footer className="mt-10 border-t border-slate-200 pt-5 text-center text-[10px] leading-5 text-slate-400">KEA Academy · Question bank and bilingual subject data are connected to Supabase. Timed tests and saved attempts are the next integration step.</footer></div></main></div></div>;
 };
