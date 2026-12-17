@@ -1108,7 +1108,7 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
           setPaper(p as keyof typeof papers);
           const nextPaper = p.startsWith("Paper 1") ? "paper1" : "paper2";
           setPicked(bankSubjects.filter(s => s.paper === nextPaper).map(s => s.slug));
-        }} className={cls("flex min-h-10 w-full items-center gap-2 rounded-lg border px-3 py-2 text-left text-xs font-bold sm:text-sm", paper === p ? "border-[#2856A5] bg-[#EEF4FF] text-[#214D91] shadow-[inset_3px_0_0_#2856A5]" : "border-[#DCE3EE] bg-white text-slate-700 hover:border-blue-300")}>
+        }} style={{ border: "2px solid " + (paper === p ? "#2856A5" : "#94A3B8"), borderRadius: "10px", backgroundColor: paper === p ? "#EEF4FF" : "#FFFFFF", boxSizing: "border-box" }} className={cls("flex min-h-10 w-full items-center gap-2 rounded-lg border-2 border-solid px-3 py-2 text-left text-xs font-bold sm:text-sm", paper === p ? "border-[#2856A5] bg-[#EEF4FF] text-[#214D91] shadow-[inset_3px_0_0_#2856A5]" : "border-[#DCE3EE] bg-white text-slate-700 hover:border-blue-300")}>
           <span className={cls("text-sm", paper === p ? "text-[#2856A5]" : "text-slate-400")}>{paper === p ? "◉" : "○"}</span>{p}
         </button>)}
       </div>
@@ -1116,22 +1116,22 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
 
     <div className="min-w-0">
       <label className="mb-1.5 block text-[10px] font-extrabold uppercase tracking-wider text-slate-500 sm:text-[11px]">02 · Language</label>
-      <div className="grid grid-cols-2 gap-1 rounded-lg border border-[#DCE3EE] bg-[#F1F4F9] p-1">
-        {["English", "ಕನ್ನಡ"].map(x => <button key={x} onClick={() => setLang(x)} className={cls("min-h-9 rounded-md px-2 py-2 text-[11px] font-bold sm:text-xs", lang === x ? "bg-white text-[#214D91] shadow-sm ring-1 ring-[#DCE3EE]" : "text-slate-600 hover:text-slate-900")}>{x}</button>)}
+      <div style={{ border: "2px solid #94A3B8", borderRadius: "10px", boxSizing: "border-box" }} className="grid grid-cols-2 gap-1 rounded-lg border-2 border-solid bg-[#F1F4F9] p-1">
+        {["English", "ಕನ್ನಡ"].map(x => <button key={x} onClick={() => setLang(x)} style={{ border: "2px solid " + (lang === x ? "#2856A5" : "#CBD5E1"), borderRadius: "8px", backgroundColor: lang === x ? "#FFFFFF" : "#F1F4F9", boxSizing: "border-box" }} className={cls("min-h-9 rounded-md border-2 border-solid px-2 py-2 text-[11px] font-bold sm:text-xs", lang === x ? "bg-white text-[#214D91] shadow-sm ring-1 ring-[#DCE3EE]" : "text-slate-600 hover:text-slate-900")}>{x}</button>)}
       </div>
     </div>
 
     <div className="min-w-0">
       <label className="mb-1.5 block text-[10px] font-extrabold uppercase tracking-wider text-slate-500 sm:text-[11px]">03 · Questions</label>
-      <div className="grid grid-cols-4 gap-1 rounded-lg border border-[#DCE3EE] bg-[#F8FAFD] p-1">
-        {[10, 25, 50, 100].map(x => <button key={x} onClick={() => setCount(x)} className={cls("min-h-9 rounded-md px-1 py-2 text-[11px] font-extrabold sm:text-sm", count === x ? "bg-[#2856A5] text-white shadow-sm" : "text-slate-700 hover:bg-white hover:text-[#173B76]")}>{x}</button>)}
+      <div style={{ border: "2px solid #94A3B8", borderRadius: "10px", boxSizing: "border-box" }} className="grid grid-cols-4 gap-1 rounded-lg border-2 border-solid bg-[#F8FAFD] p-1">
+        {[10, 25, 50, 100].map(x => <button key={x} onClick={() => setCount(x)} style={{ border: "2px solid " + (count === x ? "#2856A5" : "#CBD5E1"), borderRadius: "8px", backgroundColor: count === x ? "#2856A5" : "#FFFFFF", color: count === x ? "#FFFFFF" : "#334155", boxSizing: "border-box" }} className={cls("min-h-9 rounded-md border-2 border-solid px-1 py-2 text-[11px] font-extrabold sm:text-sm", count === x ? "bg-[#2856A5] text-white shadow-sm" : "text-slate-700 hover:bg-white hover:text-[#173B76]")}>{x}</button>)}
       </div>
     </div>
 
     <div className="min-w-0">
       <label className="mb-1.5 block text-[10px] font-extrabold uppercase tracking-wider text-slate-500 sm:text-[11px]">04 · Test mode</label>
       <div className="grid grid-cols-2 gap-1">
-        {["Practice", "Exam"].map(x => <button key={x} onClick={() => setMode(x)} className={cls("min-h-10 rounded-lg border px-2 py-1.5 text-center transition", mode === x ? "border-[#2856A5] bg-[#EEF4FF] text-[#214D91] shadow-sm" : "border-[#DCE3EE] bg-white text-slate-700 hover:border-blue-300")}>
+        {["Practice", "Exam"].map(x => <button key={x} onClick={() => setMode(x)} style={{ border: "2px solid " + (mode === x ? "#2856A5" : "#94A3B8"), borderRadius: "10px", backgroundColor: mode === x ? "#EEF4FF" : "#FFFFFF", boxSizing: "border-box" }} className={cls("min-h-10 rounded-lg border-2 border-solid px-2 py-1.5 text-center transition", mode === x ? "border-[#2856A5] bg-[#EEF4FF] text-[#214D91] shadow-sm" : "border-[#DCE3EE] bg-white text-slate-700 hover:border-blue-300")}>
           <div className="text-[11px] font-extrabold sm:text-xs">{x === "Exam" ? "◷ Exam" : "✎ Practice"}</div>
           <div className="mt-0.5 text-[9px] font-medium text-slate-500">{x === "Exam" ? "Timed · answers at end" : "Review after submission"}</div>
         </button>)}
@@ -1142,12 +1142,12 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
   <div className="mt-3 border-t border-slate-100 pt-3">
     <div className="mb-2 flex items-center justify-between">
       <label className="text-[10px] font-extrabold uppercase tracking-wider text-slate-500 sm:text-[11px]">05 · Select subjects</label>
-      <button onClick={() => setPicked(subjectsForPaper.map(s => s.slug))} className="text-[11px] font-bold text-[#2856A5] hover:underline">Select all</button>
+      <button onClick={() => setPicked(subjectsForPaper.map(s => s.slug))} style={{ border: "2px solid #94A3B8", borderRadius: "8px", backgroundColor: "#FFFFFF", boxSizing: "border-box" }} className="rounded-lg border-2 border-solid px-2.5 py-1 text-[11px] font-extrabold text-[#2856A5] hover:bg-blue-50">Select all</button>
     </div>
     <div className="flex flex-wrap gap-1.5">
       {subjectsForPaper.map(s => {
         const label = lang === "ಕನ್ನಡ" ? (s.name.kn || s.slug) : lang === "Bilingual" ? (s.name.en || s.slug) + " · " + (s.name.kn || "") : (s.name.en || s.slug);
-        return <button key={s.id} onClick={() => toggle(s.slug)} className={cls("rounded-md border px-2.5 py-1.5 text-[10px] font-bold leading-4 sm:text-[11px]", picked.includes(s.slug) ? "border-[#2856A5] bg-[#2B59A5] text-white" : "border-[#DCE3EE] bg-white text-slate-700 hover:border-blue-300")}>{picked.includes(s.slug) ? "✓ " : "＋ "}{label}</button>;
+        return <button key={s.id} onClick={() => toggle(s.slug)} style={{ border: "2px solid " + (picked.includes(s.slug) ? "#1E427C" : "#94A3B8"), borderRadius: "8px", backgroundColor: picked.includes(s.slug) ? "#2B59A5" : "#FFFFFF", color: picked.includes(s.slug) ? "#FFFFFF" : "#334155", boxSizing: "border-box" }} className={cls("rounded-md border-2 border-solid px-2.5 py-1.5 text-[10px] font-bold leading-4 sm:text-[11px]", picked.includes(s.slug) ? "border-[#2856A5] bg-[#2B59A5] text-white" : "border-[#DCE3EE] bg-white text-slate-700 hover:border-blue-300")}>{picked.includes(s.slug) ? "✓ " : "＋ "}{label}</button>;
       })}
     </div>
 
