@@ -1342,8 +1342,13 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
                     const isSelected = selected === i;
                     return <button key={i} type="button" disabled={submitting}
                       onClick={() => void saveAnswer(question.id, i)}
+                      style={{
+                        border: isSelected ? "2px solid #214FC0" : "2px solid #AEBBCB",
+                        borderRadius: "12px",
+                        backgroundColor: isSelected ? "#E7EEFC" : "#FFFFFF"
+                      }}
                       className={cls(
-                        "flex min-h-[42px] w-full min-w-0 items-center gap-2.5 rounded-lg border px-2.5 py-1.5 text-left transition sm:min-h-[46px] sm:px-3",
+                        "flex min-h-[44px] w-full min-w-0 items-center gap-2.5 rounded-xl border-2 border-solid px-3 py-2 text-left transition sm:min-h-[48px]",
                         isSelected ? "border-[#214FC0] bg-[#E7EEFC]" : "border-[#AEBBCB] bg-white hover:border-[#2856A5] hover:bg-[#FAFBFE]"
                       )}>
                       <span className={cls(
