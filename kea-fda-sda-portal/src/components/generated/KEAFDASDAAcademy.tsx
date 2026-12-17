@@ -787,41 +787,41 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
       if (status === "skipped") return lang === "ಕನ್ನಡ" ? "ಉತ್ತರಿಸಿಲ್ಲ" : "Skipped";
       return lang === "ಕನ್ನಡ" ? "ಸರಿಯಾದ ಉತ್ತರ" : "Correct";
     };
-    return <div className="space-y-5">
+    return <div className="space-y-3">
       <Panel className="overflow-hidden">
-        <div className="bg-gradient-to-r from-[#173B76] to-[#2B59A5] p-7 text-white">
+        <div className="bg-gradient-to-r from-[#173B76] to-[#2B59A5] px-4 py-3 text-white sm:px-5 sm:py-4">
           <div className="text-xs font-extrabold uppercase tracking-widest text-blue-100">Test completed · {attemptResult?.status === "timed_out" ? "Time expired" : mode}</div>
-          <h2 className="mt-2 text-2xl font-extrabold">Your question-bank report</h2>
-          <div className="mt-6 flex items-end gap-8">
-            <div><div className="text-4xl font-black">{score.toFixed(2)}<span className="text-lg text-blue-100"> / {attemptResult?.total_marks ?? n}</span></div><div className="mt-1 text-xs text-blue-100">Score · +1 / −0.25</div></div>
+          <h2 className="mt-1 text-lg font-extrabold sm:text-xl">Your question-bank report</h2>
+          <div className="mt-3 flex items-end gap-6">
+            <div><div className="text-3xl font-black">{score.toFixed(2)}<span className="text-lg text-blue-100"> / {attemptResult?.total_marks ?? n}</span></div><div className="mt-1 text-xs text-blue-100">Score · +1 / −0.25</div></div>
             <div><div className="text-2xl font-extrabold">{accuracy.toFixed(1)}%</div><div className="text-xs text-blue-100">Accuracy</div></div>
           </div>
         </div>
         <div className="grid grid-cols-3 divide-x divide-slate-100">
-          <div className="p-4 text-center"><div className="text-2xl font-extrabold text-emerald-600">{correct}</div><div className="text-xs text-slate-500">Correct</div></div>
-          <div className="p-4 text-center"><div className="text-2xl font-extrabold text-rose-600">{wrong}</div><div className="text-xs text-slate-500">Wrong</div></div>
-          <div className="p-4 text-center"><div className="text-2xl font-extrabold text-slate-600">{skipped}</div><div className="text-xs text-slate-500">Skipped</div></div>
+          <div className="p-2.5 text-center"><div className="text-xl font-extrabold text-emerald-600">{correct}</div><div className="text-xs text-slate-500">Correct</div></div>
+          <div className="p-2.5 text-center"><div className="text-xl font-extrabold text-rose-600">{wrong}</div><div className="text-xs text-slate-500">Wrong</div></div>
+          <div className="p-2.5 text-center"><div className="text-xl font-extrabold text-slate-600">{skipped}</div><div className="text-xs text-slate-500">Skipped</div></div>
         </div>
       </Panel>
 
       <Panel className="overflow-hidden">
-        <div className="px-5 pb-3 pt-5 sm:px-6">
-          <h3 className="text-lg font-extrabold text-slate-900">Topic-wise analysis</h3>
-          <p className="mt-1 text-sm text-slate-500">Weakest topics first.</p>
+        <div className="px-4 pb-2 pt-3 sm:px-5">
+          <h3 className="text-base font-extrabold text-slate-900">Topic-wise analysis</h3>
+          <p className="mt-0.5 text-xs text-slate-500">Weakest topics first.</p>
         </div>
         <div className="overflow-x-auto">
           <div className="min-w-[680px]">
-            <div className="grid grid-cols-[minmax(260px,1fr)_110px_100px_110px_minmax(180px,1fr)] items-center gap-3 border-b border-slate-200 px-5 py-3 text-[11px] font-mono font-bold uppercase tracking-[0.12em] text-slate-500 sm:px-6">
+            <div className="grid grid-cols-[minmax(260px,1fr)_110px_100px_110px_minmax(180px,1fr)] items-center gap-2 border-b border-slate-200 px-4 py-2 text-[10px] font-mono font-bold uppercase tracking-[0.12em] text-slate-500 sm:px-5">
               <span>Topic</span><span className="text-center">Correct</span><span className="text-center">Wrong</span><span className="text-center">Skipped</span><span>Accuracy</span>
             </div>
             {topicRows.length === 0 ? <div className="px-6 py-8 text-sm text-slate-500">No topic-level response data is available for this attempt.</div> : topicRows.map(item => {
               const itemAccuracy = item.correct / Math.max(1, item.correct + item.wrong) * 100;
-              return <div key={item.key} className="grid grid-cols-[minmax(260px,1fr)_110px_100px_110px_minmax(180px,1fr)] items-center gap-3 border-b border-slate-200 px-5 py-4 last:border-b-0 sm:px-6">
-                <div className="min-w-0"><div className="font-bold text-slate-900">{item.name}</div><div className="mt-1 text-sm text-slate-500">{item.subjectName}</div></div>
-                <div className="text-center font-mono text-lg text-slate-900">{item.correct}/{item.total}</div>
-                <div className="text-center font-mono text-lg text-slate-900">{item.wrong}</div>
-                <div className="text-center font-mono text-lg text-slate-900">{item.skipped}</div>
-                <div className="flex items-center gap-3"><div className="h-2.5 min-w-0 flex-1 overflow-hidden rounded-full bg-[#EEF1F8]"><div className="h-full rounded-full bg-[#2856A5]" style={{ width: itemAccuracy + "%" }} /></div><span className="w-10 text-right font-mono text-sm text-slate-900">{itemAccuracy.toFixed(0)}%</span></div>
+              return <div key={item.key} className="grid grid-cols-[minmax(260px,1fr)_110px_100px_110px_minmax(180px,1fr)] items-center gap-2 border-b border-slate-200 px-4 py-2.5 last:border-b-0 sm:px-5">
+                <div className="min-w-0"><div className="text-sm font-bold text-slate-900">{item.name}</div><div className="text-[11px] text-slate-500">{item.subjectName}</div></div>
+                <div className="text-center font-mono text-sm text-slate-900">{item.correct}/{item.total}</div>
+                <div className="text-center font-mono text-sm text-slate-900">{item.wrong}</div>
+                <div className="text-center font-mono text-sm text-slate-900">{item.skipped}</div>
+                <div className="flex items-center gap-3"><div className="h-2 min-w-0 flex-1 overflow-hidden rounded-full bg-[#EEF1F8]"><div className="h-full rounded-full bg-[#2856A5]" style={{ width: itemAccuracy + "%" }} /></div><span className="w-9 text-right font-mono text-xs text-slate-900">{itemAccuracy.toFixed(0)}%</span></div>
               </div>;
             })}
           </div>
@@ -829,9 +829,9 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
       </Panel>
 
       <Panel className="overflow-hidden">
-        <div className="flex flex-col gap-4 px-5 pb-4 pt-5 sm:px-6">
+        <div className="flex flex-col gap-2.5 px-4 pb-3 pt-3 sm:px-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div><h2 className="text-xl font-black text-slate-900">Review answers</h2><p className="mt-0.5 text-xs text-slate-500">Your selected answer, the correct answer and explanation for each question.</p></div>
+            <div><h2 className="text-base font-black text-slate-900">Review answers</h2><p className="mt-0.5 text-xs text-slate-500">Your selected answer, the correct answer and explanation for each question.</p></div>
             <button type="button" onClick={() => setShowReview(value => !value)} className="text-sm font-bold text-[#2856A5]">{showReview ? "Hide answers" : "Show answers"}</button>
           </div>
           {showReview && <div className="flex flex-wrap gap-2">
@@ -840,57 +840,59 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
               { id: "wrong", label: "Wrong", count: reviewCounts.wrong },
               { id: "skipped", label: "Skipped", count: reviewCounts.skipped },
               { id: "correct", label: "Correct", count: reviewCounts.correct }
-            ] as const).map(filter => <button key={filter.id} type="button" onClick={() => setReviewFilter(filter.id)} className={cls("rounded-full border px-4 py-2 text-sm font-bold transition", reviewFilter === filter.id ? "border-[#214FC0] bg-[#E8EEFC] text-[#214FC0]" : "border-slate-200 bg-white text-slate-700 hover:border-blue-300")}>{filter.label} <span className="ml-1">{filter.count}</span></button>)}
+            ] as const).map(filter => <button key={filter.id} type="button" onClick={() => setReviewFilter(filter.id)} className={cls("rounded-full border px-3 py-1.5 text-xs font-bold transition", reviewFilter === filter.id ? "border-[#214FC0] bg-[#E8EEFC] text-[#214FC0]" : "border-slate-200 bg-white text-slate-700 hover:border-blue-300")}>{filter.label} <span className="ml-1">{filter.count}</span></button>)}
           </div>}
         </div>
-        {showReview && <div className="space-y-4 px-4 pb-5 sm:px-6 sm:pb-6">
+        {showReview && <div className="space-y-2 px-3 pb-3 sm:px-4">
           {filteredReviewItems.length === 0 ? <div className="rounded-xl bg-slate-50 p-6 text-center text-sm text-slate-500">There are no questions in this filter.</div> : filteredReviewItems.map(item => {
             const explanation = item.row?.answer_note || {};
             const isWrong = item.status === "wrong";
             const isSkipped = item.status === "skipped";
-            return <article key={item.q.id} className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5">
-              <div className="mb-4 flex flex-wrap items-center gap-2">
-                <span className="mr-1 font-mono text-base font-extrabold text-[#214FC0]">{String(item.i + 1).padStart(2, "0")}</span>
-                <span className="rounded-full bg-[#E2ECFC] px-3 py-1.5 text-[11px] font-bold text-[#214FC0]">{activeTestLabel}</span>
-                <span className="rounded-full bg-[#EDF1F7] px-3 py-1.5 text-[11px] font-bold text-[#59677F]">{item.subject?.name.en || item.subject?.slug || "Subject"}</span>
-                <span className="rounded-full bg-[#EDF1F7] px-3 py-1.5 text-[11px] font-bold text-[#59677F]">{item.topicName}</span>
+            return <article key={item.q.id} className="rounded-xl border border-[#DCE3EE] bg-white p-3 shadow-[0_1px_2px_rgba(15,23,42,0.04)] sm:p-3.5">
+              <div className="mb-2 flex flex-wrap items-center gap-1.5">
+                <span className="mr-0.5 font-mono text-sm font-extrabold text-[#214FC0]">{String(item.i + 1).padStart(2, "0")}</span>
+                <span className="rounded-full bg-[#E2ECFC] px-2 py-1 text-[10px] font-bold text-[#214FC0]">{activeTestLabel}</span>
+                <span className="rounded-full bg-[#EDF1F7] px-2 py-1 text-[10px] font-bold text-[#59677F]">{item.subject?.name.en || item.subject?.slug || "Subject"}</span>
+                <span className="rounded-full bg-[#EDF1F7] px-2 py-1 text-[10px] font-bold text-[#59677F]">{item.topicName}</span>
               </div>
-              <div className={cls("mb-4 text-lg font-extrabold", isWrong ? "text-[#B93832]" : isSkipped ? "text-slate-600" : "text-emerald-700")}>{statusLabel(item.status)}</div>
-              <div className="mb-5 space-y-2">
-                {lang !== "ಕನ್ನಡ" && <div className="space-y-2 text-base font-bold leading-7 text-[#101B33] sm:text-lg">{splitLabeledStatements(item.q.question_text.en).map((line, lineIndex) => <p key={lineIndex}>{line}</p>)}</div>}
-                {lang !== "English" && <div className="space-y-2 text-base font-bold leading-8 text-[#101B33] sm:text-lg">{splitLabeledStatements(item.q.question_text.kn).map((line, lineIndex) => <p key={lineIndex}>{line}</p>)}</div>}
+              <div className={cls("mb-1.5 text-sm font-extrabold", isWrong ? "text-[#B93832]" : isSkipped ? "text-slate-600" : "text-emerald-700")}>{statusLabel(item.status)}</div>
+              <div className="mb-2 space-y-1">
+                {lang !== "ಕನ್ನಡ" && <div className="space-y-1 text-sm font-bold leading-6 text-[#101B33] sm:text-[15px]">{splitLabeledStatements(item.q.question_text.en).map((line, lineIndex) => <p key={lineIndex}>{line}</p>)}</div>}
+                {lang !== "English" && <div className="space-y-1 text-sm font-bold leading-7 text-[#101B33] sm:text-[15px]">{splitLabeledStatements(item.q.question_text.kn).map((line, lineIndex) => <p key={lineIndex}>{line}</p>)}</div>}
               </div>
-              <div className="space-y-2.5">
+              <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
                 {item.q.options.map((option, optionIndex) => {
                   const isSelected = item.selectedOption === optionIndex;
                   const isCorrectOption = item.correctOption != null && item.correctOption === optionIndex;
                   const isWrongSelected = isSelected && isWrong;
-                  return <div key={optionIndex} className={cls("flex min-h-[58px] items-center gap-3 rounded-xl border-2 px-3 py-3 sm:px-4", isWrongSelected ? "border-[#C83E38] bg-[#FBE7E5]" : isCorrectOption ? "border-[#198754] bg-[#DDF3E7]" : "border-[#D9E1ED] bg-white")}>
-                    <span className={cls("flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-2 text-xs font-extrabold", isWrongSelected ? "border-[#C83E38] bg-[#C83E38] text-white" : isCorrectOption ? "border-[#198754] bg-[#198754] text-white" : "border-[#64748B] text-[#53637D]")}>{String.fromCharCode(65 + optionIndex)}</span>
-                    <span className="min-w-0 flex-1 text-[15px] font-medium leading-6 text-[#101B33]">
+                  return <div key={optionIndex} className={cls("flex min-h-[40px] items-center gap-2 rounded-lg border px-2.5 py-2", isWrongSelected ? "border-[#C83E38] bg-[#FBE7E5]" : isCorrectOption ? "border-[#198754] bg-[#DDF3E7]" : "border-[#D9E1ED] bg-white")}>
+                    <span className={cls("flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2 text-[10px] font-extrabold", isWrongSelected ? "border-[#C83E38] bg-[#C83E38] text-white" : isCorrectOption ? "border-[#198754] bg-[#198754] text-white" : "border-[#64748B] text-[#53637D]")}>{String.fromCharCode(65 + optionIndex)}</span>
+                    <span className="min-w-0 flex-1 text-[13px] font-semibold leading-5 text-[#101B33]">
                       {lang !== "ಕನ್ನಡ" && option.en}
                       {lang === "Bilingual" && <span className="mx-1 text-slate-400">/</span>}
                       {lang !== "English" && <span className={cls(lang === "Bilingual" && "block mt-1")}>{option.kn}</span>}
                     </span>
-                    {isWrongSelected && <span className="shrink-0 text-xs font-semibold text-[#B93832]">{lang === "ಕನ್ನಡ" ? "ನಿಮ್ಮ ಉತ್ತರ" : "Your answer"}</span>}
-                    {!isWrongSelected && isCorrectOption && <span className="shrink-0 text-xs font-semibold text-emerald-700">{lang === "ಕನ್ನಡ" ? "ಸರಿಯಾದ ಉತ್ತರ" : "Correct answer"}</span>}
+                    {isWrongSelected && <span className="shrink-0 text-[9px] font-bold text-[#B93832]">{lang === "ಕನ್ನಡ" ? "ನಿಮ್ಮ ಉತ್ತರ" : "Your answer"}</span>}
+                    {!isWrongSelected && isCorrectOption && <span className="shrink-0 text-[9px] font-bold text-emerald-700">{lang === "ಕನ್ನಡ" ? "ಸರಿಯಾದ ಉತ್ತರ" : "Correct answer"}</span>}
                   </div>;
                 })}
               </div>
-              <div className="mt-5 rounded-xl border-l-4 border-[#2856A5] bg-[#EAF0FB] p-4 sm:p-5">
-                <div className="font-extrabold text-[#214FC0]">{lang === "ಕನ್ನಡ" ? "ವಿವರಣೆ" : "Explanation"}</div>
-                {lang !== "ಕನ್ನಡ" && <p className="mt-2 text-sm leading-7 text-slate-700">{explanation.en || "Explanation not added yet."}</p>}
-                {lang !== "English" && <p className="mt-2 text-sm leading-8 text-slate-700">{explanation.kn || "ವಿವರಣೆ ಇನ್ನೂ ಸೇರಿಸಲಾಗಿಲ್ಲ."}</p>}
-                {lang === "ಕನ್ನಡ" && explanation.en && <details className="mt-3">
-                  <summary className="cursor-pointer text-sm font-bold text-[#214FC0]">ಇಂಗ್ಲಿಷ್‌ನಲ್ಲಿ ಓದಿ</summary>
-                  <p className="mt-2 text-sm leading-6 text-slate-700">{explanation.en}</p>
-                </details>}
-                {lang === "English" && explanation.kn && <details className="mt-3">
-                  <summary className="cursor-pointer text-sm font-bold text-[#214FC0]">Read in Kannada</summary>
-                  <p className="mt-2 text-sm leading-7 text-slate-700">{explanation.kn}</p>
-                </details>}
-              </div>
-              {isSkipped && <p className="mt-3 text-xs text-slate-500">{lang === "ಕನ್ನಡ" ? "ಈ ಪ್ರಶ್ನೆಗೆ ಉತ್ತರ ಆಯ್ಕೆ ಮಾಡಲಾಗಿಲ್ಲ." : "You did not select an answer for this question."}</p>}
+              <details className="mt-2 rounded-lg border-l-4 border-[#2856A5] bg-[#EAF0FB] px-3 py-2">
+                <summary className="cursor-pointer select-none text-xs font-extrabold text-[#214FC0]">{lang === "ಕನ್ನಡ" ? "ವಿವರಣೆ ತೋರಿಸಿ" : "Show explanation"}</summary>
+                <div className="mt-2 space-y-1.5">
+                  {lang !== "ಕನ್ನಡ" && <p className="text-xs leading-5 text-slate-700">{explanation.en || "Explanation not added yet."}</p>}
+                  {lang !== "English" && <p className="text-xs leading-6 text-slate-700">{explanation.kn || "ವಿವರಣೆ ಇನ್ನೂ ಸೇರಿಸಲಾಗಿಲ್ಲ."}</p>}
+                  {lang === "ಕನ್ನಡ" && explanation.en && <details className="pt-1">
+                    <summary className="cursor-pointer text-[11px] font-bold text-[#214FC0]">ಇಂಗ್ಲಿಷ್‌ನಲ್ಲಿ ಓದಿ</summary>
+                    <p className="mt-1 text-xs leading-5 text-slate-700">{explanation.en}</p>
+                  </details>}
+                  {lang === "English" && explanation.kn && <details className="pt-1">
+                    <summary className="cursor-pointer text-[11px] font-bold text-[#214FC0]">Read in Kannada</summary>
+                    <p className="mt-1 text-xs leading-6 text-slate-700">{explanation.kn}</p>
+                  </details>}
+                </div>
+              </details>
+              {isSkipped && <p className="mt-1 text-[10px] text-slate-500">{lang === "ಕನ್ನಡ" ? "ಈ ಪ್ರಶ್ನೆಗೆ ಉತ್ತರ ಆಯ್ಕೆ ಮಾಡಲಾಗಿಲ್ಲ." : "You did not select an answer for this question."}</p>}
             </article>;
           })}
         </div>}
