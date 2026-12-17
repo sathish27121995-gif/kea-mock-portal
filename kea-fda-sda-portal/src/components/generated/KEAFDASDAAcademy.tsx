@@ -320,6 +320,7 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
   const [selectedSectionalTestId, setSelectedSectionalTestId] = useState("");
   const [bankLoading, setBankLoading] = useState(true);
   const [bankError, setBankError] = useState("");
+  const [liveQuestionCount, setLiveQuestionCount] = useState(0);
   const [performanceLoading, setPerformanceLoading] = useState(false);
   const [performanceError, setPerformanceError] = useState("");
   const [performanceProfileError, setPerformanceProfileError] = useState("");
@@ -339,6 +340,7 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
         .from("questions")
         .select("id, topic_id, exam, paper, subject_id, question_text, options, question_type, difficulty, source_type, source_year, source_exam, source_paper, status, created_at")
         .order("created_at", { ascending: false })
+        .order("id", { ascending: true })
         .range(from, from + pageSize - 1);
       if (error) return { data: null as BankQuestion[] | null, error };
       const batch = (data || []) as BankQuestion[];
@@ -347,21 +349,29 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
     }
     return { data: rows, error: null };
   };
+  const refreshPublishedQuestionCount = async () => {
+    const { count, error } = await supabaseClient
+      .from("questions")
+      .select("id", { count: "exact", head: true })
+      .eq("status", "published");
+    if (!error && typeof count === "number") setLiveQuestionCount(count);
+  };
   const loadBank = async () => {
     setBankLoading(true);
     setBankError("");
-    const [subjectResult, topicResult, mockTestResult, papersResult, pyqTestResult, mockSeriesTestResult, sectionalTestResult] = await Promise.all([
+    const [subjectResult, topicResult, mockTestResult, papersResult, pyqTestResult, mockSeriesTestResult, sectionalTestResult, publishedCountResult] = await Promise.all([
       supabaseClient.from("subjects").select("id, paper, slug, name, sort_order, active").eq("active", true).order("sort_order", { ascending: true }),
       supabaseClient.from("topics").select("id, subject_id, slug, name, sort_order, active").eq("active", true).order("sort_order", { ascending: true }),
       supabaseClient.from("mock_tests").select("id, title, exam, paper, duration_minutes, total_questions, negative_mark").eq("published", true).eq("test_type", "full_mock").order("created_at", { ascending: false }),
       supabaseClient.from("study_materials").select("id, title, description, exam, paper, file_url, material_type, created_at").eq("published", true).eq("material_type", "pdf").order("created_at", { ascending: false }),
       supabaseClient.from("mock_tests").select("id, title, exam, paper, duration_minutes, total_questions, negative_mark").eq("published", true).eq("test_type", "pyq").order("created_at", { ascending: false }),
       supabaseClient.from("mock_tests").select("id, title, exam, paper, duration_minutes, total_questions, negative_mark").eq("published", true).eq("test_type", "mock_series").order("created_at", { ascending: true }),
-      supabaseClient.from("mock_tests").select("id, title, exam, paper, duration_minutes, total_questions, negative_mark").eq("published", true).eq("test_type", "sectional").order("created_at", { ascending: true })
+      supabaseClient.from("mock_tests").select("id, title, exam, paper, duration_minutes, total_questions, negative_mark").eq("published", true).eq("test_type", "sectional").order("created_at", { ascending: true }),
+      supabaseClient.from("questions").select("id", { count: "exact", head: true }).eq("status", "published")
     ]);
     const questionResult = await fetchAllBankQuestions();
-    if (subjectResult.error || questionResult.error || mockTestResult.error || pyqTestResult.error || mockSeriesTestResult.error || sectionalTestResult.error) {
-      setBankError(subjectResult.error?.message || questionResult.error?.message || mockTestResult.error?.message || pyqTestResult.error?.message || mockSeriesTestResult.error?.message || sectionalTestResult.error?.message || "Could not load the question bank.");
+    if (subjectResult.error || questionResult.error || mockTestResult.error || pyqTestResult.error || mockSeriesTestResult.error || sectionalTestResult.error || publishedCountResult.error) {
+      setBankError(subjectResult.error?.message || questionResult.error?.message || mockTestResult.error?.message || pyqTestResult.error?.message || mockSeriesTestResult.error?.message || sectionalTestResult.error?.message || publishedCountResult.error?.message || "Could not load the question bank.");
     } else {
       const subjects = (subjectResult.data || []) as BankSubject[];
       const topics = (topicResult.data || []) as BankTopic[];
@@ -373,6 +383,7 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
       setBankSubjects(subjects);
       setBankTopics(topics);
       setBankQuestions(questions);
+      setLiveQuestionCount(typeof publishedCountResult.count === "number" ? publishedCountResult.count : questions.filter(q => q.status === "published").length);
       const materials = (papersResult.data || []) as PreviousPaper[];
       const signedMaterials = await Promise.all(materials.map(async material => {
         if (!material.file_url) return material;
@@ -431,6 +442,20 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
   const [imported, setImported] = useState(0);
   useEffect(() => {
     void loadBank();
+  }, [supabaseClient]);
+  useEffect(() => {
+    let refreshTimer: ReturnType<typeof setTimeout> | null = null;
+    const channel = supabaseClient
+      .channel("kea-live-question-count")
+      .on("postgres_changes", { event: "*", schema: "public", table: "questions" }, () => {
+        if (refreshTimer) clearTimeout(refreshTimer);
+        refreshTimer = setTimeout(() => { void refreshPublishedQuestionCount(); }, 600);
+      })
+      .subscribe();
+    return () => {
+      if (refreshTimer) clearTimeout(refreshTimer);
+      void supabaseClient.removeChannel(channel);
+    };
   }, [supabaseClient]);
 
   const loadMyMistakes = async (targetUserId?: string) => {
@@ -691,7 +716,7 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
   const selectedFullMock = publishedMockTests.find(test => test.id === selectedFullMockId);
   const selectedSectionalTest = publishedSectionalTests.find(test => test.id === selectedSectionalTestId);
   const selectedMockSeries = publishedMockSeriesTests.find(test => test.id === selectedMockSeriesId);
-  const publishedQuestionCount = bankQuestions.filter(q => q.status === "published").length;
+  const publishedQuestionCount = liveQuestionCount;
   const draftQuestionCount = bankQuestions.filter(q => q.status === "draft").length;
   const uploadPreviousPapers = async () => {
     if (userRole !== "admin" || paperUploadBusy || previousPaperFiles.length === 0) return;
@@ -1714,7 +1739,7 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
           <div className="sm:text-center">
             <div className="text-2xl font-black leading-none sm:text-3xl">{publishedQuestionCount}</div>
             <div className="mt-1 text-[10px] font-bold text-blue-100 sm:text-xs">Live questions</div>
-            <div className="text-[9px] text-blue-200 sm:text-[10px]">Published bank</div>
+            <div className="flex items-center gap-1.5 text-[9px] text-blue-200 sm:text-[10px]"><span>Published bank · live</span><button type="button" onClick={() => void refreshPublishedQuestionCount()} className="rounded border border-white/25 px-1.5 py-0.5 font-bold text-white hover:bg-white/10">↻ Refresh</button></div>
           </div>
         </div>
       </div>
