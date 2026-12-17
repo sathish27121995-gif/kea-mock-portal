@@ -1591,7 +1591,7 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
       </div>
       {(performanceProfileError || performanceError) && <div className="rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs text-rose-700">{performanceProfileError || performanceError}</div>}
       {performanceLoading ? <Panel className="p-5 text-sm text-slate-500">Loading your saved performance…</Panel> : <>
-        <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="grid grid-cols-4 gap-1.5 sm:gap-2" style={{ gridTemplateColumns: "repeat(4, minmax(0, 1fr))" }}>
           {[
             { value: performanceAttempts.length ? overallAccuracy.toFixed(1) + "%" : "—", label: "Overall accuracy", detail: performanceAttempts.length ? totalCorrect + " correct · " + totalWrong + " wrong" : "No submitted tests yet" },
             { value: String(performanceAttempts.length), label: "Tests completed", detail: "Submitted and timed-out attempts" },
