@@ -1398,15 +1398,48 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
                     const isCurrent = i === idx;
                     const isAnswered = answers[q.id] !== undefined;
                     const isMarked = marked.includes(q.id);
+                    const paletteStyle: React.CSSProperties = {
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      width: "52px",
+                      height: "52px",
+                      minWidth: "52px",
+                      boxSizing: "border-box",
+                      borderRadius: "50%",
+                      border: isCurrent
+                        ? "2px solid #111827"
+                        : isMarked
+                          ? "2px solid #D97706"
+                          : isAnswered
+                            ? "2px solid #214FC0"
+                            : "2px solid #CBD5E1",
+                      backgroundColor: isCurrent
+                        ? "#FFFFFF"
+                        : isMarked
+                          ? "#FFFBEB"
+                          : isAnswered
+                            ? "#214FC0"
+                            : "#FFFFFF",
+                      color: isCurrent
+                        ? "#111827"
+                        : isMarked
+                          ? "#92400E"
+                          : isAnswered
+                            ? "#FFFFFF"
+                            : "#475569",
+                      fontSize: "14px",
+                      fontWeight: 800,
+                      lineHeight: 1,
+                      boxShadow: isCurrent ? "0 0 0 3px #111827, 0 0 0 5px #FFFFFF" : "none",
+                      cursor: "pointer",
+                      flexShrink: 0
+                    };
                     return <button key={q.id} type="button" onClick={() => setIdx(i)}
                       aria-label={"Go to question " + (i + 1)}
-                      className={cls(
-                        "mx-auto flex h-11 w-11 items-center justify-center rounded-full border-2 text-sm font-bold transition sm:h-[52px] sm:w-[52px]",
-                        isCurrent ? "border-[#111827] bg-white text-[#111827] ring-[3px] ring-[#111827] ring-offset-1"
-                          : isMarked ? "border-amber-500 bg-amber-50 text-amber-800"
-                          : isAnswered ? "border-[#214FC0] bg-[#214FC0] text-white"
-                          : "border-[#CBD5E1] bg-white text-[#475569] hover:border-[#91A4C2]"
-                      )}>
+                      aria-current={isCurrent ? "step" : undefined}
+                      style={paletteStyle}
+                      className="mx-auto transition hover:brightness-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#214FC0]">
                       {i + 1}
                     </button>;
                   })}
