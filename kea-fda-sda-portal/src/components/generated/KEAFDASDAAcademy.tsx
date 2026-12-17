@@ -1254,7 +1254,7 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
                  </button>;
                })}
              </div>}
-           </div>
+           </div>}
       </div>
       {!publishedMockTests.some(test => test.paper === "paper2") && <p className="mt-1 text-[10px] leading-4 text-amber-700">No separate Paper 2 Full Mock is published yet. Paper 2 practice is available in the Vijaya Mock Series below.</p>}
       {selectedFullMock && (() => { const progress = getPublishedTestProgress(selectedFullMock); return <div className="mt-1.5 border-t border-slate-200 pt-1.5">
@@ -1311,7 +1311,7 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
                  </button>;
                })}
              </div>}
-           </div>
+           </div>}
       </div>
       {selectedSectionalTest && (() => { const progress = getPublishedTestProgress(selectedSectionalTest); return <div className="mt-1.5 border-t border-slate-200 pt-1.5">
         <div className="flex flex-wrap items-center justify-between gap-1.5">
