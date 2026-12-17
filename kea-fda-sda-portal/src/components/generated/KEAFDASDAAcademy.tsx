@@ -68,7 +68,7 @@ function splitLabeledStatements(value?: string): string[] {
       line = line.replace(/\s*[—–]\s*$/, "").trim();
 
       if (index === dottedMatches.length - 1) {
-        const instructionMatch = /\bChoose the correct answer from the options given below\s*:/i.exec(line);
+        const instructionMatch = /(?:\bChoose the correct answer(?:\s+from the options given below)?\s*:|(?:ಕೆಳಗಿನ\s+)?(?:ಆಯ್ಕೆಗಳಲ್ಲಿ\s+)?ಸರಿಯಾದ\s+ಉತ್ತರವನ್ನು\s+ಆರಿಸಿ\s*:)/i.exec(line);
         if (instructionMatch && instructionMatch.index > 0) {
           const listPart = line.slice(0, instructionMatch.index).replace(/\s*[—–]\s*$/, "").trim();
           const instruction = line.slice(instructionMatch.index).trim();
@@ -1838,6 +1838,18 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
       if (lang === "ಕನ್ನಡ") return cleanText(value.kn || value.en);
       return [cleanText(value.en), cleanText(value.kn)].filter(Boolean).join("  |  ");
     };
+    const localizedQuestionLines = (value?: { en?: string; kn?: string }) => {
+      if (!value) return [];
+      if (lang === "English") return splitLabeledStatements(cleanText(value.en || value.kn));
+      if (lang === "ಕನ್ನಡ") return splitLabeledStatements(cleanText(value.kn || value.en));
+      const englishLines = splitLabeledStatements(cleanText(value.en));
+      const kannadaLines = splitLabeledStatements(cleanText(value.kn));
+      const lineCount = Math.max(englishLines.length, kannadaLines.length);
+      if (lineCount <= 1) return [[cleanText(value.en), cleanText(value.kn)].filter(Boolean).join("  |  ")];
+      return Array.from({ length: lineCount }, (_, index) =>
+        [englishLines[index], kannadaLines[index]].filter(Boolean).join("  |  ")
+      );
+    };
     const pendingCount = mistakeItems.length;
     const selectedMistakeProfile = mistakeProfiles.find(profile => profile.id === selectedMistakeUserId);
     return <div className="space-y-3">
@@ -1894,7 +1906,9 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
               </div>
               <div className="p-3">
                 <div className="text-[10px] font-extrabold uppercase tracking-wide text-slate-600">Question {itemIndex + 1}</div>
-                <div className="mt-1 whitespace-normal break-words text-sm font-bold leading-6 text-slate-950">{localized(item.question_text)}</div>
+                <div className="mt-1 space-y-1 text-sm font-bold leading-6 text-slate-950">
+                  {localizedQuestionLines(item.question_text).map((line, lineIndex) => <p key={lineIndex} className="break-words">{line}</p>)}
+                </div>
                 <div className="mt-2 grid grid-cols-1 gap-1.5">
                   {options.map((option, optionIndex) => {
                     const isSelected = selectedOption === optionIndex;
