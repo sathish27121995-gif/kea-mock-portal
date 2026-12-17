@@ -1309,11 +1309,11 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
                   disabled={submitting}
                   onClick={() => void saveAnswer(question.id, i)}
                   className={cls(
-                    "flex min-h-[42px] w-full items-center gap-2.5 rounded-lg border px-3 py-2 text-left transition sm:min-h-[46px]",
-                    isSelected ? "border-[#214FC0] bg-[#E3ECFC]" : "border-[#CBD5E1] bg-white hover:border-blue-400",
+                    "flex min-h-[48px] w-full items-center gap-3 rounded-xl border-2 px-3 py-2.5 text-left transition sm:min-h-[52px] sm:px-4",
+                    isSelected ? "border-[#214FC0] bg-[#E3ECFC]" : "border-[#AEBBCB] bg-white hover:border-[#2856A5] hover:bg-[#F8FAFF]",
                   )}>
                   <span className={cls(
-                    "flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2 text-[11px] font-extrabold",
+                    "flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-2 text-xs font-extrabold",
                     isSelected ? "border-[#214FC0] bg-[#214FC0] text-white" : "border-[#64748B] bg-white text-[#334155]"
                   )}>{String.fromCharCode(65 + i)}</span>
                   <span className="min-w-0 flex-1 text-[13px] font-semibold leading-5 text-[#1F2937] sm:text-sm sm:font-bold sm:leading-6">
@@ -1517,13 +1517,13 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
                 {lang !== "ಕನ್ನಡ" && <div className="space-y-1 text-sm font-bold leading-6 text-[#101B33] sm:text-[15px]">{splitLabeledStatements(item.q.question_text.en).map((line, lineIndex) => <p key={lineIndex}>{line}</p>)}</div>}
                 {lang !== "English" && <div className="space-y-1 text-sm font-bold leading-7 text-[#101B33] sm:text-[15px]">{splitLabeledStatements(item.q.question_text.kn).map((line, lineIndex) => <p key={lineIndex}>{line}</p>)}</div>}
               </div>
-              <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-2">
                 {item.q.options.map((option, optionIndex) => {
                   const isSelected = item.selectedOption === optionIndex;
                   const isCorrectOption = item.correctOption != null && item.correctOption === optionIndex;
                   const isWrongSelected = isSelected && isWrong;
-                  return <div key={optionIndex} className={cls("flex min-h-[40px] items-center gap-2 rounded-lg border px-2.5 py-2", isWrongSelected ? "border-[#C83E38] bg-[#FBE7E5]" : isCorrectOption ? "border-[#198754] bg-[#DDF3E7]" : "border-[#D9E1ED] bg-white")}>
-                    <span className={cls("flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2 text-[10px] font-extrabold", isWrongSelected ? "border-[#C83E38] bg-[#C83E38] text-white" : isCorrectOption ? "border-[#198754] bg-[#198754] text-white" : "border-[#64748B] text-[#53637D]")}>{String.fromCharCode(65 + optionIndex)}</span>
+                  return <div key={optionIndex} className={cls("flex min-h-[48px] w-full items-center gap-3 rounded-xl border-2 px-3 py-2.5", isWrongSelected ? "border-[#C83E38] bg-[#FBE7E5]" : isCorrectOption ? "border-[#198754] bg-[#DDF3E7]" : "border-[#AEBBCB] bg-white")}>
+                    <span className={cls("flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-2 text-xs font-extrabold", isWrongSelected ? "border-[#C83E38] bg-[#C83E38] text-white" : isCorrectOption ? "border-[#198754] bg-[#198754] text-white" : "border-[#64748B] text-[#53637D]")}>{String.fromCharCode(65 + optionIndex)}</span>
                     <span className="min-w-0 flex-1 text-[13px] font-semibold leading-5 text-[#101B33]">
                       {lang !== "ಕನ್ನಡ" && option.en}
                       {lang === "Bilingual" && <span className="mx-1 text-slate-400">/</span>}
