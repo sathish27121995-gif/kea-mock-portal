@@ -374,40 +374,73 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
   }, [running, done, mode, attemptId, timerEnabled]);
 
   const toggle = (s: string) => setPicked(v => v.includes(s) ? v.filter(x => x !== s) : [...v, s]);
-  const setup = () => <Panel className="p-5 md:p-6">
-  <div className="mb-5 flex flex-wrap items-center justify-between gap-3"><div><h3 className="text-lg font-extrabold text-slate-900">Configure your test</h3><p className="mt-1 text-sm text-slate-500">Select paper, language, questions and mode.</p></div><span className="rounded-full bg-blue-50 px-3 py-1.5 text-xs font-bold text-[#2856A5]">FDA priority · SDA foundation</span></div>
-  <div className="grid gap-5 md:grid-cols-2">
-   <div><label className="mb-2 block text-[11px] font-extrabold uppercase tracking-wider text-slate-500">01 · Select paper</label><div className="space-y-2">{Object.keys(papers).map(p => <button key={p} onClick={() => {
-            setPaper(p as keyof typeof papers);
-            const nextPaper = p.startsWith("Paper 1") ? "paper1" : "paper2";
-            setPicked(bankSubjects.filter(s => s.paper === nextPaper).map(s => s.slug));
-          }} className={cls("w-full rounded-xl border px-3 py-3 text-left text-sm font-bold", paper === p ? "border-[#2856A5] bg-blue-50 text-[#2856A5]" : "border-slate-200 text-slate-600")}>{paper === p ? "◉" : "○"}　{p}</button>)}</div></div>
-   <div className="space-y-5">
-    <div><label className="mb-2 block text-[11px] font-extrabold uppercase tracking-wider text-slate-500">02 · Language</label><div className="grid grid-cols-2 gap-1 rounded-xl bg-slate-100 p-1">{["English", "ಕನ್ನಡ"].map(x => <button key={x} onClick={() => setLang(x)} className={cls("rounded-lg px-2 py-2.5 text-xs font-bold", lang === x ? "bg-white text-[#2856A5] shadow-sm" : "text-slate-500")}>{x}</button>)}</div></div>
-    <div><label className="mb-2 block text-[11px] font-extrabold uppercase tracking-wider text-slate-500">03 · Number of questions</label><div className="grid grid-cols-4 gap-2">{[10, 25, 50, 100].map(x => <button key={x} onClick={() => setCount(x)} className={cls("rounded-xl border py-3 text-sm font-extrabold", count === x ? "border-[#2856A5] bg-[#2856A5] text-white" : "border-slate-200 text-slate-600")}>{x}</button>)}</div></div>
-    <div><label className="mb-2 block text-[11px] font-extrabold uppercase tracking-wider text-slate-500">04 · Test mode</label><div className="grid grid-cols-2 gap-2">{["Practice", "Exam"].map(x => <button key={x} onClick={() => setMode(x)} className={cls("rounded-xl border p-3 text-left", mode === x ? "border-[#2856A5] bg-blue-50 text-[#2856A5]" : "border-slate-200 text-slate-600")}><div className="text-sm font-bold">{x === "Exam" ? "◷ Exam Mode" : "✎ Practice Mode"}</div><div className="mt-1 text-[10px] opacity-70">{x === "Exam" ? "Timed · answers at end" : "Learn with explanations"}</div></button>)}</div></div>
-   </div>
+  const setup = () => <Panel className="p-3 sm:p-4 lg:p-5">
+  <div className="mb-3 flex flex-wrap items-center justify-between gap-2.5">
+    <div><h3 className="text-base font-extrabold text-slate-900 sm:text-lg">Configure your test</h3><p className="mt-0.5 text-xs text-slate-500 sm:text-sm">Select paper, language, questions and mode.</p></div>
+    <span className="rounded-full bg-blue-50 px-2.5 py-1 text-[10px] font-bold text-[#2856A5] sm:text-xs">FDA priority · SDA foundation</span>
   </div>
-  <div className="mt-5 border-t border-slate-100 pt-5"><div className="mb-3 flex justify-between"><label className="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">05 · Select subjects</label><button onClick={() => setPicked(subjectsForPaper.map(s => s.slug))} className="text-xs font-bold text-[#2856A5]">Select all</button></div><div className="flex flex-wrap gap-2">{subjectsForPaper.map(s => { const label = lang === "ಕನ್ನಡ" ? (s.name.kn || s.slug) : lang === "Bilingual" ? (s.name.en || s.slug) + " · " + (s.name.kn || "") : (s.name.en || s.slug); return <button key={s.id} onClick={() => toggle(s.slug)} className={cls("rounded-lg border px-3 py-2 text-xs font-bold", picked.includes(s.slug) ? "border-[#2856A5] bg-[#2B59A5] text-white" : "border-slate-200 text-slate-600")}>{picked.includes(s.slug) ? "✓ " : "＋ "}{label}</button>; })}</div>
-  {page === "mock" && <div className="mt-5 rounded-xl border border-[#D9E1ED] bg-[#F8FAFD] p-4">
-    <div className="mb-2 text-sm font-extrabold text-slate-900">Published full-paper tests</div>
-    {publishedMockTests.length === 0
-      ? <p className="text-xs text-slate-500">No published full-paper tests are available yet.</p>
-      : <>
-          <label className="mb-2 block text-xs font-semibold text-slate-600" htmlFor="published-full-mock">Choose a complete paper</label>
-          <select id="published-full-mock" value={selectedFullMockId} onChange={event => setSelectedFullMockId(event.target.value)} className="w-full rounded-xl border border-slate-200 bg-white px-3 py-3 text-sm font-semibold text-slate-800">
+  <div className="grid gap-3 md:grid-cols-[0.92fr_1.08fr] md:gap-4">
+    <div className="min-w-0">
+      <label className="mb-1.5 block text-[10px] font-extrabold uppercase tracking-wider text-slate-500 sm:text-[11px]">01 · Select paper</label>
+      <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2 md:grid-cols-1">
+        {Object.keys(papers).map(p => <button key={p} onClick={() => {
+          setPaper(p as keyof typeof papers);
+          const nextPaper = p.startsWith("Paper 1") ? "paper1" : "paper2";
+          setPicked(bankSubjects.filter(s => s.paper === nextPaper).map(s => s.slug));
+        }} className={cls("min-h-10 rounded-lg border px-3 py-2 text-left text-xs font-bold sm:text-sm", paper === p ? "border-[#2856A5] bg-blue-50 text-[#2856A5]" : "border-slate-200 text-slate-600 hover:border-blue-200")}>{paper === p ? "◉" : "○"}　{p}</button>)}
+      </div>
+    </div>
+    <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-2.5">
+      <div className="min-w-0">
+        <label className="mb-1.5 block text-[10px] font-extrabold uppercase tracking-wider text-slate-500 sm:text-[11px]">02 · Language</label>
+        <div className="grid grid-cols-2 gap-1 rounded-lg bg-slate-100 p-1">
+          {["English", "ಕನ್ನಡ"].map(x => <button key={x} onClick={() => setLang(x)} className={cls("rounded-md px-2 py-2 text-[11px] font-bold sm:text-xs", lang === x ? "bg-white text-[#2856A5] shadow-sm" : "text-slate-500")}>{x}</button>)}
+        </div>
+      </div>
+      <div className="min-w-0">
+        <label className="mb-1.5 block text-[10px] font-extrabold uppercase tracking-wider text-slate-500 sm:text-[11px]">03 · Questions</label>
+        <div className="grid grid-cols-4 gap-1">
+          {[10, 25, 50, 100].map(x => <button key={x} onClick={() => setCount(x)} className={cls("rounded-lg border py-2 text-xs font-extrabold sm:text-sm", count === x ? "border-[#2856A5] bg-[#2856A5] text-white" : "border-slate-200 text-slate-600")}>{x}</button>)}
+        </div>
+      </div>
+      <div className="min-w-0">
+        <label className="mb-1.5 block text-[10px] font-extrabold uppercase tracking-wider text-slate-500 sm:text-[11px]">04 · Test mode</label>
+        <div className="grid grid-cols-2 gap-1">
+          {["Practice", "Exam"].map(x => <button key={x} onClick={() => setMode(x)} className={cls("rounded-lg border px-2 py-2 text-center", mode === x ? "border-[#2856A5] bg-blue-50 text-[#2856A5]" : "border-slate-200 text-slate-600")}><div className="text-[11px] font-bold sm:text-xs">{x === "Exam" ? "◷ Exam" : "✎ Practice"}</div><div className="mt-0.5 hidden text-[9px] opacity-70 sm:block">{x === "Exam" ? "Timed · answers at end" : "Learn with explanations"}</div></button>)}
+        </div>
+      </div>
+    </div>
+  </div>
+  <div className="mt-3 border-t border-slate-100 pt-3">
+    <div className="mb-2 flex items-center justify-between"><label className="text-[10px] font-extrabold uppercase tracking-wider text-slate-500 sm:text-[11px]">05 · Select subjects</label><button onClick={() => setPicked(subjectsForPaper.map(s => s.slug))} className="text-[11px] font-bold text-[#2856A5]">Select all</button></div>
+    <div className="flex flex-wrap gap-1.5">
+      {subjectsForPaper.map(s => { const label = lang === "ಕನ್ನಡ" ? (s.name.kn || s.slug) : lang === "Bilingual" ? (s.name.en || s.slug) + " · " + (s.name.kn || "") : (s.name.en || s.slug); return <button key={s.id} onClick={() => toggle(s.slug)} className={cls("rounded-md border px-2.5 py-1.5 text-[10px] font-bold leading-4 sm:text-[11px]", picked.includes(s.slug) ? "border-[#2856A5] bg-[#2B59A5] text-white" : "border-slate-200 bg-white text-slate-600")}>{picked.includes(s.slug) ? "✓ " : "＋ "}{label}</button>; })}
+    </div>
+    {page === "mock" && <div className="mt-3 rounded-lg border border-[#D9E1ED] bg-[#F8FAFD] p-3">
+      <div className="grid gap-2 sm:grid-cols-[minmax(180px,1fr)_minmax(0,2fr)] sm:items-end">
+        <div><div className="text-xs font-extrabold text-slate-900">Published full-paper tests</div><label className="mt-0.5 block text-[10px] text-slate-500" htmlFor="published-full-mock">Choose a complete paper</label></div>
+        {publishedMockTests.length === 0
+          ? <p className="text-xs text-slate-500">No published full-paper tests are available yet.</p>
+          : <select id="published-full-mock" value={selectedFullMockId} onChange={event => setSelectedFullMockId(event.target.value)} className="min-w-0 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-800 sm:text-sm">
             {publishedMockTests.map(test => <option key={test.id} value={test.id}>{lang === "ಕನ್ನಡ" ? (test.title.kn || test.title.en || "Full Mock") : (test.title.en || test.title.kn || "Full Mock")}</option>)}
-          </select>
-          {selectedFullMock && <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
-            <div className="text-xs leading-5 text-slate-600">{selectedFullMock.total_questions} questions · {selectedFullMock.duration_minutes} minutes · +1 / −{selectedFullMock.negative_mark} · Fixed exam order</div>
-            <Btn disabled={starting || bankLoading} onClick={() => void startPublishedFullMock()}>{starting ? "Preparing full paper…" : "Start Full Mock →"}</Btn>
-          </div>}
-        </>}
-  </div>}
-  <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-slate-50 px-4 py-3 text-xs text-slate-600"><div className="flex flex-wrap gap-x-5 gap-y-2"><span><b className="text-slate-900">QUESTIONS</b> · {selectedQuestionCount} available</span><span><b className="text-slate-900">MARKING</b> · +1 / −0.25</span><span><b className="text-slate-900">SKIPPED</b> · 0</span></div><span className="text-slate-400">{bankLoading ? "Loading bank…" : "Live Supabase bank"}</span></div>
-  {bankError && <p className="mt-3 rounded-lg bg-rose-50 p-3 text-xs text-rose-700">{bankError}</p>}
-  <div className="mt-4 rounded-xl border border-amber-100 bg-amber-50 p-4 text-xs leading-5 text-amber-800">{selectedQuestionCount === 0 ? "No published single-choice questions are available for the selected subjects. Choose another subject or ask the admin to publish questions." : selectedQuestionCount + " published questions are ready. Your test will use up to " + Math.min(count, selectedQuestionCount) + " questions."}</div>
-  <div className="mt-4 flex justify-end"><Btn disabled={starting || bankLoading || selectedQuestionCount === 0} onClick={start}>{starting ? "Preparing questions…" : mode === "Exam" ? "Start timed exam →" : "Start practice →"}</Btn></div>{runtimeError && <p role="alert" className="mt-3 rounded-lg bg-rose-50 p-3 text-xs text-rose-700">{runtimeError}</p>}</div>
+          </select>}
+      </div>
+      {selectedFullMock && <div className="mt-2 flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 pt-2">
+        <div className="text-[10px] leading-4 text-slate-600 sm:text-xs">{selectedFullMock.total_questions} questions · {selectedFullMock.duration_minutes} minutes · +1 / −{selectedFullMock.negative_mark} · Fixed exam order</div>
+        <Btn disabled={starting || bankLoading} onClick={() => void startPublishedFullMock()}>{starting ? "Preparing…" : "Start Full Mock →"}</Btn>
+      </div>}
+    </div>}
+    <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-lg bg-slate-50 px-3 py-2 text-[10px] text-slate-600 sm:text-xs">
+      <div className="flex flex-wrap gap-x-3 gap-y-1"><span><b className="text-slate-900">QUESTIONS</b> · {selectedQuestionCount} available</span><span><b className="text-slate-900">MARKING</b> · +1 / −0.25</span><span><b className="text-slate-900">SKIPPED</b> · 0</span></div>
+      <span className="text-slate-400">{bankLoading ? "Loading…" : "Supabase live"}</span>
+    </div>
+    {bankError && <p className="mt-2 rounded-lg bg-rose-50 p-2.5 text-xs text-rose-700">{bankError}</p>}
+    <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
+      <p className="min-w-0 flex-1 text-[10px] leading-4 text-amber-800 sm:text-xs">{selectedQuestionCount === 0 ? "No published questions found for these subjects." : selectedQuestionCount + " published questions ready · this test can use up to " + Math.min(count, selectedQuestionCount) + "."}</p>
+      <Btn disabled={starting || bankLoading || selectedQuestionCount === 0} onClick={start}>{starting ? "Preparing…" : mode === "Exam" ? "Start timed exam →" : "Start practice →"}</Btn>
+    </div>
+    {runtimeError && <p role="alert" className="mt-2 rounded-lg bg-rose-50 p-2.5 text-xs text-rose-700">{runtimeError}</p>}
+  </div>
  </Panel>;
   const test = () => {
     if (!question) return <Panel className="p-6 text-sm text-slate-500">No question is loaded for this attempt.</Panel>;
@@ -950,9 +983,9 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
       case "pyq":
         return pyq();
       case "mock":
-        return <div className="space-y-5"><div><h2 className="text-xl font-black">Mock Test Centre</h2><p className="mt-1 text-sm text-slate-500">Full-paper simulations with exam-style navigation.</p></div>{setup()}</div>;
+        return setup();
       case "practice":
-        return <div className="space-y-5"><div><h2 className="text-xl font-black">Subject-wise Practice</h2><p className="mt-1 text-sm text-slate-500">Choose a topic, question count and learning mode.</p></div>{setup()}</div>;
+        return setup();
       case "notes":
         return notes();
       case "mistakes":
@@ -966,16 +999,16 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
     }
   };
   const title = visibleNav.find(x => x.id === page)?.label || "Dashboard";
-  return <div className="min-h-screen bg-[#F4F7FC] text-slate-800"><div className="mx-auto flex min-h-screen max-w-[1600px]"><aside className="hidden w-[248px] shrink-0 flex-col border-r border-slate-200 bg-white px-4 py-5 lg:flex"><div className="flex items-center gap-3 px-2"><div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#2856A5] text-lg font-black text-white">K</div><div><div className="text-sm font-black tracking-tight">KEA ACADEMY</div><div className="text-[10px] font-bold tracking-widest text-slate-400">FDA · SDA PREP</div></div></div><div className="mt-8 px-3 text-[10px] font-black uppercase tracking-widest text-slate-400">Learning menu</div><nav className="mt-3 space-y-1">{visibleNav.map(x => <button key={x.id} onClick={() => {
+  return <div className="min-h-screen overflow-x-hidden bg-[#F4F7FC] text-slate-800"><div className="mx-auto flex min-h-screen w-full max-w-[1920px]"><aside className="hidden h-screen w-[224px] shrink-0 flex-col overflow-y-auto border-r border-slate-200 bg-white px-3 py-4 lg:sticky lg:top-0 lg:flex"><div className="flex items-center gap-3 px-2"><div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#2856A5] text-lg font-black text-white">K</div><div><div className="text-sm font-black tracking-tight">KEA ACADEMY</div><div className="text-[10px] font-bold tracking-widest text-slate-400">FDA · SDA PREP</div></div></div><div className="mt-8 px-3 text-[10px] font-black uppercase tracking-widest text-slate-400">Learning menu</div><nav className="mt-3 space-y-1">{visibleNav.map(x => <button key={x.id} onClick={() => {
             setPage(x.id);
             setRunning(false);
             setDone(false);
             setNote("");
-          }} className={cls("flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-bold", page === x.id ? "bg-blue-50 text-[#2856A5]" : "text-slate-500 hover:bg-slate-50")}><span className="w-6 text-center text-base">{x.icon}</span>{x.label}{x.id === "admin" && <span className="ml-auto text-[9px] text-slate-400">ADMIN</span>}</button>)}</nav><div className="mt-auto rounded-2xl bg-[#F3F6FC] p-4"><div className="text-xs font-extrabold">Your target</div><div className="mt-1 text-2xl font-black text-[#2856A5]">180+</div><p className="mt-1 text-[11px] leading-5 text-slate-500">Accuracy first. Revise mistakes and build speed.</p><div className="mt-3 h-1.5 rounded-full bg-slate-200"><div className="h-1.5 w-[12%] rounded-full bg-[#2B59A5]" /></div></div></aside><main className="min-w-0 flex-1"><header className="sticky top-0 z-20 flex items-center justify-between border-b border-slate-200 bg-white/95 px-4 py-3 backdrop-blur md:px-7"><div className="flex items-center gap-3 lg:hidden"><div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#2856A5] font-black text-white">K</div><b className="text-sm">KEA ACADEMY</b></div><div className="hidden lg:block"><div className="text-sm font-extrabold">{title}</div><div className="text-[11px] text-slate-400">Personal FDA & SDA preparation workspace</div></div><div className="flex items-center gap-2"><span className="hidden rounded-full bg-emerald-50 px-3 py-1.5 text-[10px] font-bold text-emerald-700 sm:inline-flex">● Supabase connected</span><div className="inline-flex items-center gap-1 rounded-full border border-[#D9E1ED] bg-white p-1">
+          }} className={cls("flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-bold", page === x.id ? "bg-blue-50 text-[#2856A5]" : "text-slate-500 hover:bg-slate-50")}><span className="w-6 text-center text-base">{x.icon}</span>{x.label}{x.id === "admin" && <span className="ml-auto text-[9px] text-slate-400">ADMIN</span>}</button>)}</nav><div className="mt-auto rounded-2xl bg-[#F3F6FC] p-4"><div className="text-xs font-extrabold">Your target</div><div className="mt-1 text-2xl font-black text-[#2856A5]">180+</div><p className="mt-1 text-[11px] leading-5 text-slate-500">Accuracy first. Revise mistakes and build speed.</p><div className="mt-3 h-1.5 rounded-full bg-slate-200"><div className="h-1.5 w-[12%] rounded-full bg-[#2B59A5]" /></div></div></aside><main className="min-w-0 flex-1"><header className="sticky top-0 z-20 flex h-14 items-center justify-between border-b border-slate-200 bg-white/95 px-3 py-2 backdrop-blur md:px-5"><div className="flex items-center gap-3 lg:hidden"><div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#2856A5] font-black text-white">K</div><b className="text-sm">KEA ACADEMY</b></div><div className="hidden lg:block"><div className="text-sm font-extrabold">{title}</div><div className="text-[11px] text-slate-400">Personal FDA & SDA preparation workspace</div></div><div className="flex items-center gap-2"><span className="hidden rounded-full bg-emerald-50 px-3 py-1.5 text-[10px] font-bold text-emerald-700 sm:inline-flex">● Supabase connected</span><div className="inline-flex items-center gap-1 rounded-full border border-[#D9E1ED] bg-white p-1">
   {([{ value: "English", label: "EN" }, { value: "ಕನ್ನಡ", label: "ಕನ್ನಡ" }] as const).map(option => <button key={option.value} type="button" onClick={() => setLang(option.value)} className={cls("rounded-full px-3 py-2 text-[11px] font-extrabold transition", lang === option.value ? "bg-[#214FC0] text-white" : "text-slate-500 hover:bg-slate-100")}>{option.label}</button>)}
-</div><button type="button" onClick={onSignOut} title="Sign out" aria-label="Sign out" className="flex h-9 w-9 items-center justify-center rounded-full bg-blue-100 text-xs font-black text-[#2856A5]">{displayName.slice(0, 1).toUpperCase()}</button></div></header><div className="border-b border-slate-200 bg-white px-3 py-2 lg:hidden"><div className="flex gap-1 overflow-x-auto">{visibleNav.slice(0, 7).map(x => <button key={x.id} onClick={() => {
+</div><button type="button" onClick={onSignOut} title="Sign out" aria-label="Sign out" className="flex h-9 w-9 items-center justify-center rounded-full bg-blue-100 text-xs font-black text-[#2856A5]">{displayName.slice(0, 1).toUpperCase()}</button></div></header><div className="border-b border-slate-200 bg-white px-2 py-1 lg:hidden"><div className="flex gap-1 overflow-x-auto">{visibleNav.slice(0, 7).map(x => <button key={x.id} onClick={() => {
               setPage(x.id);
               setRunning(false);
               setDone(false);
-            }} className={cls("shrink-0 rounded-lg px-3 py-2 text-xs font-bold", page === x.id ? "bg-blue-50 text-[#2856A5]" : "text-slate-500")}>{x.label}</button>)}</div></div><div className="mx-auto max-w-[1280px] px-4 py-6 md:px-7 md:py-8">{!running && !done && <div className="mb-5 flex flex-wrap items-center justify-between gap-2"><div><div className="text-[11px] font-bold text-slate-400">YOUR STUDY WORKSPACE</div><h1 className="mt-1 text-2xl font-black tracking-tight">{page === "dashboard" ? `Good afternoon, ${displayName}` : title}</h1><p className="mt-1 text-sm text-slate-500">{page === "dashboard" ? "Let’s make today’s study session count." : "Build your confidence, one topic at a time."}</p></div>{page !== "dashboard" && <Btn kind="line" onClick={() => setPage("dashboard")}>⌂ Dashboard</Btn>}</div>}{note && <div className="mb-4 flex justify-between gap-3 rounded-xl border border-blue-100 bg-blue-50 px-4 py-3 text-sm text-blue-800"><span>{note}</span><button onClick={() => setNote("")}>×</button></div>}{body()}<footer className="mt-10 border-t border-slate-200 pt-5 text-center text-[10px] leading-5 text-slate-400">KEA Academy · Published bilingual questions, saved attempts and secure exam review are connected to Supabase.</footer></div></main></div></div>;
+            }} className={cls("shrink-0 rounded-lg px-2.5 py-1.5 text-[11px] font-bold", page === x.id ? "bg-blue-50 text-[#2856A5]" : "text-slate-500")}>{x.label}</button>)}</div></div><div className="mx-auto w-full max-w-[1500px] px-3 py-3 md:px-5 md:py-4">{!running && !done && <div className="mb-3 flex flex-wrap items-center justify-between gap-2"><div><div className="text-[11px] font-bold text-slate-400">YOUR STUDY WORKSPACE</div><h1 className="mt-0.5 text-xl font-black tracking-tight sm:text-2xl">{page === "dashboard" ? `Good afternoon, ${displayName}` : title}</h1><p className="mt-0.5 text-xs text-slate-500 sm:text-sm">{page === "dashboard" ? "Let’s make today’s study session count." : "Build your confidence, one topic at a time."}</p></div>{page !== "dashboard" && <Btn kind="line" onClick={() => setPage("dashboard")}>⌂ Dashboard</Btn>}</div>}{note && <div className="mb-4 flex justify-between gap-3 rounded-xl border border-blue-100 bg-blue-50 px-4 py-3 text-sm text-blue-800"><span>{note}</span><button onClick={() => setNote("")}>×</button></div>}{body()}<footer className="mt-5 border-t border-slate-200 pt-3 text-center text-[10px] leading-5 text-slate-400">KEA Academy · Published bilingual questions, saved attempts and secure exam review are connected to Supabase.</footer></div></main></div></div>;
 };
