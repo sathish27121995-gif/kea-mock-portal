@@ -62,9 +62,11 @@ function Panel({
   return <section className={cls("rounded-2xl border border-slate-200 bg-white shadow-sm", className)}>{children}</section>;
 }
 type BankSubject = { id: string; paper: string; slug: string; name: { en?: string; kn?: string }; sort_order: number; active: boolean };
+type BankTopic = { id: string; subject_id: string; slug: string; name: { en?: string; kn?: string }; sort_order: number; active: boolean };
 type PublishedMockTest = { id: string; title: { en?: string; kn?: string }; exam: string; paper: string; duration_minutes: number; total_questions: number; negative_mark: number };
 type BankQuestion = {
   id: string;
+  topic_id: string | null;
   exam: string;
   paper: string;
   subject_id: string;
@@ -105,6 +107,7 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
   const visibleNav = userRole === "admin" ? nav : nav.filter(x => x.id !== "admin");
   const [page, setPage] = useState("dashboard");
   const [bankSubjects, setBankSubjects] = useState<BankSubject[]>([]);
+  const [bankTopics, setBankTopics] = useState<BankTopic[]>([]);
   const [bankQuestions, setBankQuestions] = useState<BankQuestion[]>([]);
   const [publishedMockTests, setPublishedMockTests] = useState<PublishedMockTest[]>([]);
   const [selectedFullMockId, setSelectedFullMockId] = useState("");
@@ -114,18 +117,21 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
   const loadBank = async () => {
     setBankLoading(true);
     setBankError("");
-    const [subjectResult, questionResult, mockTestResult] = await Promise.all([
+    const [subjectResult, topicResult, questionResult, mockTestResult] = await Promise.all([
       supabaseClient.from("subjects").select("id, paper, slug, name, sort_order, active").eq("active", true).order("sort_order", { ascending: true }),
-      supabaseClient.from("questions").select("id, exam, paper, subject_id, question_text, options, question_type, difficulty, source_type, source_year, source_exam, source_paper, status, created_at").order("created_at", { ascending: false }).limit(1000),
+      supabaseClient.from("topics").select("id, subject_id, slug, name, sort_order, active").eq("active", true).order("sort_order", { ascending: true }),
+      supabaseClient.from("questions").select("id, topic_id, exam, paper, subject_id, question_text, options, question_type, difficulty, source_type, source_year, source_exam, source_paper, status, created_at").order("created_at", { ascending: false }).limit(1000),
       supabaseClient.from("mock_tests").select("id, title, exam, paper, duration_minutes, total_questions, negative_mark").eq("published", true).eq("test_type", "full_mock").eq("paper", "paper1").order("created_at", { ascending: false })
     ]);
     if (subjectResult.error || questionResult.error || mockTestResult.error) {
       setBankError(subjectResult.error?.message || questionResult.error?.message || mockTestResult.error?.message || "Could not load the question bank.");
     } else {
       const subjects = (subjectResult.data || []) as BankSubject[];
+      const topics = (topicResult.data || []) as BankTopic[];
       const questions = (questionResult.data || []) as BankQuestion[];
       const mockTests = (mockTestResult.data || []) as PublishedMockTest[];
       setBankSubjects(subjects);
+      setBankTopics(topics);
       setBankQuestions(questions);
       setPublishedMockTests(mockTests);
       setSelectedFullMockId(current => current || mockTests[0]?.id || "");
@@ -151,6 +157,8 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
   const [time, setTime] = useState(0);
   const [timerEnabled, setTimerEnabled] = useState(true);
   const [showReview, setShowReview] = useState(false);
+  const [reviewFilter, setReviewFilter] = useState<"all" | "wrong" | "skipped" | "correct">("all");
+  const [activeTestLabel, setActiveTestLabel] = useState("KEA FDA-SDA Mock");
   const [confirmSubmit, setConfirmSubmit] = useState(false);
   const [starting, setStarting] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -215,6 +223,8 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
       return;
     }
     setAttemptId(String(data));
+    setActiveTestLabel((mode === "Exam" ? "KEA FDA-SDA Mock" : "Subject Practice") + " · " + (paper.startsWith("Paper 1") ? "Paper-1 (General Knowledge)" : "Paper-2 (Kannada · English · Computer)"));
+    setReviewFilter("all");
     setActiveQuestions(chosen);
     setAnswers({});
     setMarked([]);
@@ -273,7 +283,10 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
     setPaper("Paper 1 · General Knowledge");
     setMode("Exam");
     setCount(chosen.length);
+    setActiveTestLabel(selectedFullMock.title.en || selectedFullMock.title.kn || "Full Mock Test");
     setAttemptId(String(data));
+    setActiveTestLabel((mode === "Exam" ? "KEA FDA-SDA Mock" : "Subject Practice") + " · " + (paper.startsWith("Paper 1") ? "Paper-1 (General Knowledge)" : "Paper-2 (Kannada · English · Computer)"));
+    setReviewFilter("all");
     setActiveQuestions(chosen);
     setAnswers({});
     setMarked([]);
@@ -322,7 +335,8 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
     setRunning(false);
     setDone(true);
     setSubmitting(false);
-    setShowReview(false);
+    setShowReview(true);
+    setReviewFilter("all");
   };
 
   const saveAnswer = async (questionId: string, optionIndex: number) => {
@@ -591,43 +605,178 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
     </div>;
   };
 
-  const results = () => <div className="space-y-5">
-    <Panel className="overflow-hidden">
-      <div className="bg-gradient-to-r from-[#173B76] to-[#2B59A5] p-7 text-white">
-        <div className="text-xs font-extrabold uppercase tracking-widest text-blue-100">Test completed · {attemptResult?.status === "timed_out" ? "Time expired" : mode}</div>
-        <h2 className="mt-2 text-2xl font-extrabold">Your question-bank report</h2>
-        <div className="mt-6 flex items-end gap-8">
-          <div><div className="text-4xl font-black">{score.toFixed(2)}<span className="text-lg text-blue-100"> / {attemptResult?.total_marks ?? n}</span></div><div className="mt-1 text-xs text-blue-100">Score · +1 / −0.25</div></div>
-          <div><div className="text-2xl font-extrabold">{accuracy.toFixed(1)}%</div><div className="text-xs text-blue-100">Accuracy</div></div>
+  const results = () => {
+    const reviewItems = activeQuestions.map((q, i) => {
+      const row = reviewRows[q.id];
+      const selectedOption = row?.selected_option ?? null;
+      const correctOption = row?.correct_option ?? null;
+      const status = selectedOption == null ? "skipped" : selectedOption === correctOption ? "correct" : "wrong";
+      const subject = bankSubjects.find(s => s.id === q.subject_id);
+      const topic = q.topic_id ? bankTopics.find(t => t.id === q.topic_id) : undefined;
+      const topicName = topic?.name.en || topic?.name.kn || subject?.name.en || subject?.slug || "Uncategorised";
+      return { q, i, row, selectedOption, correctOption, status, subject, topic, topicName };
+    });
+    const reviewCounts = {
+      all: reviewItems.length,
+      wrong: reviewItems.filter(item => item.status === "wrong").length,
+      skipped: reviewItems.filter(item => item.status === "skipped").length,
+      correct: reviewItems.filter(item => item.status === "correct").length
+    };
+    const filteredReviewItems = reviewFilter === "all"
+      ? reviewItems
+      : reviewItems.filter(item => item.status === reviewFilter);
+    const topicMap = new Map<string, {
+      key: string;
+      name: string;
+      subjectName: string;
+      total: number;
+      correct: number;
+      wrong: number;
+      skipped: number;
+    }>();
+    reviewItems.forEach(item => {
+      const key = item.topic
+        ? "topic:" + item.topic.id
+        : "subject:" + (item.subject?.id || item.q.subject_id);
+      const group = topicMap.get(key) || {
+        key,
+        name: item.topicName,
+        subjectName: item.subject?.name.en || item.subject?.slug || "Subject",
+        total: 0,
+        correct: 0,
+        wrong: 0,
+        skipped: 0
+      };
+      group.total += 1;
+      if (item.status === "correct") group.correct += 1;
+      else if (item.status === "wrong") group.wrong += 1;
+      else group.skipped += 1;
+      topicMap.set(key, group);
+    });
+    const topicRows = Array.from(topicMap.values()).sort((a, b) => {
+      const aAccuracy = a.correct / Math.max(1, a.correct + a.wrong);
+      const bAccuracy = b.correct / Math.max(1, b.correct + b.wrong);
+      return aAccuracy - bAccuracy || b.wrong - a.wrong || b.skipped - a.skipped;
+    });
+    const statusLabel = (status: "wrong" | "skipped" | "correct") => {
+      if (status === "wrong") return lang === "ಕನ್ನಡ" ? "ತಪ್ಪು" : "Wrong";
+      if (status === "skipped") return lang === "ಕನ್ನಡ" ? "ಉತ್ತರಿಸಿಲ್ಲ" : "Skipped";
+      return lang === "ಕನ್ನಡ" ? "ಸರಿಯಾದ ಉತ್ತರ" : "Correct";
+    };
+    return <div className="space-y-5">
+      <Panel className="overflow-hidden">
+        <div className="bg-gradient-to-r from-[#173B76] to-[#2B59A5] p-7 text-white">
+          <div className="text-xs font-extrabold uppercase tracking-widest text-blue-100">Test completed · {attemptResult?.status === "timed_out" ? "Time expired" : mode}</div>
+          <h2 className="mt-2 text-2xl font-extrabold">Your question-bank report</h2>
+          <div className="mt-6 flex items-end gap-8">
+            <div><div className="text-4xl font-black">{score.toFixed(2)}<span className="text-lg text-blue-100"> / {attemptResult?.total_marks ?? n}</span></div><div className="mt-1 text-xs text-blue-100">Score · +1 / −0.25</div></div>
+            <div><div className="text-2xl font-extrabold">{accuracy.toFixed(1)}%</div><div className="text-xs text-blue-100">Accuracy</div></div>
+          </div>
         </div>
+        <div className="grid grid-cols-3 divide-x divide-slate-100">
+          <div className="p-4 text-center"><div className="text-2xl font-extrabold text-emerald-600">{correct}</div><div className="text-xs text-slate-500">Correct</div></div>
+          <div className="p-4 text-center"><div className="text-2xl font-extrabold text-rose-600">{wrong}</div><div className="text-xs text-slate-500">Wrong</div></div>
+          <div className="p-4 text-center"><div className="text-2xl font-extrabold text-slate-600">{skipped}</div><div className="text-xs text-slate-500">Skipped</div></div>
+        </div>
+      </Panel>
+
+      <Panel className="overflow-hidden">
+        <div className="px-5 pb-3 pt-5 sm:px-6">
+          <h3 className="text-lg font-extrabold text-slate-900">Topic-wise analysis</h3>
+          <p className="mt-1 text-sm text-slate-500">Weakest topics first.</p>
+        </div>
+        <div className="overflow-x-auto">
+          <div className="min-w-[680px]">
+            <div className="grid grid-cols-[minmax(260px,1fr)_110px_100px_110px_minmax(180px,1fr)] items-center gap-3 border-b border-slate-200 px-5 py-3 text-[11px] font-mono font-bold uppercase tracking-[0.12em] text-slate-500 sm:px-6">
+              <span>Topic</span><span className="text-center">Correct</span><span className="text-center">Wrong</span><span className="text-center">Skipped</span><span>Accuracy</span>
+            </div>
+            {topicRows.length === 0 ? <div className="px-6 py-8 text-sm text-slate-500">No topic-level response data is available for this attempt.</div> : topicRows.map(item => {
+              const itemAccuracy = item.correct / Math.max(1, item.correct + item.wrong) * 100;
+              return <div key={item.key} className="grid grid-cols-[minmax(260px,1fr)_110px_100px_110px_minmax(180px,1fr)] items-center gap-3 border-b border-slate-200 px-5 py-4 last:border-b-0 sm:px-6">
+                <div className="min-w-0"><div className="font-bold text-slate-900">{item.name}</div><div className="mt-1 text-sm text-slate-500">{item.subjectName}</div></div>
+                <div className="text-center font-mono text-lg text-slate-900">{item.correct}/{item.total}</div>
+                <div className="text-center font-mono text-lg text-slate-900">{item.wrong}</div>
+                <div className="text-center font-mono text-lg text-slate-900">{item.skipped}</div>
+                <div className="flex items-center gap-3"><div className="h-2.5 min-w-0 flex-1 overflow-hidden rounded-full bg-[#EEF1F8]"><div className="h-full rounded-full bg-[#2856A5]" style={{ width: itemAccuracy + "%" }} /></div><span className="w-10 text-right font-mono text-sm text-slate-900">{itemAccuracy.toFixed(0)}%</span></div>
+              </div>;
+            })}
+          </div>
+        </div>
+      </Panel>
+
+      <Panel className="overflow-hidden">
+        <div className="flex flex-col gap-4 px-5 pb-4 pt-5 sm:px-6">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h2 className="text-xl font-black text-slate-900">Review answers</h2>
+            <button type="button" onClick={() => setShowReview(value => !value)} className="text-sm font-bold text-[#2856A5]">{showReview ? "Hide answers" : "Show answers"}</button>
+          </div>
+          {showReview && <div className="flex flex-wrap gap-2">
+            {([
+              { id: "all", label: "All", count: reviewCounts.all },
+              { id: "wrong", label: "Wrong", count: reviewCounts.wrong },
+              { id: "skipped", label: "Skipped", count: reviewCounts.skipped },
+              { id: "correct", label: "Correct", count: reviewCounts.correct }
+            ] as const).map(filter => <button key={filter.id} type="button" onClick={() => setReviewFilter(filter.id)} className={cls("rounded-full border px-4 py-2 text-sm font-bold transition", reviewFilter === filter.id ? "border-[#214FC0] bg-[#E8EEFC] text-[#214FC0]" : "border-slate-200 bg-white text-slate-700 hover:border-blue-300")}>{filter.label} <span className="ml-1">{filter.count}</span></button>)}
+          </div>}
+        </div>
+        {showReview && <div className="space-y-4 px-4 pb-5 sm:px-6 sm:pb-6">
+          {filteredReviewItems.length === 0 ? <div className="rounded-xl bg-slate-50 p-6 text-center text-sm text-slate-500">There are no questions in this filter.</div> : filteredReviewItems.map(item => {
+            const explanation = item.row?.answer_note || {};
+            const isWrong = item.status === "wrong";
+            const isSkipped = item.status === "skipped";
+            return <article key={item.q.id} className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5">
+              <div className="mb-4 flex flex-wrap items-center gap-2">
+                <span className="mr-1 font-mono text-base font-extrabold text-[#214FC0]">{String(item.i + 1).padStart(2, "0")}</span>
+                <span className="rounded-full bg-[#E2ECFC] px-3 py-1.5 text-[11px] font-bold text-[#214FC0]">{activeTestLabel}</span>
+                <span className="rounded-full bg-[#EDF1F7] px-3 py-1.5 text-[11px] font-bold text-[#59677F]">{item.subject?.name.en || item.subject?.slug || "Subject"}</span>
+                <span className="rounded-full bg-[#EDF1F7] px-3 py-1.5 text-[11px] font-bold text-[#59677F]">{item.topicName}</span>
+              </div>
+              <div className={cls("mb-4 text-lg font-extrabold", isWrong ? "text-[#B93832]" : isSkipped ? "text-slate-600" : "text-emerald-700")}>{statusLabel(item.status)}</div>
+              <div className="mb-5 space-y-2">
+                {lang !== "ಕನ್ನಡ" && <h3 className="text-base font-bold leading-7 text-[#101B33] sm:text-lg">{item.q.question_text.en}</h3>}
+                {lang !== "English" && <p className="text-base font-bold leading-8 text-[#101B33] sm:text-lg">{item.q.question_text.kn}</p>}
+              </div>
+              <div className="space-y-2.5">
+                {item.q.options.map((option, optionIndex) => {
+                  const isSelected = item.selectedOption === optionIndex;
+                  const isCorrectOption = item.correctOption != null && item.correctOption === optionIndex;
+                  const isWrongSelected = isSelected && isWrong;
+                  return <div key={optionIndex} className={cls("flex min-h-[58px] items-center gap-3 rounded-xl border-2 px-3 py-3 sm:px-4", isWrongSelected ? "border-[#C83E38] bg-[#FBE7E5]" : isCorrectOption ? "border-[#198754] bg-[#DDF3E7]" : "border-[#D9E1ED] bg-white")}>
+                    <span className={cls("flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-2 text-xs font-extrabold", isWrongSelected ? "border-[#C83E38] bg-[#C83E38] text-white" : isCorrectOption ? "border-[#198754] bg-[#198754] text-white" : "border-[#64748B] text-[#53637D]")}>{String.fromCharCode(65 + optionIndex)}</span>
+                    <span className="min-w-0 flex-1 text-[15px] font-medium leading-6 text-[#101B33]">
+                      {lang !== "ಕನ್ನಡ" && option.en}
+                      {lang === "Bilingual" && <span className="mx-1 text-slate-400">/</span>}
+                      {lang !== "English" && <span className={cls(lang === "Bilingual" && "block mt-1")}>{option.kn}</span>}
+                    </span>
+                    {isWrongSelected && <span className="shrink-0 text-xs font-semibold text-[#B93832]">{lang === "ಕನ್ನಡ" ? "ನಿಮ್ಮ ಉತ್ತರ" : "Your answer"}</span>}
+                    {!isWrongSelected && isCorrectOption && <span className="shrink-0 text-xs font-semibold text-emerald-700">{lang === "ಕನ್ನಡ" ? "ಸರಿಯಾದ ಉತ್ತರ" : "Correct answer"}</span>}
+                  </div>;
+                })}
+              </div>
+              <div className="mt-5 rounded-xl border-l-4 border-[#2856A5] bg-[#EAF0FB] p-4 sm:p-5">
+                <div className="font-extrabold text-[#214FC0]">{lang === "ಕನ್ನಡ" ? "ವಿವರಣೆ" : "Explanation"}</div>
+                {lang !== "ಕನ್ನಡ" && <p className="mt-2 text-sm leading-7 text-slate-700">{explanation.en || "Explanation not added yet."}</p>}
+                {lang !== "English" && <p className="mt-2 text-sm leading-8 text-slate-700">{explanation.kn || "ವಿವರಣೆ ಇನ್ನೂ ಸೇರಿಸಲಾಗಿಲ್ಲ."}</p>}
+                {lang === "ಕನ್ನಡ" && explanation.en && <details className="mt-3">
+                  <summary className="cursor-pointer text-sm font-bold text-[#214FC0]">ಇಂಗ್ಲಿಷ್‌ನಲ್ಲಿ ಓದಿ</summary>
+                  <p className="mt-2 text-sm leading-6 text-slate-700">{explanation.en}</p>
+                </details>}
+                {lang === "English" && explanation.kn && <details className="mt-3">
+                  <summary className="cursor-pointer text-sm font-bold text-[#214FC0]">Read in Kannada</summary>
+                  <p className="mt-2 text-sm leading-7 text-slate-700">{explanation.kn}</p>
+                </details>}
+              </div>
+              {isSkipped && <p className="mt-3 text-xs text-slate-500">{lang === "ಕನ್ನಡ" ? "ಈ ಪ್ರಶ್ನೆಗೆ ಉತ್ತರ ಆಯ್ಕೆ ಮಾಡಲಾಗಿಲ್ಲ." : "You did not select an answer for this question."}</p>}
+            </article>;
+          })}
+        </div>}
+      </Panel>
+      <div className="flex flex-wrap gap-2">
+        <Btn onClick={() => { setDone(false); setRunning(false); setPage("practice"); }}>Back to practice setup</Btn>
+        <Btn kind="light" onClick={() => { setDone(false); setRunning(false); setPage("dashboard"); }}>Back to dashboard</Btn>
       </div>
-      <div className="grid grid-cols-3 divide-x divide-slate-100">
-        <div className="p-4 text-center"><div className="text-2xl font-extrabold text-emerald-600">{correct}</div><div className="text-xs text-slate-500">Correct</div></div>
-        <div className="p-4 text-center"><div className="text-2xl font-extrabold text-rose-600">{wrong}</div><div className="text-xs text-slate-500">Wrong</div></div>
-        <div className="p-4 text-center"><div className="text-2xl font-extrabold text-slate-600">{skipped}</div><div className="text-xs text-slate-500">Skipped</div></div>
-      </div>
-    </Panel>
-    <Panel className="p-5">
-      <div className="flex flex-wrap items-center justify-between gap-3"><div><h3 className="font-extrabold">Answer review</h3><p className="mt-1 text-xs text-slate-500">Correct answers and bilingual explanations are available after submission.</p></div><Btn kind="line" onClick={() => setShowReview(v => !v)}>{showReview ? "Hide review" : "Review answers"}</Btn></div>
-      {showReview && <div className="mt-4 space-y-4">{activeQuestions.map((q, i) => {
-        const row = reviewRows[q.id];
-        const subject = bankSubjects.find(s => s.id === q.subject_id);
-        const explanation = row?.answer_note || {};
-        return <article key={q.id} className="border-t border-slate-100 pt-4">
-          <div className="text-xs font-extrabold text-[#2856A5]">Q{i + 1} · {subject?.name.en || "Subject"}</div>
-          {lang !== "ಕನ್ನಡ" && <p className="mt-2 text-sm font-bold text-slate-800">{q.question_text.en}</p>}
-          {lang !== "English" && <p className="mt-1 text-sm leading-6 text-slate-700">{q.question_text.kn}</p>}
-          <p className="mt-2 text-xs text-slate-500">Your answer: {row?.selected_option == null ? "Not answered" : String.fromCharCode(65 + row.selected_option)} · Correct answer: {String.fromCharCode(65 + (row?.correct_option ?? 0))}</p>
-          {row && lang !== "ಕನ್ನಡ" && <p className="mt-2 text-sm text-slate-600">{explanation.en || "Explanation not added yet."}</p>}
-          {row && lang !== "English" && <p className="mt-1 text-sm leading-6 text-slate-600">{explanation.kn || "ವಿವರಣೆ ಇನ್ನೂ ಸೇರಿಸಲಾಗಿಲ್ಲ."}</p>}
-        </article>;
-      })}</div>}
-    </Panel>
-    <div className="flex flex-wrap gap-2">
-      <Btn onClick={() => { setDone(false); setRunning(false); setPage("practice"); }}>Back to practice setup</Btn>
-      <Btn kind="light" onClick={() => { setDone(false); setRunning(false); setPage("dashboard"); }}>Back to dashboard</Btn>
-    </div>
-  </div>;
+    </div>;
+  };
   const dash = () => <div className="space-y-6">
   <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#173B76] via-[#24509A] to-[#2B59A5] p-7 text-white"><div className="relative z-10 max-w-2xl"><span className="rounded-full border border-white/20 bg-white/10 px-3 py-1 text-[10px] font-extrabold tracking-widest">KEA FDA + SDA · PREPARATION HUB</span><h2 className="mt-4 text-3xl font-black leading-tight">Your 180+ journey starts here.</h2><p className="mt-2 max-w-xl text-sm leading-6 text-blue-100">Previous papers, topic practice, mock tests and bilingual revision — in one focused workspace. FDA-level practice first, with SDA concepts for a strong foundation.</p><div className="mt-5 flex flex-wrap gap-2"><Btn onClick={() => setPage("mock")}>Start a mock test →</Btn><Btn kind="light" onClick={() => setPage("practice")}>Practice by subject</Btn></div></div><div className="absolute -right-16 -top-20 h-72 w-72 rounded-full border-[34px] border-white/5" /></div>
   <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">{[{
