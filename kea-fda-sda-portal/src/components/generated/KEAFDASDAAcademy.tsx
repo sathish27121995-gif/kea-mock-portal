@@ -1215,9 +1215,46 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
         <div><div className="text-sm font-extrabold leading-5 text-slate-900">Published full-paper tests</div><label className="text-xs text-slate-500" htmlFor="published-full-mock">Choose a complete paper</label></div>
         {publishedMockTests.length === 0
           ? <p className="text-xs text-slate-500">No published full-paper tests are available yet.</p>
-          : <select id="published-full-mock" value={selectedFullMockId} onChange={event => setSelectedFullMockId(event.target.value)} style={{ border: "2px solid #64748B", borderRadius: "10px", boxSizing: "border-box" }} className="min-w-0 w-full rounded-lg border-2 border-solid bg-white px-3 py-1.5 text-sm font-bold text-slate-800">
-            {publishedMockTests.map(test => { const progress = getPublishedTestProgress(test); const label = lang === "ಕನ್ನಡ" ? (test.title.kn || test.title.en || "Full Mock") : (test.title.en || test.title.kn || "Full Mock"); return <option key={test.id} value={test.id}>{label} · {progress.progressPercent}% ({progress.answeredCount}/{progress.totalQuestions})</option>; })}
-          </select>}
+          : <div className="relative min-w-0">
+             <button
+               id="published-full-mock"
+               type="button"
+               aria-haspopup="listbox"
+               aria-expanded={mockSeriesPickerOpen}
+               onClick={() => setMockSeriesPickerOpen(open => !open)}
+               style={{border:"2px solid " + (mockSeriesPickerOpen ? "#2856A5" : "#94A3B8"),borderRadius:"10px",boxSizing:"border-box"}}
+               className="flex min-h-9 w-full items-center justify-between gap-2 rounded-lg border-2 border-solid bg-white px-3 py-1.5 text-left text-sm font-bold text-slate-800 hover:border-blue-300"
+             >
+               <span className="min-w-0 truncate">{selectedFullMock ? (lang === "ಕನ್ನಡ" ? (selectedFullMock.title.kn || selectedFullMock.title.en || "Full Mock") : (selectedFullMock.title.en || selectedFullMock.title.kn || "Full Mock")) : "Select a full paper"}</span>
+               <span className="shrink-0 text-slate-400">{mockSeriesPickerOpen ? "▴" : "▾"}</span>
+             </button>
+             {mockSeriesPickerOpen && <div role="listbox" aria-labelledby="published-full-mock" style={{border:"2px solid #64748B",borderRadius:"10px",boxSizing:"border-box"}} className="absolute left-0 right-0 top-full z-50 mt-1 max-h-64 overflow-y-auto rounded-lg border-2 border-solid bg-white p-1 shadow-xl">
+               {publishedMockTests.map(test => {
+                 const progress = getPublishedTestProgress(test);
+                 const percent = progress.progressPercent;
+                 const completed = progress.status === "submitted" || progress.status === "timed_out";
+                 const title = lang === "ಕನ್ನಡ" ? (test.title.kn || test.title.en || "Full Mock") : (test.title.en || test.title.kn || "Full Mock");
+                 const progressText = progress.statusLabel + " · " + progress.answeredCount + " / " + progress.totalQuestions + " answered";
+                 return <button
+                   key={test.id}
+                   type="button"
+                   role="option"
+                   aria-selected={selectedFullMockId === test.id}
+                   title={title}
+                   onClick={() => {setSelectedFullMockId(test.id);setMockSeriesPickerOpen(false);}}
+                   style={{border:"2px solid " + (selectedFullMockId === test.id ? "#2856A5" : "#CBD5E1"),borderRadius:"8px",boxSizing:"border-box",backgroundImage:"linear-gradient(90deg, " + (completed ? "rgba(16,185,129,0.18)" : "rgba(43,89,165,0.16)") + " 0%, " + (completed ? "rgba(16,185,129,0.18)" : "rgba(43,89,165,0.16)") + " " + percent + "%, #FFFFFF " + percent + "%, #FFFFFF 100%)"}}
+                   className={cls("mb-1 block w-full rounded-md border-2 border-solid px-2.5 py-1.5 text-left transition last:mb-0",selectedFullMockId === test.id ? "border-[#2856A5] ring-1 ring-[#2856A5]/20" : "border-[#CBD5E1] hover:border-[#64748B]")}
+                 >
+                   <div className="flex items-center justify-between gap-2">
+                     <span className="min-w-0 truncate text-sm font-bold leading-5 text-slate-800">{title}</span>
+                     <span className={cls("shrink-0 text-[10px] font-extrabold",completed ? "text-emerald-700" : "text-[#2856A5]")}>{percent + "%"}</span>
+                   </div>
+                   <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-slate-100"><div className={cls("h-full rounded-full transition-all",completed ? "bg-emerald-500" : "bg-[#2B59A5]")} style={{width:Math.max(percent,progress.answeredCount > 0 && percent === 0 ? 2 : 0) + "%"}} /></div>
+                   <div className="mt-0.5 text-[11px] font-medium leading-4 text-slate-600">{progressText}</div>
+                 </button>;
+               })}
+             </div>}
+           </div>
       </div>
       {!publishedMockTests.some(test => test.paper === "paper2") && <p className="mt-1 text-[10px] leading-4 text-amber-700">No separate Paper 2 Full Mock is published yet. Paper 2 practice is available in the Vijaya Mock Series below.</p>}
       {selectedFullMock && (() => { const progress = getPublishedTestProgress(selectedFullMock); return <div className="mt-1.5 border-t border-slate-200 pt-1.5">
@@ -1235,9 +1272,46 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
         <div><div className="text-sm font-extrabold leading-5 text-slate-900">Subject-wise practice tests</div><label className="text-xs text-slate-500" htmlFor="paper2-sectional-test">Choose a subject-specific test</label></div>
         {publishedSectionalTests.length === 0
           ? <p className="text-xs text-slate-500">Subject-wise tests will appear here when published.</p>
-          : <select id="paper2-sectional-test" value={selectedSectionalTestId} onChange={event => setSelectedSectionalTestId(event.target.value)} style={{ border: "2px solid #64748B", borderRadius: "10px", boxSizing: "border-box" }} className="min-w-0 w-full rounded-lg border-2 border-solid bg-white px-3 py-1.5 text-sm font-bold text-slate-800">
-            {publishedSectionalTests.map(test => { const progress = getPublishedTestProgress(test); const label = lang === "ಕನ್ನಡ" ? (test.title.kn || test.title.en || "Subject Test") : (test.title.en || test.title.kn || "Subject Test"); return <option key={test.id} value={test.id}>{label} · {progress.progressPercent}% ({progress.answeredCount}/{progress.totalQuestions})</option>; })}
-          </select>}
+          : <div className="relative min-w-0">
+             <button
+               id="paper2-sectional-test"
+               type="button"
+               aria-haspopup="listbox"
+               aria-expanded={mockSeriesPickerOpen}
+               onClick={() => setMockSeriesPickerOpen(open => !open)}
+               style={{border:"2px solid " + (mockSeriesPickerOpen ? "#2856A5" : "#94A3B8"),borderRadius:"10px",boxSizing:"border-box"}}
+               className="flex min-h-9 w-full items-center justify-between gap-2 rounded-lg border-2 border-solid bg-white px-3 py-1.5 text-left text-sm font-bold text-slate-800 hover:border-blue-300"
+             >
+               <span className="min-w-0 truncate">{selectedSectionalTest ? (lang === "ಕನ್ನಡ" ? (selectedSectionalTest.title.kn || selectedSectionalTest.title.en || "Subject Test") : (selectedSectionalTest.title.en || selectedSectionalTest.title.kn || "Subject Test")) : "Select a subject test"}</span>
+               <span className="shrink-0 text-slate-400">{mockSeriesPickerOpen ? "▴" : "▾"}</span>
+             </button>
+             {mockSeriesPickerOpen && <div role="listbox" aria-labelledby="paper2-sectional-test" style={{border:"2px solid #64748B",borderRadius:"10px",boxSizing:"border-box"}} className="absolute left-0 right-0 top-full z-50 mt-1 max-h-64 overflow-y-auto rounded-lg border-2 border-solid bg-white p-1 shadow-xl">
+               {publishedSectionalTests.map(test => {
+                 const progress = getPublishedTestProgress(test);
+                 const percent = progress.progressPercent;
+                 const completed = progress.status === "submitted" || progress.status === "timed_out";
+                 const title = lang === "ಕನ್ನಡ" ? (test.title.kn || test.title.en || "Subject Test") : (test.title.en || test.title.kn || "Subject Test");
+                 const progressText = progress.statusLabel + " · " + progress.answeredCount + " / " + progress.totalQuestions + " answered";
+                 return <button
+                   key={test.id}
+                   type="button"
+                   role="option"
+                   aria-selected={selectedSectionalTestId === test.id}
+                   title={title}
+                   onClick={() => {setSelectedSectionalTestId(test.id);setMockSeriesPickerOpen(false);}}
+                   style={{border:"2px solid " + (selectedSectionalTestId === test.id ? "#2856A5" : "#CBD5E1"),borderRadius:"8px",boxSizing:"border-box",backgroundImage:"linear-gradient(90deg, " + (completed ? "rgba(16,185,129,0.18)" : "rgba(43,89,165,0.16)") + " 0%, " + (completed ? "rgba(16,185,129,0.18)" : "rgba(43,89,165,0.16)") + " " + percent + "%, #FFFFFF " + percent + "%, #FFFFFF 100%)"}}
+                   className={cls("mb-1 block w-full rounded-md border-2 border-solid px-2.5 py-1.5 text-left transition last:mb-0",selectedSectionalTestId === test.id ? "border-[#2856A5] ring-1 ring-[#2856A5]/20" : "border-[#CBD5E1] hover:border-[#64748B]")}
+                 >
+                   <div className="flex items-center justify-between gap-2">
+                     <span className="min-w-0 truncate text-sm font-bold leading-5 text-slate-800">{title}</span>
+                     <span className={cls("shrink-0 text-[10px] font-extrabold",completed ? "text-emerald-700" : "text-[#2856A5]")}>{percent + "%"}</span>
+                   </div>
+                   <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-slate-100"><div className={cls("h-full rounded-full transition-all",completed ? "bg-emerald-500" : "bg-[#2B59A5]")} style={{width:Math.max(percent,progress.answeredCount > 0 && percent === 0 ? 2 : 0) + "%"}} /></div>
+                   <div className="mt-0.5 text-[11px] font-medium leading-4 text-slate-600">{progressText}</div>
+                 </button>;
+               })}
+             </div>}
+           </div>
       </div>
       {selectedSectionalTest && (() => { const progress = getPublishedTestProgress(selectedSectionalTest); return <div className="mt-1.5 border-t border-slate-200 pt-1.5">
         <div className="flex flex-wrap items-center justify-between gap-1.5">
