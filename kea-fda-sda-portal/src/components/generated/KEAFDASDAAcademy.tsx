@@ -1334,7 +1334,7 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
           </div>
         </section>
 
-        <div className="grid grid-cols-1 items-start gap-2 lg:min-h-0 lg:flex-1 lg:grid-cols-[minmax(0,1fr)_350px] lg:items-stretch">
+        <div className="grid grid-cols-1 items-start gap-2 lg:min-h-0 lg:flex-1 lg:grid-cols-[minmax(0,1fr)_270px] lg:items-stretch">
           <div className="min-w-0 lg:flex lg:min-h-0 lg:flex-col">
             <Panel className="flex min-w-0 flex-col rounded-lg border border-[#C7D1DF] bg-white p-3 shadow-sm lg:min-h-0 lg:flex-1 lg:overflow-hidden">
               <div className="flex shrink-0 flex-wrap items-center gap-1.5">
@@ -1424,10 +1424,10 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
           </div>
 
           <div className="min-w-0 lg:min-h-0">
-            <Panel className="flex flex-col rounded-xl border border-[#D0D8E4] bg-white p-3 shadow-sm lg:h-full lg:min-h-0 lg:overflow-hidden">
-              <div className="mb-3 shrink-0 text-lg font-extrabold leading-6 text-[#101827]">Question palette</div>
+            <Panel className="flex flex-col rounded-lg border border-[#D0D8E4] bg-white p-2 shadow-sm lg:h-full lg:min-h-0 lg:overflow-hidden">
+              <div className="mb-2 shrink-0 text-sm font-extrabold leading-5 text-[#101827]">Question palette</div>
               <div className="min-h-0 flex-1 overflow-y-auto">
-                <div className="grid grid-cols-5 gap-x-2 gap-y-2.5">
+                <div className="grid grid-cols-5 gap-x-1 gap-y-1.5">
                   {activeQuestions.map((q, i) => {
                     const isCurrent = i === idx;
                     const isAnswered = answers[q.id] !== undefined;
@@ -1436,9 +1436,9 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
                       display: "flex",
                       alignItems: "center",
                       justifyContent: "center",
-                      width: "52px",
-                      height: "52px",
-                      minWidth: "52px",
+                      width: "40px",
+                      height: "40px",
+                      minWidth: "40px",
                       boxSizing: "border-box",
                       borderRadius: "50%",
                       border: isCurrent
@@ -1462,7 +1462,7 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
                           : isAnswered
                             ? "#FFFFFF"
                             : "#475569",
-                      fontSize: "14px",
+                      fontSize: "12px",
                       fontWeight: 800,
                       lineHeight: 1,
                       boxShadow: isCurrent ? "0 0 0 3px #111827, 0 0 0 5px #FFFFFF" : "none",
@@ -1479,13 +1479,13 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
                   })}
                 </div>
               </div>
-              <div className="mt-3 shrink-0 border-t border-slate-100 pt-3">
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-xs font-semibold text-[#475569]">
-                  <span className="inline-flex items-center"><i className="mr-1.5 inline-block h-3 w-3 rounded-full bg-[#214FC0]" />Answered</span>
-                  <span className="inline-flex items-center"><i className="mr-1.5 inline-block h-3 w-3 rounded-full border-2 border-[#D97706] bg-[#FFFBEB]" />For review</span>
-                  <span className="inline-flex items-center"><i className="mr-1.5 inline-block h-3 w-3 rounded-full border-2 border-[#CBD5E1] bg-white" />Not answered</span>
+              <div className="mt-2 shrink-0 border-t border-slate-100 pt-2">
+                <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[10px] font-semibold text-[#475569]">
+                  <span className="inline-flex items-center"><i className="mr-1 inline-block h-2 w-2 rounded-full bg-[#214FC0]" />Answered</span>
+                  <span className="inline-flex items-center"><i className="mr-1 inline-block h-2 w-2 rounded-full border border-[#D97706] bg-[#FFFBEB]" />Review</span>
+                  <span className="inline-flex items-center"><i className="mr-1 inline-block h-2 w-2 rounded-full border border-[#CBD5E1] bg-white" />Unanswered</span>
                 </div>
-                <div className="mt-2 text-sm font-extrabold text-[#344054]">{answeredCount} / {n} answered</div>
+                <div className="mt-1.5 text-xs font-extrabold text-[#344054]">{answeredCount} / {n} answered</div>
               </div>
             </Panel>
           </div>
