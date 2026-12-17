@@ -438,6 +438,7 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
   const [mistakeFeedback, setMistakeFeedback] = useState<Record<string, MistakeReviewFeedback>>({});
   const [mistakePaperFilter, setMistakePaperFilter] = useState<"all" | "paper1" | "paper2">("all");
   const [mistakeSubjectFilter, setMistakeSubjectFilter] = useState("");
+  const [mistakeTopicFilter, setMistakeTopicFilter] = useState("");
   const [note, setNote] = useState("");
   const [json, setJson] = useState('[\n  {\n    "exam": "FDA",\n    "paper": "paper1",\n    "subject_slug": "polity",\n    "question_text": { "en": "Which Article guarantees the Right to Life and Personal Liberty?", "kn": "ಜೀವಿಸುವ ಹಕ್ಕು ಮತ್ತು ವೈಯಕ್ತಿಕ ಸ್ವಾತಂತ್ರ್ಯವನ್ನು ಯಾವ ವಿಧಿಯು ಖಾತರಿಪಡಿಸುತ್ತದೆ?" },\n    "options": [\n      { "en": "Article 14", "kn": "ವಿಧಿ 14" },\n      { "en": "Article 19", "kn": "ವಿಧಿ 19" },\n      { "en": "Article 21", "kn": "ವಿಧಿ 21" },\n      { "en": "Article 32", "kn": "ವಿಧಿ 32" }\n    ],\n    "correct_option": 2,\n    "difficulty": "moderate",\n    "source_type": "mock",\n    "source_year": null,\n    "source_exam": "KEA",\n    "source_paper": "FDA Paper 1",\n    "source_reference": "",\n    "explanation": { "en": "Article 21 protects life and personal liberty.", "kn": "ವಿಧಿ 21 ಜೀವ ಮತ್ತು ವೈಯಕ್ತಿಕ ಸ್ವಾತಂತ್ರ್ಯವನ್ನು ರಕ್ಷಿಸುತ್ತದೆ." },\n    "status": "draft"\n  }\n]');
   const [imported, setImported] = useState(0);
@@ -2213,20 +2214,42 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
     const activeMistakeSubjectFilter = mistakeSubjectOptions.some(option => option.value === mistakeSubjectFilter)
       ? mistakeSubjectFilter
       : "";
-    const filteredMistakeItems = paperFilteredMistakes.filter(item =>
+    const subjectFilteredMistakes = paperFilteredMistakes.filter(item =>
       !activeMistakeSubjectFilter || (item.subject_en || item.subject_kn || "").trim() === activeMistakeSubjectFilter
     );
+    const topicFilterMap = new Map<string, string>();
+    subjectFilteredMistakes.forEach(item => {
+      if (!item.topic_en && !item.topic_kn) return;
+      const subjectEn = (item.subject_en || item.subject_kn || "").trim();
+      const subjectKn = (item.subject_kn || item.subject_en || "").trim();
+      const topicEn = (item.topic_en || item.topic_kn || "").trim();
+      const topicKn = (item.topic_kn || item.topic_en || "").trim();
+      const key = subjectEn + "::" + topicEn;
+      topicFilterMap.set(key, lang === "ಕನ್ನಡ" ? subjectKn + " · " + topicKn : subjectEn + " · " + topicEn);
+    });
+    const mistakeTopicOptions = Array.from(topicFilterMap.entries())
+      .map(([value, label]) => ({ value, label }))
+      .sort((a, b) => a.label.localeCompare(b.label));
+    const activeMistakeTopicFilter = mistakeTopicOptions.some(option => option.value === mistakeTopicFilter)
+      ? mistakeTopicFilter
+      : "";
+    const filteredMistakeItems = subjectFilteredMistakes.filter(item => {
+      if (!activeMistakeTopicFilter) return true;
+      const subjectEn = (item.subject_en || item.subject_kn || "").trim();
+      const topicEn = (item.topic_en || item.topic_kn || "").trim();
+      return subjectEn + "::" + topicEn === activeMistakeTopicFilter;
+    });
     const pendingCount = filteredMistakeItems.length;
     const selectedMistakeProfile = mistakeProfiles.find(profile => profile.id === selectedMistakeUserId);
     return <div className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="min-w-0">
           <h2 className="text-lg font-black text-slate-900 sm:text-xl">My Mistakes Notebook</h2>
-          <p className="mt-0.5 text-xs text-slate-600 sm:text-sm">{userRole === "admin" ? "Review a student's saved incorrect answers and learning progress." : "Revisit every question answered incorrectly. One correct answer clears a mistake from your pending list."}</p>
+          <p className="mt-0.5 text-xs text-slate-600 sm:text-sm">{userRole === "admin" ? "Review a student's saved incorrect answers and learning progress." : "Revisit saved wrong answers. Two consecutive correct reviews clear a mistake; a new wrong answer adds it back."}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {userRole === "admin" && <label className="text-[10px] font-extrabold text-slate-500">STUDENT REPORT
-            <select value={selectedMistakeUserId} onChange={event => { setSelectedMistakeUserId(event.target.value); setMistakePaperFilter("all"); setMistakeSubjectFilter(""); }} disabled={!mistakeProfiles.length || mistakeLoading} style={{border:"2px solid #64748B",borderRadius:"10px",boxSizing:"border-box"}} className="mt-1 block min-w-[175px] rounded-lg border-2 border-solid border-[#64748B] bg-white px-3 py-2 text-xs font-bold text-slate-700 disabled:opacity-60">
+            <select value={selectedMistakeUserId} onChange={event => { setSelectedMistakeUserId(event.target.value); setMistakePaperFilter("all"); setMistakeSubjectFilter(""); setMistakeTopicFilter(""); }} disabled={!mistakeProfiles.length || mistakeLoading} style={{border:"2px solid #64748B",borderRadius:"10px",boxSizing:"border-box"}} className="mt-1 block min-w-[175px] rounded-lg border-2 border-solid border-[#64748B] bg-white px-3 py-2 text-xs font-bold text-slate-700 disabled:opacity-60">
               {mistakeProfiles.length === 0 ? <option value="">No student accounts</option> : mistakeProfiles.map(profile => <option key={profile.id} value={profile.id}>{profile.display_name || "Student"}</option>)}
             </select>
           </label>}
@@ -2247,7 +2270,7 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
               key={option.value}
               type="button"
               aria-pressed={mistakePaperFilter === option.value}
-              onClick={() => { setMistakePaperFilter(option.value); setMistakeSubjectFilter(""); }}
+              onClick={() => { setMistakePaperFilter(option.value); setMistakeSubjectFilter(""); setMistakeTopicFilter(""); }}
               className={cls("rounded-md px-3 py-2 text-xs font-extrabold transition", mistakePaperFilter === option.value ? "bg-[#2856A5] text-white shadow-sm" : "text-slate-600 hover:bg-white")}
             >{option.label}</button>)}
           </div>
@@ -2256,7 +2279,7 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
           <span className="mb-1.5 block text-[10px] font-extrabold tracking-wide text-slate-500">{lang === "ಕನ್ನಡ" ? "ವಿಷಯದ ಪ್ರಕಾರ ಫಿಲ್ಟರ್" : "FILTER BY SUBJECT"}</span>
           <select
             value={activeMistakeSubjectFilter}
-            onChange={event => setMistakeSubjectFilter(event.target.value)}
+            onChange={event => { setMistakeSubjectFilter(event.target.value); setMistakeTopicFilter(""); }}
             disabled={mistakeSubjectOptions.length === 0}
             style={{border:"2px solid #64748B",borderRadius:"10px",boxSizing:"border-box"}} className="block w-full rounded-lg border-2 border-solid border-[#64748B] bg-white px-3 py-2.5 text-xs font-bold text-slate-700 disabled:opacity-50"
           >
@@ -2264,12 +2287,21 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
             {mistakeSubjectOptions.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
           </select>
         </label>
+        <label className="min-w-[190px] flex-1 sm:max-w-[330px]">
+          <span className="mb-1.5 block text-[10px] font-extrabold tracking-wide text-slate-500">{lang === "ಕನ್ನಡ" ? "ಟಾಪಿಕ್ ಪ್ರಕಾರ ಫಿಲ್ಟರ್" : "FILTER BY TOPIC"}</span>
+          <select value={activeMistakeTopicFilter} onChange={event => setMistakeTopicFilter(event.target.value)} disabled={mistakeTopicOptions.length === 0}
+            style={{border:"2px solid #64748B",borderRadius:"10px",boxSizing:"border-box"}}
+            className="block w-full rounded-lg border-2 border-solid border-[#64748B] bg-white px-3 py-2.5 text-xs font-bold text-slate-700 disabled:opacity-50">
+            <option value="">{lang === "ಕನ್ನಡ" ? "ಎಲ್ಲಾ ಟಾಪಿಕ್‌ಗಳು" : "All Topics"}</option>
+            {mistakeTopicOptions.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
+          </select>
+        </label>
         <div className="pb-1 text-[11px] font-semibold text-slate-500">{lang === "ಕನ್ನಡ" ? "ತೋರಿಸಲಾಗುತ್ತಿದೆ" : "Showing"} <span className="font-extrabold text-slate-800">{pendingCount}</span> / {mistakeItems.length}</div>
       </Panel>
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
         <Panel className="p-2.5"><div className="text-lg font-black text-[#173B76]">{pendingCount}</div><div className="text-[10px] font-bold text-slate-600">To revise</div></Panel>
         <Panel className="p-2.5"><div className="text-lg font-black text-[#173B76]">{filteredMistakeItems.reduce((sum, item) => sum + item.wrong_count, 0)}</div><div className="text-[10px] font-bold text-slate-600">Wrong attempts</div></Panel>
-        <Panel className="p-2.5"><div className="text-lg font-black text-[#173B76]">1</div><div className="text-[10px] font-bold text-slate-600">Correct to clear</div></Panel>
+        <Panel className="p-2.5"><div className="text-lg font-black text-[#173B76]">2</div><div className="text-[10px] font-bold text-slate-600">Correct in a row to clear</div></Panel>
       </div>
       {(mistakeProfileError || mistakeError) && <div role="alert" className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-700">{mistakeProfileError || mistakeError}</div>}
       {mistakeLoading ? <Panel className="p-5 text-center text-sm text-slate-600">Loading saved mistakes…</Panel>
@@ -2280,7 +2312,7 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
           <p className="mt-1 text-sm text-slate-600">{mistakeItems.length === 0
             ? (userRole === "admin" ? "This student's notebook is clear." : "New incorrect answers from practice and completed tests will appear here automatically.")
             : "Choose another paper or select All Subjects to see more saved mistakes."}</p>
-          {mistakeItems.length > 0 && <button type="button" onClick={() => { setMistakePaperFilter("all"); setMistakeSubjectFilter(""); }} className="mt-3 text-xs font-extrabold text-[#2856A5]">Clear filters →</button>}
+          {mistakeItems.length > 0 && <button type="button" onClick={() => { setMistakePaperFilter("all"); setMistakeSubjectFilter(""); setMistakeTopicFilter(""); }} className="mt-3 text-xs font-extrabold text-[#2856A5]">Clear filters →</button>}
         </Panel>
         : <div className="space-y-2">
           {filteredMistakeItems.map((item, itemIndex) => {
