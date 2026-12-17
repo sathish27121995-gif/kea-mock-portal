@@ -1288,6 +1288,12 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
               <h1 className="truncate text-sm font-black leading-5 tracking-tight text-[#101827] sm:text-base">{activeTestLabel || title}</h1>
             </div>
             <div className="flex shrink-0 items-center gap-1.5">
+              <div role="group" aria-label="Question language" className="inline-flex h-8 items-center rounded-lg border border-[#C7D1DF] bg-white p-0.5 shadow-sm">
+                <button type="button" onClick={() => setLang("English")} aria-pressed={lang === "English"}
+                  className={cls("h-7 rounded-md px-2 text-[10px] font-extrabold transition", lang === "English" ? "bg-[#214FC0] text-white" : "text-[#334155] hover:bg-slate-100")}>EN</button>
+                <button type="button" onClick={() => setLang("ಕನ್ನಡ")} aria-pressed={lang === "ಕನ್ನಡ"}
+                  className={cls("h-7 rounded-md px-2 text-[10px] font-extrabold transition", lang === "ಕನ್ನಡ" ? "bg-[#214FC0] text-white" : "text-[#334155] hover:bg-slate-100")}>ಕನ್ನಡ</button>
+              </div>
               {mode === "Exam" && <button type="button" onClick={() => setTimerEnabled(value => !value)} aria-pressed={timerEnabled}
                 className={cls("inline-flex h-8 items-center gap-1.5 rounded-full border px-2 text-[10px] font-extrabold", timerEnabled ? "border-[#168653] bg-[#E5F5EC] text-[#117648]" : "border-slate-300 bg-white text-slate-600")}>
                 <span className={cls("relative h-4 w-7 rounded-full", timerEnabled ? "bg-[#168653]" : "bg-slate-300")}>
