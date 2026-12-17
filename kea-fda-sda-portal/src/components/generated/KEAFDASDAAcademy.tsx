@@ -187,16 +187,6 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
     }
     setBankLoading(false);
   };
-  useEffect(() => {
-    void loadBank();
-  }, [supabaseClient]);
-  const paperCode = paper.startsWith("Paper 1") ? "paper1" : paper.startsWith("Paper 2") ? "paper2" : "kannada_qualifying";
-  const subjectsForPaper = bankSubjects.filter(s => s.paper === paperCode);
-  const selectedSubjects = subjectsForPaper.filter(s => picked.includes(s.slug));
-  const selectedQuestionCount = bankQuestions.filter(q => q.paper === paperCode && picked.includes(bankSubjects.find(s => s.id === q.subject_id)?.slug || "")).length;
-  const publishedQuestionCount = bankQuestions.filter(q => q.status === "published").length;
-  const draftQuestionCount = bankQuestions.filter(q => q.status === "draft").length;
-  const pyqQuestions = bankQuestions.filter(q => q.source_type === "official_pyq");
   const [paper, setPaper] = useState<keyof typeof papers>("Paper 1 · General Knowledge");
   const [lang, setLang] = useState("Bilingual");
   const [mode, setMode] = useState("Practice");
@@ -213,6 +203,16 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
   const [note, setNote] = useState("");
   const [json, setJson] = useState('[\n  {\n    "exam": "FDA",\n    "paper": "paper1",\n    "subject_slug": "polity",\n    "question_text": { "en": "Which Article guarantees the Right to Life and Personal Liberty?", "kn": "ಜೀವಿಸುವ ಹಕ್ಕು ಮತ್ತು ವೈಯಕ್ತಿಕ ಸ್ವಾತಂತ್ರ್ಯವನ್ನು ಯಾವ ವಿಧಿಯು ಖಾತರಿಪಡಿಸುತ್ತದೆ?" },\n    "options": [\n      { "en": "Article 14", "kn": "ವಿಧಿ 14" },\n      { "en": "Article 19", "kn": "ವಿಧಿ 19" },\n      { "en": "Article 21", "kn": "ವಿಧಿ 21" },\n      { "en": "Article 32", "kn": "ವಿಧಿ 32" }\n    ],\n    "correct_option": 2,\n    "difficulty": "moderate",\n    "source_type": "mock",\n    "source_year": null,\n    "source_exam": "KEA",\n    "source_paper": "FDA Paper 1",\n    "source_reference": "",\n    "explanation": { "en": "Article 21 protects life and personal liberty.", "kn": "ವಿಧಿ 21 ಜೀವ ಮತ್ತು ವೈಯಕ್ತಿಕ ಸ್ವಾತಂತ್ರ್ಯವನ್ನು ರಕ್ಷಿಸುತ್ತದೆ." },\n    "status": "draft"\n  }\n]');
   const [imported, setImported] = useState(0);
+  useEffect(() => {
+    void loadBank();
+  }, [supabaseClient]);
+  const paperCode = paper.startsWith("Paper 1") ? "paper1" : paper.startsWith("Paper 2") ? "paper2" : "kannada_qualifying";
+  const subjectsForPaper = bankSubjects.filter(s => s.paper === paperCode);
+  const selectedSubjects = subjectsForPaper.filter(s => picked.includes(s.slug));
+  const selectedQuestionCount = bankQuestions.filter(q => q.paper === paperCode && picked.includes(bankSubjects.find(s => s.id === q.subject_id)?.slug || "")).length;
+  const publishedQuestionCount = bankQuestions.filter(q => q.status === "published").length;
+  const draftQuestionCount = bankQuestions.filter(q => q.status === "draft").length;
+  const pyqQuestions = bankQuestions.filter(q => q.source_type === "official_pyq");
   const question = qs[idx % qs.length];
   const n = Math.min(count, qs.length);
   const correct = Object.keys(answers).filter(k => answers[Number(k)] === qs[Number(k) % qs.length].answer).length;
