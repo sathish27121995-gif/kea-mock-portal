@@ -1337,15 +1337,27 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
         <div className="grid grid-cols-1 items-start gap-2 lg:min-h-0 lg:flex-1 lg:grid-cols-[minmax(0,1fr)_350px] lg:items-stretch">
           <div className="min-w-0 lg:flex lg:min-h-0 lg:flex-col">
             <Panel className="flex min-w-0 flex-col rounded-lg border border-[#C7D1DF] bg-white p-3 shadow-sm lg:min-h-0 lg:flex-1 lg:overflow-hidden">
-              <div className="flex shrink-0 flex-wrap items-center gap-1">
+              <div className="flex shrink-0 flex-wrap items-center gap-1.5">
                 <span className="font-mono text-sm font-extrabold text-[#214FC0]">Q{questionNumber} / {n}</span>
                 <span className="max-w-[180px] truncate rounded-full bg-[#E8EEFA] px-2 py-0.5 text-[10px] font-extrabold text-[#214D91]">{activeTestLabel}</span>
                 <span className="max-w-[150px] truncate rounded-full bg-[#E2ECFC] px-2 py-0.5 text-[10px] font-bold text-[#214FC0]">{subjectLabel}</span>
                 {topicLabel && <span className="max-w-[190px] truncate rounded-full bg-[#EDF1F7] px-2 py-0.5 text-[10px] font-bold text-[#475569]">{topicLabel}</span>}
-                <button type="button" onClick={() => void shareChallenge()}
-                  className="ml-auto h-7 shrink-0 rounded-md border border-[#B9E1CF] bg-white px-2 text-[10px] font-extrabold text-[#117648] hover:bg-[#F0FAF5]">
-                  ◉ Challenge
-                </button>
+                <div className="ml-auto flex shrink-0 items-center gap-1.5">
+                  <button type="button" disabled={submitting} onClick={toggleMarkForReview} aria-pressed={isMarkedForReview}
+                    className={cls(
+                      "inline-flex h-7 items-center gap-1 rounded-md border px-2 text-[10px] font-extrabold transition",
+                      isMarkedForReview
+                        ? "border-amber-500 bg-amber-100 text-amber-900 hover:bg-amber-200"
+                        : "border-[#D6A64A] bg-[#FFFBEB] text-[#8A5700] hover:bg-amber-100"
+                    )}>
+                    <span aria-hidden="true">{isMarkedForReview ? "✓" : "⚑"}</span>
+                    {isMarkedForReview ? "Marked for review" : "Mark for review"}
+                  </button>
+                  <button type="button" onClick={() => void shareChallenge()}
+                    className="h-7 shrink-0 rounded-md border border-[#B9E1CF] bg-white px-2 text-[10px] font-extrabold text-[#117648] hover:bg-[#F0FAF5]">
+                    ◉ Challenge
+                  </button>
+                </div>
               </div>
 
               <div className="mt-2 min-h-0 flex-1 overflow-y-auto pr-1">
@@ -1402,19 +1414,7 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
                   className="h-8 rounded-md border border-[#C7D1DF] bg-white px-3 text-[11px] font-extrabold text-[#172033] hover:bg-slate-50 disabled:opacity-40">
                   ← Previous
                 </button>
-                <div className="flex flex-wrap items-center justify-center gap-2">
-                  <span className="text-[10px] font-bold text-[#64748B]">{answeredCount} answered · {n - answeredCount} remaining</span>
-                  <button type="button" disabled={submitting} onClick={toggleMarkForReview} aria-pressed={isMarkedForReview}
-                    className={cls(
-                      "inline-flex h-8 items-center gap-1.5 rounded-md border px-2.5 text-[10px] font-extrabold transition",
-                      isMarkedForReview
-                        ? "border-amber-500 bg-amber-100 text-amber-900 hover:bg-amber-200"
-                        : "border-[#D6A64A] bg-[#FFFBEB] text-[#8A5700] hover:bg-amber-100"
-                    )}>
-                    <span aria-hidden="true">{isMarkedForReview ? "✓" : "⚑"}</span>
-                    {isMarkedForReview ? "Marked for review" : "Mark for review"}
-                  </button>
-                </div>
+                <span className="text-[10px] font-bold text-[#64748B]">{answeredCount} answered · {n - answeredCount} remaining</span>
                 <button type="button" disabled={idx >= n - 1 || submitting} onClick={nextQuestion}
                   className="h-8 rounded-md bg-[#214FC0] px-3 text-[11px] font-extrabold text-white hover:bg-[#1C45A7] disabled:opacity-40">
                   Next →
