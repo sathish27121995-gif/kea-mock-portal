@@ -563,11 +563,11 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
   }, [page, userRole, selectedMistakeUserId, mistakeProfilesLoaded, mistakeProfileError, supabaseClient]);
 
   useEffect(() => {
-    if (page !== "mock" || running || publishedMockSeriesTests.length === 0) return;
+    if ((page !== "mock" && page !== "pyq") || running) return;
     let cancelled = false;
     const loadMockSeriesProgress = async () => {
       setMockSeriesProgressError("");
-      const { data, error } = await supabaseClient.rpc("get_my_mock_series_progress");
+      const { data, error } = await supabaseClient.rpc("get_my_published_test_progress");
       if (cancelled) return;
       if (error) {
         setMockSeriesProgressError(error.message);
@@ -581,7 +581,7 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
     };
     void loadMockSeriesProgress();
     return () => { cancelled = true; };
-  }, [page, running, done, publishedMockSeriesTests, supabaseClient]);
+  }, [page, running, done, supabaseClient]);
 
   useEffect(() => {
     if (page !== "performance" || userRole !== "admin") return;
@@ -716,6 +716,15 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
   const selectedFullMock = publishedMockTests.find(test => test.id === selectedFullMockId);
   const selectedSectionalTest = publishedSectionalTests.find(test => test.id === selectedSectionalTestId);
   const selectedMockSeries = publishedMockSeriesTests.find(test => test.id === selectedMockSeriesId);
+  const getPublishedTestProgress = (test: PublishedMockTest) => {
+    const saved = mockSeriesProgress[test.id];
+    const totalQuestions = Math.max(0, Number(test.total_questions) || 0);
+    const answeredCount = Math.min(totalQuestions, Math.max(0, Number(saved?.answered_count) || 0));
+    const progressPercent = totalQuestions > 0 ? Math.floor(answeredCount * 100 / totalQuestions) : 0;
+    const status = saved?.status || "not_started";
+    const statusLabel = status === "in_progress" ? "In progress" : status === "submitted" ? "Submitted" : status === "timed_out" ? "Timed out" : "Not started";
+    return { answeredCount, totalQuestions, progressPercent, status, statusLabel };
+  };
   const publishedQuestionCount = liveQuestionCount;
   const draftQuestionCount = bankQuestions.filter(q => q.status === "draft").length;
   const uploadPreviousPapers = async () => {
@@ -1188,14 +1197,18 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
         {publishedMockTests.length === 0
           ? <p className="text-xs text-slate-500">No published full-paper tests are available yet.</p>
           : <select id="published-full-mock" value={selectedFullMockId} onChange={event => setSelectedFullMockId(event.target.value)} style={{ border: "2px solid #64748B", borderRadius: "10px", boxSizing: "border-box" }} className="min-w-0 w-full rounded-lg border-2 border-solid bg-white px-3 py-1.5 text-sm font-bold text-slate-800">
-            {publishedMockTests.map(test => <option key={test.id} value={test.id}>{lang === "ಕನ್ನಡ" ? (test.title.kn || test.title.en || "Full Mock") : (test.title.en || test.title.kn || "Full Mock")}</option>)}
+            {publishedMockTests.map(test => { const progress = getPublishedTestProgress(test); const label = lang === "ಕನ್ನಡ" ? (test.title.kn || test.title.en || "Full Mock") : (test.title.en || test.title.kn || "Full Mock"); return <option key={test.id} value={test.id}>{label} · {progress.progressPercent}% ({progress.answeredCount}/{progress.totalQuestions})</option>; })}
           </select>}
       </div>
       {!publishedMockTests.some(test => test.paper === "paper2") && <p className="mt-1 text-[10px] leading-4 text-amber-700">No separate Paper 2 Full Mock is published yet. Paper 2 practice is available in the Vijaya Mock Series below.</p>}
-      {selectedFullMock && <div className="mt-1.5 flex flex-wrap items-center justify-between gap-1.5 border-t border-slate-200 pt-1.5">
-        <div className="text-xs leading-5 font-medium text-slate-600">{selectedFullMock.total_questions} questions · {selectedFullMock.duration_minutes} minutes · +1 / −{selectedFullMock.negative_mark} · Fixed exam order</div>
-        <button type="button" disabled={starting || bankLoading} onClick={() => void startPublishedFullMock()} className="rounded-lg bg-[#2856A5] px-3 py-2 text-xs font-extrabold text-white hover:bg-[#204887] disabled:opacity-40">{starting ? "Preparing…" : "Start Full Mock →"}</button>
-      </div>}
+      {selectedFullMock && (() => { const progress = getPublishedTestProgress(selectedFullMock); return <div className="mt-1.5 border-t border-slate-200 pt-1.5">
+        <div className="flex flex-wrap items-center justify-between gap-1.5">
+          <div className="text-xs leading-5 font-medium text-slate-600">{selectedFullMock.total_questions} questions · {selectedFullMock.duration_minutes} minutes · +1 / −{selectedFullMock.negative_mark} · {progress.statusLabel}: {progress.answeredCount}/{progress.totalQuestions} answered</div>
+          <button type="button" disabled={starting || bankLoading} onClick={() => void startPublishedFullMock()} className="rounded-lg bg-[#2856A5] px-3 py-2 text-xs font-extrabold text-white hover:bg-[#204887] disabled:opacity-40">{starting ? "Preparing…" : "Start Full Mock →"}</button>
+        </div>
+        <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-slate-100"><div className="h-full rounded-full bg-[#2856A5] transition-all" style={{width: progress.progressPercent + "%"}} /></div>
+        <div className="mt-0.5 text-right text-[10px] font-extrabold text-[#2856A5]">{progress.progressPercent}% completed</div>
+      </div>; })()}
     </div>}
 
     {page === "mock" && <div className="mt-1.5 rounded-lg border border-[#D9E1ED] bg-white p-2.5">
@@ -1204,13 +1217,17 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
         {publishedSectionalTests.length === 0
           ? <p className="text-xs text-slate-500">Subject-wise tests will appear here when published.</p>
           : <select id="paper2-sectional-test" value={selectedSectionalTestId} onChange={event => setSelectedSectionalTestId(event.target.value)} style={{ border: "2px solid #64748B", borderRadius: "10px", boxSizing: "border-box" }} className="min-w-0 w-full rounded-lg border-2 border-solid bg-white px-3 py-1.5 text-sm font-bold text-slate-800">
-            {publishedSectionalTests.map(test => <option key={test.id} value={test.id}>{lang === "ಕನ್ನಡ" ? (test.title.kn || test.title.en || "Subject Test") : (test.title.en || test.title.kn || "Subject Test")}</option>)}
+            {publishedSectionalTests.map(test => { const progress = getPublishedTestProgress(test); const label = lang === "ಕನ್ನಡ" ? (test.title.kn || test.title.en || "Subject Test") : (test.title.en || test.title.kn || "Subject Test"); return <option key={test.id} value={test.id}>{label} · {progress.progressPercent}% ({progress.answeredCount}/{progress.totalQuestions})</option>; })}
           </select>}
       </div>
-      {selectedSectionalTest && <div className="mt-1.5 flex flex-wrap items-center justify-between gap-1.5 border-t border-slate-200 pt-1.5">
-        <div className="text-xs leading-5 font-medium text-slate-600">{selectedSectionalTest.total_questions} questions · {selectedSectionalTest.duration_minutes} minutes · +1 / −{selectedSectionalTest.negative_mark} · Subject-wise practice</div>
-        <button type="button" disabled={starting || bankLoading} onClick={() => void startPublishedPYQTest(selectedSectionalTest)} className="rounded-lg bg-[#2856A5] px-3 py-2 text-xs font-extrabold text-white hover:bg-[#204887] disabled:opacity-40">{starting ? "Preparing…" : "Start Subject Test →"}</button>
-      </div>}
+      {selectedSectionalTest && (() => { const progress = getPublishedTestProgress(selectedSectionalTest); return <div className="mt-1.5 border-t border-slate-200 pt-1.5">
+        <div className="flex flex-wrap items-center justify-between gap-1.5">
+          <div className="text-xs leading-5 font-medium text-slate-600">{selectedSectionalTest.total_questions} questions · {selectedSectionalTest.duration_minutes} minutes · +1 / −{selectedSectionalTest.negative_mark} · {progress.statusLabel}: {progress.answeredCount}/{progress.totalQuestions} answered</div>
+          <button type="button" disabled={starting || bankLoading} onClick={() => void startPublishedPYQTest(selectedSectionalTest)} className="rounded-lg bg-[#2856A5] px-3 py-2 text-xs font-extrabold text-white hover:bg-[#204887] disabled:opacity-40">{starting ? "Preparing…" : "Start Subject Test →"}</button>
+        </div>
+        <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-slate-100"><div className="h-full rounded-full bg-[#2856A5] transition-all" style={{width: progress.progressPercent + "%"}} /></div>
+        <div className="mt-0.5 text-right text-[10px] font-extrabold text-[#2856A5]">{progress.progressPercent}% completed</div>
+      </div>; })()}
     </div>}
 
     {page === "mock" && <div className="mt-1.5 rounded-lg border border-[#D9E1ED] bg-white p-2.5">
@@ -1233,17 +1250,11 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
             </button>
             {mockSeriesPickerOpen && <div role="listbox" aria-labelledby="vijaya-mock-series" style={{ border: "2px solid #64748B", borderRadius: "10px", boxSizing: "border-box" }} className="absolute left-0 right-0 top-full z-50 mt-1 max-h-64 overflow-y-auto rounded-lg border-2 border-solid bg-white p-1 shadow-xl">
               {publishedMockSeriesTests.map(test => {
-                const progress = mockSeriesProgress[test.id];
-                const percent = progress ? Math.max(0, Math.min(100, Number(progress.progress_percent) || 0)) : 0;
-                const completed = progress?.status === "submitted" || progress?.status === "timed_out";
+                const progress = getPublishedTestProgress(test);
+                const percent = progress.progressPercent;
+                const completed = progress.status === "submitted" || progress.status === "timed_out";
                 const title = lang === "ಕನ್ನಡ" ? (test.title.kn || test.title.en || "Vijaya Mock") : (test.title.en || test.title.kn || "Vijaya Mock");
-                const progressText = !progress
-                  ? "Not started"
-                  : completed
-                    ? (progress.status === "timed_out" ? "Timed out · completed" : "Completed")
-                    : percent > 0
-                      ? progress.answered_count + " / " + progress.total_questions + " answered"
-                      : "Started";
+                const progressText = progress.statusLabel + " · " + progress.answeredCount + " / " + progress.totalQuestions + " answered";
                 return <button
                   key={test.id}
                   type="button"
@@ -1259,7 +1270,7 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
                 >
                   <div className="flex items-center justify-between gap-2">
                     <span className="min-w-0 truncate text-sm font-bold leading-5 text-slate-800">{title}</span>
-                    <span className={cls("shrink-0 text-[10px] font-extrabold", completed ? "text-emerald-700" : progress ? "text-[#2856A5]" : "text-slate-400")}>{progress ? percent + "%" : "New"}</span>
+                    <span className={cls("shrink-0 text-[10px] font-extrabold", completed ? "text-emerald-700" : progress ? "text-[#2856A5]" : "text-slate-400")}>{percent + "%"}</span>
                   </div>
                   <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-slate-100">
                     <div className={cls("h-full rounded-full transition-all", completed ? "bg-emerald-500" : "bg-[#2B59A5]")} style={{ width: Math.max(progress ? percent : 0, progress && percent === 0 ? 2 : 0) + "%" }} />
@@ -1271,10 +1282,14 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
             {mockSeriesProgressError && <p className="mt-1 text-[10px] text-rose-600">Progress unavailable: {mockSeriesProgressError}</p>}
           </div>}
       </div>
-      {selectedMockSeries && <div className="mt-1.5 flex flex-wrap items-center justify-between gap-1.5 border-t border-slate-200 pt-1.5">
-        <div className="text-xs leading-5 font-medium text-slate-600">{selectedMockSeries.total_questions} questions · {selectedMockSeries.duration_minutes} minutes · +1 / −{selectedMockSeries.negative_mark} · Fixed paper order</div>
-        <button type="button" disabled={starting || bankLoading} onClick={() => void startPublishedPYQTest(selectedMockSeries)} className="rounded-lg bg-[#2856A5] px-3 py-2 text-xs font-extrabold text-white hover:bg-[#204887] disabled:opacity-40">{starting ? "Preparing…" : "Start Vijaya Mock →"}</button>
-      </div>}
+      {selectedMockSeries && (() => { const progress = getPublishedTestProgress(selectedMockSeries); return <div className="mt-1.5 border-t border-slate-200 pt-1.5">
+        <div className="flex flex-wrap items-center justify-between gap-1.5">
+          <div className="text-xs leading-5 font-medium text-slate-600">{selectedMockSeries.total_questions} questions · {selectedMockSeries.duration_minutes} minutes · +1 / −{selectedMockSeries.negative_mark} · {progress.statusLabel}: {progress.answeredCount}/{progress.totalQuestions} answered</div>
+          <button type="button" disabled={starting || bankLoading} onClick={() => void startPublishedPYQTest(selectedMockSeries)} className="rounded-lg bg-[#2856A5] px-3 py-2 text-xs font-extrabold text-white hover:bg-[#204887] disabled:opacity-40">{starting ? "Preparing…" : "Start Vijaya Mock →"}</button>
+        </div>
+        <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-slate-100"><div className="h-full rounded-full bg-[#2856A5]" style={{width: progress.progressPercent + "%"}} /></div>
+        <div className="mt-0.5 text-right text-[10px] font-extrabold text-[#2856A5]">{progress.progressPercent}% completed</div>
+      </div>; })()}
     </div>}
 
     <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-lg bg-slate-50 px-3 py-2 text-[10px] text-slate-600 sm:text-xs">
@@ -1871,7 +1886,7 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
           {publishedPYQTests.filter(test =>
             (previousPaperFilter === "ALL" || test.exam === previousPaperFilter) &&
             (previousPaperTypeFilter === "ALL" || test.paper === previousPaperTypeFilter)
-          ).map(test => <div key={test.id} className="flex min-w-0 flex-col justify-between gap-2 rounded-xl border border-[#DCE3EE] bg-white p-3">
+          ).map(test => { const progress = getPublishedTestProgress(test); return <div key={test.id} className="flex min-w-0 flex-col justify-between gap-2 rounded-xl border border-[#DCE3EE] bg-white p-3">
             <div>
               <div className="mb-1.5 flex flex-wrap gap-1.5">
                 <span className="rounded-full bg-[#E2ECFC] px-2 py-1 text-[10px] font-extrabold text-[#214FC0]">{test.exam}</span>
@@ -1879,9 +1894,11 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
               </div>
               <h4 className="text-sm font-extrabold leading-5 text-slate-900">{test.title.en || test.title.kn || "Previous year paper"}</h4>
               <p className="mt-1 text-[10px] text-slate-500">{test.total_questions} questions · {test.duration_minutes} minutes · +1 / −{test.negative_mark}</p>
+              <div className="mt-2 flex items-center justify-between text-[10px] font-bold text-slate-600"><span>{progress.statusLabel}</span><span className="text-[#2856A5]">{progress.progressPercent}% · {progress.answeredCount}/{progress.totalQuestions}</span></div>
+              <div className="mt-1 h-2 overflow-hidden rounded-full bg-slate-100"><div className="h-full rounded-full bg-[#2856A5]" style={{width:progress.progressPercent + "%"}} /></div>
             </div>
             <button type="button" disabled={starting} onClick={() => void startPublishedPYQTest(test)} className="mt-1 rounded-lg bg-[#2856A5] px-3 py-2 text-xs font-extrabold text-white hover:bg-[#204887] disabled:opacity-50">{starting ? "Starting…" : "Solve this paper →"}</button>
-          </div>)}
+          </div>; })}
         </div>}
       </Panel>}
 
@@ -2005,7 +2022,7 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {userRole === "admin" && <label className="text-[10px] font-extrabold text-slate-500">STUDENT REPORT
-            <select value={selectedMistakeUserId} onChange={event => { setSelectedMistakeUserId(event.target.value); setMistakePaperFilter("all"); setMistakeSubjectFilter(""); }} disabled={!mistakeProfiles.length || mistakeLoading} className="mt-1 block min-w-[175px] rounded-lg border border-[#DCE3EE] bg-white px-3 py-2 text-xs font-bold text-slate-700 disabled:opacity-60">
+            <select value={selectedMistakeUserId} onChange={event => { setSelectedMistakeUserId(event.target.value); setMistakePaperFilter("all"); setMistakeSubjectFilter(""); }} disabled={!mistakeProfiles.length || mistakeLoading} style={{border:"2px solid #64748B",borderRadius:"10px",boxSizing:"border-box"}} className="mt-1 block min-w-[175px] rounded-lg border-2 border-solid border-[#64748B] bg-white px-3 py-2 text-xs font-bold text-slate-700 disabled:opacity-60">
               {mistakeProfiles.length === 0 ? <option value="">No student accounts</option> : mistakeProfiles.map(profile => <option key={profile.id} value={profile.id}>{profile.display_name || "Student"}</option>)}
             </select>
           </label>}
@@ -2037,7 +2054,7 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
             value={activeMistakeSubjectFilter}
             onChange={event => setMistakeSubjectFilter(event.target.value)}
             disabled={mistakeSubjectOptions.length === 0}
-            className="block w-full rounded-lg border border-[#DCE3EE] bg-white px-3 py-2.5 text-xs font-bold text-slate-700 disabled:opacity-50"
+            style={{border:"2px solid #64748B",borderRadius:"10px",boxSizing:"border-box"}} className="block w-full rounded-lg border-2 border-solid border-[#64748B] bg-white px-3 py-2.5 text-xs font-bold text-slate-700 disabled:opacity-50"
           >
             <option value="">{lang === "ಕನ್ನಡ" ? "ಎಲ್ಲಾ ವಿಷಯಗಳು" : "All Subjects"}</option>
             {mistakeSubjectOptions.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
@@ -2237,7 +2254,7 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
         <div><h2 className="text-base font-black text-slate-900 sm:text-lg">Performance Analytics</h2><p className="mt-0.5 text-[11px] text-slate-500 sm:text-xs">{userRole === "admin" ? "View a student's saved test results, accuracy and weak topics." : "Calculated from submitted and timed-out tests and saved responses."}</p></div>
         <div className="flex flex-wrap items-center gap-1.5">
           {userRole === "admin" && <label className="block text-[10px] font-bold text-slate-500">STUDENT REPORT
-            <select value={selectedPerformanceUserId} onChange={event => setSelectedPerformanceUserId(event.target.value)} disabled={!performanceProfiles.length || performanceLoading} className="mt-0.5 block min-w-[170px] rounded-lg border border-[#DCE3EE] bg-white px-2.5 py-1.5 text-[11px] font-bold text-slate-700 disabled:opacity-60">
+            <select value={selectedPerformanceUserId} onChange={event => setSelectedPerformanceUserId(event.target.value)} disabled={!performanceProfiles.length || performanceLoading} style={{border:"2px solid #64748B",borderRadius:"10px",boxSizing:"border-box"}} className="mt-0.5 block min-w-[170px] rounded-lg border-2 border-solid border-[#64748B] bg-white px-2.5 py-1.5 text-[11px] font-bold text-slate-700 disabled:opacity-60">
               {performanceProfiles.length === 0 ? <option value="">No student accounts</option> : performanceProfiles.map(profile => <option key={profile.id} value={profile.id}>{profile.display_name || "Student"}</option>)}
             </select>
           </label>}
