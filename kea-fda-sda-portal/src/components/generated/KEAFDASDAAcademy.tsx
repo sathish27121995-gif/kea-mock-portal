@@ -1261,7 +1261,7 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
     const selectedQuestionText = lang === "English"
       ? (question.question_text.en || "")
       : (question.question_text.kn || "");
-    const kannadaCharCount = (selectedQuestionText.match(/[\\u0C80-\\u0CFF]/g) || []).length;
+    const kannadaCharCount = (selectedQuestionText.match(/[ಅ-ೞ]/g) || []).length;
     const latinCharCount = (selectedQuestionText.match(/[A-Za-z]/g) || []).length;
     const languageNotice = lang === "English" && kannadaCharCount > latinCharCount
       ? "English translation is not available for this question. It is shown in its original Kannada."
