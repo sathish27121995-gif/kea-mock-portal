@@ -726,6 +726,70 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
     const statusLabel = status === "in_progress" ? "In progress" : status === "submitted" ? "Submitted" : status === "timed_out" ? "Timed out" : "Not started";
     return { answeredCount, totalQuestions, progressPercent, status, statusLabel };
   };
+  const getShortPublishedTestTitle = (test: PublishedMockTest, group: "full" | "subject" | "vijaya") => {
+    const isKannada = lang === "ಕನ್ನಡ";
+    const fullTitle = (isKannada ? (test.title.kn || test.title.en) : (test.title.en || test.title.kn)) || "Test";
+    const englishTitle = test.title.en || fullTitle;
+    const paperTag = test.paper === "paper2" ? "P2" : "P1";
+
+    if (group === "vijaya") {
+      const number = englishTitle.match(/Mock\s+(\d+)/i)?.[1] || fullTitle.match(/(\d+)/)?.[1] || "";
+      return (isKannada ? "ವಿಜಯ" : "Vijaya") + (number ? " " + number : "") + " · " + paperTag;
+    }
+
+    if (group === "subject") {
+      let subject = fullTitle.split("·").slice(1).join("·").trim() || fullTitle;
+      subject = subject.replace(/\s*\(\d+\s*(?:Questions?|ಪ್ರಶ್ನೆಗಳು?)\)\s*$/i, "").trim();
+      const shortSubjects: Record<string, string> = {
+        "Constitution & Administration": "Constitution",
+        "Economy & Rural Development": "Economy",
+        "History & Culture": "History",
+        "General Science": "Science",
+        "General English": "English",
+        "General Kannada": "Kannada",
+        "Computer Knowledge": "Computer",
+        "ಸಂವಿಧಾನ ಮತ್ತು ಆಡಳಿತ": "ಸಂವಿಧಾನ",
+        "ಅರ್ಥಶಾಸ್ತ್ರ ಮತ್ತು ಗ್ರಾಮೀಣಾಭಿವೃದ್ಧಿ": "ಅರ್ಥಶಾಸ್ತ್ರ",
+        "ಇತಿಹಾಸ ಮತ್ತು ಸಂಸ್ಕೃತಿ": "ಇತಿಹಾಸ",
+        "ಸಾಮಾನ್ಯ ವಿಜ್ಞಾನ": "ವಿಜ್ಞಾನ",
+        "ಸಾಮಾನ್ಯ ಇಂಗ್ಲಿಷ್": "ಇಂಗ್ಲಿಷ್",
+        "ಸಾಮಾನ್ಯ ಕನ್ನಡ": "ಕನ್ನಡ",
+        "ಕಂಪ್ಯೂಟರ್ ಜ್ಞಾನ": "ಕಂಪ್ಯೂಟರ್",
+        "ಪ್ರಚಲಿತ ವಿದ್ಯಮಾನಗಳು": "ಪ್ರಚಲಿತ"
+      };
+      subject = shortSubjects[subject] || subject;
+      return subject + " · " + paperTag;
+    }
+
+    if (isKannada) {
+      let short = fullTitle
+        .replace(/^KEA ಅಕಾಡೆಮಿ\s*/i, "")
+        .replace(/^KEA FDA\s*/i, "FDA ")
+        .replace(/^KEA SDA\s*/i, "SDA ")
+        .replace(/ಪೂರ್ಣ ಮಾದರಿ ಪರೀಕ್ಷೆ\s*(\d+)/, "ಪೂರ್ಣ ಮಾದರಿ $1")
+        .replace(/ಅಭ್ಯಾಸ ಮಿಶ್ರ ಮಾದರಿ\s*(\d+)/, "ಅಭ್ಯಾಸ $1")
+        .replace(/ಅಭ್ಯಾಸ ಮಾದರಿ ಪರೀಕ್ಷೆ\s*(\d+)/, "ಅಭ್ಯಾಸ $1")
+        .replace(/ಕಲ್ಯಾಣ ಕರ್ನಾಟಕ/g, "KK")
+        .replace(/ಜನವರಿ/g, "Jan")
+        .replace(/ಫೆಬ್ರವರಿ/g, "Feb")
+        .replace(/\s*·\s*ಪೇಪರ್\s*[12].*$/, "")
+        .trim();
+      return short + " · " + paperTag;
+    }
+
+    let short = englishTitle
+      .replace(/^KEA Academy\s*/i, "")
+      .replace(/^KEA FDA\s*/i, "FDA ")
+      .replace(/^KEA SDA\s*/i, "SDA ")
+      .replace(/Kalyana Karnataka/gi, "KK")
+      .replace(/January/gi, "Jan")
+      .replace(/February/gi, "Feb")
+      .replace(/October/gi, "Oct")
+      .replace(/\s*·\s*Paper\s*[12].*$/i, "")
+      .trim();
+    short = short.replace(/^Original Practice Mock/i, "Original Mock");
+    return short + " · " + paperTag;
+  };
   const publishedQuestionCount = liveQuestionCount;
   const draftQuestionCount = bankQuestions.filter(q => q.status === "draft").length;
   const uploadPreviousPapers = async () => {
@@ -1225,7 +1289,7 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
                style={{border:"2px solid " + (mockSeriesPickerOpen ? "#2856A5" : "#94A3B8"),borderRadius:"10px",boxSizing:"border-box"}}
                className="flex min-h-9 w-full items-center justify-between gap-2 rounded-lg border-2 border-solid bg-white px-3 py-1.5 text-left text-sm font-bold text-slate-800 hover:border-blue-300"
              >
-               <span className="min-w-0 truncate">{selectedFullMock ? (lang === "ಕನ್ನಡ" ? (selectedFullMock.title.kn || selectedFullMock.title.en || "Full Mock") : (selectedFullMock.title.en || selectedFullMock.title.kn || "Full Mock")) : "Select a full paper"}</span>
+               <span className="min-w-0 truncate">{selectedFullMock ? getShortPublishedTestTitle(selectedFullMock, "full") : "Select a full paper"}</span>
                <span className="shrink-0 text-slate-400">{mockSeriesPickerOpen ? "▴" : "▾"}</span>
              </button>
              {mockSeriesPickerOpen && <div role="listbox" aria-labelledby="published-full-mock" style={{border:"2px solid #64748B",borderRadius:"10px",boxSizing:"border-box"}} className="absolute left-0 right-0 top-full z-50 mt-1 max-h-64 overflow-y-auto rounded-lg border-2 border-solid bg-white p-1 shadow-xl">
@@ -1233,14 +1297,15 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
                  const progress = getPublishedTestProgress(test);
                  const percent = progress.progressPercent;
                  const completed = progress.status === "submitted" || progress.status === "timed_out";
-                 const title = lang === "ಕನ್ನಡ" ? (test.title.kn || test.title.en || "Full Mock") : (test.title.en || test.title.kn || "Full Mock");
+                 const title = getShortPublishedTestTitle(test, "full");
+                  const fullTitle = lang === "ಕನ್ನಡ" ? (test.title.kn || test.title.en || "Full Mock") : (test.title.en || test.title.kn || "Full Mock");
                  const progressText = progress.statusLabel + " · " + progress.answeredCount + " / " + progress.totalQuestions + " answered";
                  return <button
                    key={test.id}
                    type="button"
                    role="option"
                    aria-selected={selectedFullMockId === test.id}
-                   title={title}
+                   title={fullTitle}
                    onClick={() => {setSelectedFullMockId(test.id);setMockSeriesPickerOpen(false);}}
                    style={{border:"2px solid " + (selectedFullMockId === test.id ? "#2856A5" : "#CBD5E1"),borderRadius:"8px",boxSizing:"border-box",backgroundImage:"linear-gradient(90deg, " + (completed ? "rgba(16,185,129,0.18)" : "rgba(43,89,165,0.16)") + " 0%, " + (completed ? "rgba(16,185,129,0.18)" : "rgba(43,89,165,0.16)") + " " + percent + "%, #FFFFFF " + percent + "%, #FFFFFF 100%)"}}
                    className={cls("mb-1 block w-full rounded-md border-2 border-solid px-2.5 py-1.5 text-left transition last:mb-0",selectedFullMockId === test.id ? "border-[#2856A5] ring-1 ring-[#2856A5]/20" : "border-[#CBD5E1] hover:border-[#64748B]")}
@@ -1282,7 +1347,7 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
                style={{border:"2px solid " + (mockSeriesPickerOpen ? "#2856A5" : "#94A3B8"),borderRadius:"10px",boxSizing:"border-box"}}
                className="flex min-h-9 w-full items-center justify-between gap-2 rounded-lg border-2 border-solid bg-white px-3 py-1.5 text-left text-sm font-bold text-slate-800 hover:border-blue-300"
              >
-               <span className="min-w-0 truncate">{selectedSectionalTest ? (lang === "ಕನ್ನಡ" ? (selectedSectionalTest.title.kn || selectedSectionalTest.title.en || "Subject Test") : (selectedSectionalTest.title.en || selectedSectionalTest.title.kn || "Subject Test")) : "Select a subject test"}</span>
+               <span className="min-w-0 truncate">{selectedSectionalTest ? getShortPublishedTestTitle(selectedSectionalTest, "subject") : "Select a subject test"}</span>
                <span className="shrink-0 text-slate-400">{mockSeriesPickerOpen ? "▴" : "▾"}</span>
              </button>
              {mockSeriesPickerOpen && <div role="listbox" aria-labelledby="paper2-sectional-test" style={{border:"2px solid #64748B",borderRadius:"10px",boxSizing:"border-box"}} className="absolute left-0 right-0 top-full z-50 mt-1 max-h-64 overflow-y-auto rounded-lg border-2 border-solid bg-white p-1 shadow-xl">
@@ -1290,14 +1355,15 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
                  const progress = getPublishedTestProgress(test);
                  const percent = progress.progressPercent;
                  const completed = progress.status === "submitted" || progress.status === "timed_out";
-                 const title = lang === "ಕನ್ನಡ" ? (test.title.kn || test.title.en || "Subject Test") : (test.title.en || test.title.kn || "Subject Test");
+                 const title = getShortPublishedTestTitle(test, "subject");
+                  const fullTitle = lang === "ಕನ್ನಡ" ? (test.title.kn || test.title.en || "Subject Test") : (test.title.en || test.title.kn || "Subject Test");
                  const progressText = progress.statusLabel + " · " + progress.answeredCount + " / " + progress.totalQuestions + " answered";
                  return <button
                    key={test.id}
                    type="button"
                    role="option"
                    aria-selected={selectedSectionalTestId === test.id}
-                   title={title}
+                   title={fullTitle}
                    onClick={() => {setSelectedSectionalTestId(test.id);setMockSeriesPickerOpen(false);}}
                    style={{border:"2px solid " + (selectedSectionalTestId === test.id ? "#2856A5" : "#CBD5E1"),borderRadius:"8px",boxSizing:"border-box",backgroundImage:"linear-gradient(90deg, " + (completed ? "rgba(16,185,129,0.18)" : "rgba(43,89,165,0.16)") + " 0%, " + (completed ? "rgba(16,185,129,0.18)" : "rgba(43,89,165,0.16)") + " " + percent + "%, #FFFFFF " + percent + "%, #FFFFFF 100%)"}}
                    className={cls("mb-1 block w-full rounded-md border-2 border-solid px-2.5 py-1.5 text-left transition last:mb-0",selectedSectionalTestId === test.id ? "border-[#2856A5] ring-1 ring-[#2856A5]/20" : "border-[#CBD5E1] hover:border-[#64748B]")}
@@ -1338,7 +1404,7 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
               style={{ border: "2px solid " + (mockSeriesPickerOpen ? "#2856A5" : "#94A3B8"), borderRadius: "10px", boxSizing: "border-box" }}
               className="flex min-h-9 w-full items-center justify-between gap-2 rounded-lg border-2 border-solid bg-white px-3 py-1.5 text-left text-sm font-bold text-slate-800 hover:border-blue-300"
             >
-              <span className="min-w-0 truncate">{selectedMockSeries ? (lang === "ಕನ್ನಡ" ? (selectedMockSeries.title.kn || selectedMockSeries.title.en || "Vijaya Mock") : (selectedMockSeries.title.en || selectedMockSeries.title.kn || "Vijaya Mock")) : "Select a paper"}</span>
+              <span className="min-w-0 truncate">{selectedMockSeries ? getShortPublishedTestTitle(selectedMockSeries, "vijaya") : "Select a paper"}</span>
               <span className="shrink-0 text-slate-400">{mockSeriesPickerOpen ? "▴" : "▾"}</span>
             </button>
             {mockSeriesPickerOpen && <div role="listbox" aria-labelledby="vijaya-mock-series" style={{ border: "2px solid #64748B", borderRadius: "10px", boxSizing: "border-box" }} className="absolute left-0 right-0 top-full z-50 mt-1 max-h-64 overflow-y-auto rounded-lg border-2 border-solid bg-white p-1 shadow-xl">
@@ -1346,14 +1412,15 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
                 const progress = getPublishedTestProgress(test);
                 const percent = progress.progressPercent;
                 const completed = progress.status === "submitted" || progress.status === "timed_out";
-                const title = lang === "ಕನ್ನಡ" ? (test.title.kn || test.title.en || "Vijaya Mock") : (test.title.en || test.title.kn || "Vijaya Mock");
+                const title = getShortPublishedTestTitle(test, "vijaya");
+                 const fullTitle = lang === "ಕನ್ನಡ" ? (test.title.kn || test.title.en || "Vijaya Mock") : (test.title.en || test.title.kn || "Vijaya Mock");
                 const progressText = progress.statusLabel + " · " + progress.answeredCount + " / " + progress.totalQuestions + " answered";
                 return <button
                   key={test.id}
                   type="button"
                   role="option"
                   aria-selected={selectedMockSeriesId === test.id}
-                  title={title}
+                  title={fullTitle}
                   onClick={() => {
                     setSelectedMockSeriesId(test.id);
                     setMockSeriesPickerOpen(false);
