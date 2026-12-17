@@ -1276,45 +1276,27 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
   };
   const dash = () => <div className="space-y-2.5">
     <Panel className="relative overflow-hidden border-[#284E8A] bg-gradient-to-r from-[#173B76] via-[#24509A] to-[#2B59A5] p-3 text-white sm:p-4">
-      <div className="relative z-10 max-w-3xl">
-        <span className="rounded-full border border-white/20 bg-white/10 px-2.5 py-0.5 text-[9px] font-extrabold tracking-widest">KEA FDA + SDA · PREPARATION HUB</span>
-        <h2 className="mt-1.5 text-xl font-black leading-tight sm:text-2xl">Your 180+ journey starts here.</h2>
-        <p className="mt-1 max-w-2xl text-xs leading-5 text-blue-100 sm:text-sm">Previous papers, topic practice, mock tests and bilingual revision — in one focused workspace. FDA-level practice first, with SDA concepts for a strong foundation.</p>
-        <div className="mt-2.5 flex flex-wrap gap-1.5">
-          <Btn onClick={() => setPage("mock")}>Start a mock test →</Btn>
-          <Btn kind="light" onClick={() => setPage("practice")}>Practice by subject</Btn>
+      <div className="relative z-10 grid items-center gap-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:gap-5">
+        <div className="min-w-0 max-w-3xl">
+          <span className="rounded-full border border-white/20 bg-white/10 px-2.5 py-0.5 text-[9px] font-extrabold tracking-widest">KEA FDA + SDA · PREPARATION HUB</span>
+          <h2 className="mt-1.5 text-xl font-black leading-tight sm:text-2xl">Your 180+ journey starts here.</h2>
+          <p className="mt-1 max-w-2xl text-xs leading-5 text-blue-100 sm:text-sm">Previous papers, topic practice, mock tests and bilingual revision — in one focused workspace. FDA-level practice first, with SDA concepts for a strong foundation.</p>
+          <div className="mt-2.5 flex flex-wrap gap-1.5">
+            <Btn onClick={() => setPage("mock")}>Start a mock test →</Btn>
+            <Btn kind="light" onClick={() => setPage("practice")}>Practice by subject</Btn>
+          </div>
+        </div>
+        <div className="flex items-center gap-3 rounded-xl border border-white/15 bg-white/10 px-3 py-2.5 sm:min-w-[150px] sm:flex-col sm:items-center sm:justify-center sm:gap-1 sm:px-5 sm:py-4">
+          <span className="text-xl leading-none text-blue-100">▤</span>
+          <div className="sm:text-center">
+            <div className="text-2xl font-black leading-none sm:text-3xl">{publishedQuestionCount}</div>
+            <div className="mt-1 text-[10px] font-bold text-blue-100 sm:text-xs">Live questions</div>
+            <div className="text-[9px] text-blue-200 sm:text-[10px]">Published bank</div>
+          </div>
         </div>
       </div>
       <div className="absolute -right-14 -top-20 h-56 w-56 rounded-full border-[28px] border-white/5" />
     </Panel>
-
-    <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-4 sm:gap-2">
-      {[{
-        n: String(publishedQuestionCount),
-        t: "Live questions",
-        s: "Published bank",
-        ic: "▤"
-      }, {
-        n: "02",
-        t: "Exam streams",
-        s: "FDA + SDA",
-        ic: "◎"
-      }, {
-        n: "03",
-        t: "Practice modes",
-        s: "PYQ · Mock · Topic",
-        ic: "◷"
-      }, {
-        n: "180+",
-        t: "Target score",
-        s: "Out of 200",
-        ic: "↗"
-      }].map(x => <Panel key={x.t} className="min-w-0 p-2.5 sm:p-3">
-        <div className="flex items-center justify-between gap-1 text-[11px] font-bold text-slate-500 sm:text-xs"><span className="truncate">{x.t}</span><span className="shrink-0 text-base font-bold text-[#2856A5]">{x.ic}</span></div>
-        <div className="mt-0.5 text-lg font-black leading-tight text-slate-900 sm:text-xl">{x.n}</div>
-        <div className="mt-0.5 text-[10px] text-slate-400 sm:text-[11px]">{x.s}</div>
-      </Panel>)}
-    </div>
 
     <section>
       <div className="mb-1.5 flex items-center justify-between">
