@@ -2209,42 +2209,42 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
           </Panel>)}
         </div>
 
-        <div className="grid grid-cols-1 items-stretch gap-2 lg:grid-cols-[minmax(0,1.15fr)_minmax(320px,.85fr)]">
-          <Panel className="flex h-full flex-col p-2.5 sm:p-3 lg:min-h-[440px]">
+        <div className="grid grid-cols-1 items-stretch gap-2 lg:grid-cols-2">
+          <Panel className="flex h-full flex-col p-2 sm:p-2.5 lg:min-h-[390px]">
             <div className="flex flex-wrap items-center justify-between gap-1.5">
-              <div><h3 className="text-base font-extrabold leading-5 text-slate-900">Topic accuracy heatmap</h3><p className="text-xs text-slate-600">Weakest areas first · skipped shown separately.</p></div>
+              <div><h3 className="text-sm font-extrabold leading-5 text-slate-900">Topic accuracy heatmap</h3><p className="text-xs text-slate-600">Weakest areas first · skipped shown separately.</p></div>
               <div className="flex flex-wrap items-center gap-1.5">
                 <div className="inline-flex rounded-lg border border-[#DCE3EE] bg-slate-50 p-0.5">
-                  <button type="button" onClick={() => setHeatmapPaper("paper1")} aria-pressed={heatmapPaper === "paper1"} className={cls("rounded-md px-3 py-1 text-xs font-extrabold transition", heatmapPaper === "paper1" ? "bg-[#2856A5] text-white shadow-sm" : "text-slate-600 hover:bg-white")}>Paper 1</button>
-                  <button type="button" onClick={() => setHeatmapPaper("paper2")} aria-pressed={heatmapPaper === "paper2"} className={cls("rounded-md px-3 py-1 text-xs font-extrabold transition", heatmapPaper === "paper2" ? "bg-[#2856A5] text-white shadow-sm" : "text-slate-600 hover:bg-white")}>Paper 2</button>
+                  <button type="button" onClick={() => setHeatmapPaper("paper1")} aria-pressed={heatmapPaper === "paper1"} className={cls("rounded-md px-2.5 py-0.5 text-[11px] font-extrabold transition", heatmapPaper === "paper1" ? "bg-[#2856A5] text-white shadow-sm" : "text-slate-600 hover:bg-white")}>Paper 1</button>
+                  <button type="button" onClick={() => setHeatmapPaper("paper2")} aria-pressed={heatmapPaper === "paper2"} className={cls("rounded-md px-2.5 py-0.5 text-[11px] font-extrabold transition", heatmapPaper === "paper2" ? "bg-[#2856A5] text-white shadow-sm" : "text-slate-600 hover:bg-white")}>Paper 2</button>
                 </div>
                 <span className="rounded-full bg-blue-50 px-2.5 py-1 text-[11px] font-bold text-[#2856A5]">{topicRows.length} subjects / topics</span>
               </div>
             </div>
-            {topicRows.length === 0 ? <div className="mt-2 rounded-lg border border-dashed border-[#DCE3EE] bg-slate-50 p-3 text-center text-[11px] text-slate-500">{heatmapPaper === "paper1" ? "No Paper 1 performance yet. Results will appear after you submit a Paper 1 test." : "No Paper 2 performance yet. Results will appear after you submit a Paper 2 test."}</div> : <div className="mt-1.5 min-h-[220px] flex-1 space-y-1 overflow-y-auto pr-1 lg:min-h-0">
+            {topicRows.length === 0 ? <div className="mt-2 rounded-lg border border-dashed border-[#DCE3EE] bg-slate-50 p-3 text-center text-[11px] text-slate-500">{heatmapPaper === "paper1" ? "No Paper 1 performance yet. Results will appear after you submit a Paper 1 test." : "No Paper 2 performance yet. Results will appear after you submit a Paper 2 test."}</div> : <div className="mt-1 min-h-[180px] flex-1 space-y-1 overflow-y-auto pr-1 lg:min-h-0">
               {topicRows.map(item => {
                 const attempted = item.correct + item.wrong;
                 const itemAccuracy = attempted ? item.correct / attempted * 100 : 0;
-                return <div key={item.key} className="rounded-md border border-[#E3E8F0] px-2.5 py-1.5">
+                return <div key={item.key} className="rounded-md border border-[#E3E8F0] px-2 py-1">
                   <div className="flex items-center justify-between gap-2">
-                    <div className="min-w-0"><div className="truncate text-base font-bold leading-5 text-slate-800">{item.name}</div>{item.key.startsWith("topic:") && <div className="truncate text-xs leading-4 text-slate-600">{item.subjectName}</div>}</div>
-                    <div className="shrink-0 text-right"><div className="text-base font-extrabold leading-5 text-slate-900">{itemAccuracy.toFixed(0)}%</div><div className="text-xs leading-4 text-slate-600">{item.correct}C · {item.wrong}W · {item.skipped}S</div></div>
+                    <div className="min-w-0"><div className="truncate text-sm font-bold leading-5 text-slate-800">{item.name}</div>{item.key.startsWith("topic:") && <div className="truncate text-xs leading-4 text-slate-600">{item.subjectName}</div>}</div>
+                    <div className="shrink-0 text-right"><div className="text-sm font-extrabold leading-5 text-slate-900">{itemAccuracy.toFixed(0)}%</div><div className="text-xs leading-4 text-slate-600">{item.correct}C · {item.wrong}W · {item.skipped}S</div></div>
                   </div>
                   <div className="mt-1 h-1 overflow-hidden rounded-full bg-[#EEF1F7]"><div className="h-full rounded-full bg-[#2856A5]" style={{ width: itemAccuracy + "%" }} /></div>
                 </div>;
               })}
             </div>}
-            <div className="mt-auto flex flex-wrap gap-x-3 gap-y-1 border-t border-slate-100 pt-1.5 text-xs font-semibold text-slate-700">
+            <div className="mt-auto flex flex-wrap gap-x-2 gap-y-1 border-t border-slate-100 pt-1 text-[10px] font-semibold text-slate-700">
               <span>{heatmapAnsweredRows.length} attempted</span><span>{heatmapCorrect} correct</span><span>{heatmapWrong} wrong</span><span>{heatmapSkipped} skipped</span>
             </div>
           </Panel>
 
-          <Panel className="flex h-full flex-col overflow-hidden lg:min-h-[440px]">
-            <div className="shrink-0 border-b border-[#E6EAF1] px-3 py-2.5"><h3 className="text-sm font-extrabold text-slate-900">Recent test history</h3><p className="text-[11px] text-slate-500">Latest submitted sessions</p></div>
-            {performanceAttempts.length === 0 ? <div className="p-3 text-[11px] text-slate-500">No completed tests yet. Your results will appear here after submission.</div> : <div className="min-h-[220px] flex-1 divide-y divide-slate-100 overflow-y-auto lg:min-h-0">
-              {performanceAttempts.slice(0, 6).map(attempt => <div key={attempt.id} className="px-3 py-2.5">
-                <div className="flex items-center justify-between gap-2"><div className="text-sm font-bold leading-5 text-slate-800">{attempt.paper === "paper1" ? "Paper 1 · General Knowledge" : "Paper 2 · Languages & Computer"}</div><div className="shrink-0 text-xs font-extrabold text-[#2856A5]">{Number(attempt.score).toFixed(2)} / {attempt.total_questions}</div></div>
-                <div className="mt-1 flex flex-wrap items-center justify-between gap-x-2 gap-y-1 text-[11px] text-slate-600"><span>{fmtDate(attempt.submitted_at)} · {attempt.mode === "exam" ? "Exam mode" : "Practice mode"} · {attempt.status === "timed_out" ? "Timed out" : "Submitted"}</span><span>{attempt.correct_count}C · {attempt.wrong_count}W · {attempt.skipped_count}S</span></div>
+          <Panel className="flex h-full flex-col overflow-hidden lg:min-h-[390px]">
+            <div className="shrink-0 border-b border-[#E6EAF1] px-2.5 py-2"><h3 className="text-[13px] font-extrabold text-slate-900">Recent test history</h3><p className="text-[10px] text-slate-500">Latest submitted sessions</p></div>
+            {performanceAttempts.length === 0 ? <div className="p-3 text-[11px] text-slate-500">No completed tests yet. Your results will appear here after submission.</div> : <div className="min-h-[180px] flex-1 divide-y divide-slate-100 overflow-y-auto lg:min-h-0">
+              {performanceAttempts.slice(0, 6).map(attempt => <div key={attempt.id} className="px-2.5 py-2">
+                <div className="flex items-center justify-between gap-2"><div className="text-[13px] font-bold leading-5 text-slate-800">{attempt.paper === "paper1" ? "Paper 1 · General Knowledge" : "Paper 2 · Languages & Computer"}</div><div className="shrink-0 text-xs font-extrabold text-[#2856A5]">{Number(attempt.score).toFixed(2)} / {attempt.total_questions}</div></div>
+                <div className="mt-0.5 flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 text-[10px] text-slate-600"><span>{fmtDate(attempt.submitted_at)} · {attempt.mode === "exam" ? "Exam mode" : "Practice mode"} · {attempt.status === "timed_out" ? "Timed out" : "Submitted"}</span><span>{attempt.correct_count}C · {attempt.wrong_count}W · {attempt.skipped_count}S</span></div>
               </div>)}
             </div>}
           </Panel>
