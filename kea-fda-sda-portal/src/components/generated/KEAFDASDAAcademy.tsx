@@ -144,6 +144,7 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
   const [time, setTime] = useState(0);
   const [timerEnabled, setTimerEnabled] = useState(true);
   const [showReview, setShowReview] = useState(false);
+  const [confirmSubmit, setConfirmSubmit] = useState(false);
   const [starting, setStarting] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [runtimeError, setRuntimeError] = useState("");
@@ -215,6 +216,7 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
     setIdx(0);
     setDone(false);
     setShowReview(false);
+    setConfirmSubmit(false);
     setSubmitting(false);
     setTime(mode === "Exam" ? chosen.length * 72 : 0);
     setTimerEnabled(true);
@@ -237,6 +239,7 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
       return;
     }
     setAttemptResult(data as AttemptResult);
+    setConfirmSubmit(false);
     const { data: reviewData, error: reviewError } = await supabaseClient.rpc("get_academy_attempt_review", {
       p_attempt_id: attemptId
     });
@@ -358,7 +361,7 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
           {mode === "Exam" && <span className="rounded-lg bg-[#E8EEF8] px-3 py-2 font-mono text-[16px] font-bold tracking-wide text-[#15213A] sm:rounded-xl sm:px-4 sm:py-3 sm:text-[20px] sm:tracking-wider">
             {timerEnabled ? timer : "PAUSED"}
           </span>}
-          <button type="button" onClick={() => void finish(false)} disabled={submitting}
+          <button type="button" onClick={() => setConfirmSubmit(true)} disabled={submitting}
             className="rounded-lg px-3 py-2 text-[13px] font-extrabold text-[#214FC0] hover:bg-blue-50 disabled:opacity-50 sm:rounded-xl sm:px-4 sm:py-3 sm:text-[15px]">
             {submitting ? "Submitting…" : "Submit"}
           </button>
@@ -372,116 +375,137 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
         </div>
       </section>
 
-      <Panel className="rounded-[16px] border border-[#D9E1ED] bg-white p-3 shadow-none sm:rounded-[20px] sm:border-2 sm:p-7">
-        <div className="mb-3 text-[16px] font-extrabold text-[#214FC0] sm:mb-4 sm:text-[21px]">
-          Question {questionNumber} of {n}
-        </div>
-        <div className="mb-3 inline-flex max-w-full rounded-full bg-[#E2ECFC] px-3 py-1.5 text-[11px] font-bold leading-4 text-[#214FC0] sm:mb-4 sm:px-4 sm:py-2 sm:text-[15px] sm:leading-5">
-          KEA FDA-SDA · {mode === "Exam" ? "Mock Test" : "Subject Practice"} · {title}
-        </div>
-        <div className="mb-4 flex flex-wrap gap-1.5 sm:mb-6 sm:gap-2">
-          <span className="rounded-full bg-[#EDF1F7] px-2.5 py-1.5 text-[10px] font-bold text-[#59677F] sm:px-3.5 sm:py-2 sm:text-[13px]">
-            {subject?.name.en || subject?.slug || "General Knowledge"}
-          </span>
-          <span className="rounded-full bg-[#EDF1F7] px-3.5 py-2 text-[13px] font-bold text-[#59677F]">
-            {question.difficulty === "difficult" ? "Difficult" : question.difficulty === "tricky" ? "Tricky" : question.difficulty === "easy" ? "Easy" : "Moderate"}
-          </span>
-          <span className="rounded-full bg-[#EDF1F7] px-3.5 py-2 text-[13px] font-bold text-[#59677F]">
-            Q{questionNumber}
-          </span>
-        </div>
-
-        <div className="mb-4 min-h-0 space-y-2.5 sm:mb-7 sm:min-h-[90px] sm:space-y-3">
-          {lang !== "ಕನ್ನಡ" && <h2 className="text-[16px] font-semibold leading-[1.55] text-[#101B33] sm:text-[22px] sm:font-bold">{question.question_text.en}</h2>}
-          {lang !== "English" && <p className="text-[16px] font-semibold leading-[1.58] text-[#101B33] sm:text-[23px] sm:leading-[1.75]">{question.question_text.kn}</p>}
-        </div>
-
-        <div className="space-y-2 sm:space-y-3">
-          {question.options.map((option, i) => {
-            const isSelected = selected === i;
-            const isCorrect = Boolean(answerFeedback && i === answerFeedback.correct_option);
-            const isWrongChoice = Boolean(answerFeedback && isSelected && !answerFeedback.is_correct);
-            return <button key={i}
-              disabled={(mode === "Practice" && Boolean(answerFeedback)) || submitting}
-              onClick={() => void saveAnswer(question.id, i)}
-              className={cls(
-                "flex min-h-[50px] w-full items-center gap-3 rounded-xl border-2 px-3 py-2 text-left transition sm:min-h-[68px] sm:gap-4 sm:rounded-[16px] sm:px-4 sm:py-3",
-                isSelected ? "border-[#214FC0] bg-[#E3ECFC]" : "border-[#D9E1ED] bg-white hover:border-blue-300",
-                isCorrect && "border-emerald-500 bg-emerald-50",
-                isWrongChoice && "border-rose-400 bg-rose-50"
-              )}>
-              <span className={cls(
-                "flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-2 text-[12px] font-extrabold sm:h-10 sm:w-10 sm:border-[3px] sm:text-[15px]",
-                isSelected ? "border-[#214FC0] bg-[#214FC0] text-white" : "border-[#64748B] bg-white text-[#53637D]"
-              )}>{String.fromCharCode(65 + i)}</span>
-              <span className="flex-1 text-[14px] font-medium leading-[1.45] text-[#101B33] sm:text-[18px] sm:leading-[1.5]">
-                {lang !== "ಕನ್ನಡ" && option.en}
-                {lang === "Bilingual" && <span className="mx-1 text-slate-400">/</span>}
-                {lang !== "English" && <span className={cls(lang === "Bilingual" && "block mt-1")}>{option.kn}</span>}
+      <div className="grid grid-cols-1 items-start gap-3 lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-5">
+        <div className="min-w-0 space-y-3">
+          <Panel className="rounded-[14px] border border-[#D9E1ED] bg-white p-3 shadow-none sm:rounded-[18px] sm:border-2 sm:p-5 lg:p-6">
+            <div className="mb-3 text-[16px] font-extrabold text-[#214FC0] sm:mb-4 sm:text-[18px]">
+              Question {questionNumber} of {n}
+            </div>
+            <div className="mb-3 inline-flex max-w-full rounded-full bg-[#E2ECFC] px-3 py-1.5 text-[11px] font-bold leading-4 text-[#214FC0] sm:mb-4 sm:px-4 sm:py-2 sm:text-[13px] sm:leading-5">
+              KEA FDA-SDA · {mode === "Exam" ? "Mock Test" : "Subject Practice"} · {title}
+            </div>
+            <div className="mb-4 flex flex-wrap gap-1.5 sm:mb-5 sm:gap-2">
+              <span className="rounded-full bg-[#EDF1F7] px-2.5 py-1.5 text-[10px] font-bold text-[#59677F] sm:px-3.5 sm:py-2 sm:text-[12px]">
+                {subject?.name.en || subject?.slug || "General Knowledge"}
               </span>
-            </button>;
-          })}
+              <span className="rounded-full bg-[#EDF1F7] px-2.5 py-1.5 text-[10px] font-bold text-[#59677F] sm:px-3.5 sm:py-2 sm:text-[12px]">
+                {question.difficulty === "difficult" ? "Difficult" : question.difficulty === "tricky" ? "Tricky" : question.difficulty === "easy" ? "Easy" : "Moderate"}
+              </span>
+              <span className="rounded-full bg-[#EDF1F7] px-2.5 py-1.5 text-[10px] font-bold text-[#59677F] sm:px-3.5 sm:py-2 sm:text-[12px]">
+                Q{questionNumber}
+              </span>
+            </div>
+
+            <div className="mb-4 min-h-0 space-y-2 sm:mb-5 sm:space-y-2.5">
+              {lang !== "ಕನ್ನಡ" && <h2 className="text-[15px] font-semibold leading-[1.5] text-[#101B33] sm:text-[16px] sm:leading-[1.6]">{question.question_text.en}</h2>}
+              {lang !== "English" && <p className="text-[15px] font-semibold leading-[1.55] text-[#101B33] sm:text-[16px] sm:leading-[1.6]">{question.question_text.kn}</p>}
+            </div>
+
+            <div className="space-y-2 sm:space-y-2.5">
+              {question.options.map((option, i) => {
+                const isSelected = selected === i;
+                const isCorrect = Boolean(answerFeedback && i === answerFeedback.correct_option);
+                const isWrongChoice = Boolean(answerFeedback && isSelected && !answerFeedback.is_correct);
+                return <button key={i}
+                  disabled={(mode === "Practice" && Boolean(answerFeedback)) || submitting}
+                  onClick={() => void saveAnswer(question.id, i)}
+                  className={cls(
+                    "flex min-h-[46px] w-full items-center gap-3 rounded-xl border border-[#D9E1ED] px-3 py-2 text-left transition sm:min-h-[52px] sm:gap-3.5 sm:rounded-[13px] sm:px-4 sm:py-2.5",
+                    isSelected ? "border-[#214FC0] bg-[#E3ECFC]" : "bg-white hover:border-blue-300",
+                    isCorrect && "border-emerald-500 bg-emerald-50",
+                    isWrongChoice && "border-rose-400 bg-rose-50"
+                  )}>
+                  <span className={cls(
+                    "flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2 text-[11px] font-extrabold sm:h-8 sm:w-8 sm:text-[12px]",
+                    isSelected ? "border-[#214FC0] bg-[#214FC0] text-white" : "border-[#64748B] bg-white text-[#53637D]"
+                  )}>{String.fromCharCode(65 + i)}</span>
+                  <span className="flex-1 text-[14px] font-medium leading-[1.4] text-[#101B33] sm:text-[15px] sm:leading-[1.5]">
+                    {lang !== "ಕನ್ನಡ" && option.en}
+                    {lang === "Bilingual" && <span className="mx-1 text-slate-400">/</span>}
+                    {lang !== "English" && <span className={cls(lang === "Bilingual" && "block mt-1")}>{option.kn}</span>}
+                  </span>
+                  {answerFeedback && isCorrect && <span className="shrink-0 text-[10px] font-bold text-emerald-700">Correct answer</span>}
+                </button>;
+              })}
+            </div>
+
+            {mode === "Practice" && answerFeedback && <div className={cls("mt-4 rounded-xl border p-3 sm:mt-5 sm:p-4", answerFeedback.is_correct ? "border-emerald-200 bg-emerald-50" : "border-rose-200 bg-rose-50")}>
+              <div className="text-[12px] font-extrabold uppercase tracking-wider">{answerFeedback.is_correct ? "Correct answer" : "Review this answer"}</div>
+              {lang !== "ಕನ್ನಡ" && <p className="mt-2 text-[13px] leading-5 text-slate-700">{answerFeedback.explanation.en || "Explanation not added yet."}</p>}
+              {lang !== "English" && <p className="mt-1 text-[13px] leading-5 text-slate-700">{answerFeedback.explanation.kn || "ವಿವರಣೆ ಇನ್ನೂ ಸೇರಿಸಲಾಗಿಲ್ಲ."}</p>}
+            </div>}
+          </Panel>
+
+          {runtimeError && <p role="alert" className="rounded-lg bg-rose-50 p-3 text-xs text-rose-700">{runtimeError}</p>}
+
+          {confirmSubmit && <div className="rounded-xl border border-[#D7A93B] bg-[#FFF4D8] p-4">
+            <p className="text-[13px] leading-5 text-[#4A3A16]">
+              <strong>Submit the test?</strong> You have answered {answeredCount} of {n}. {n - answeredCount} unanswered questions will count as skipped.
+            </p>
+            <div className="mt-3 flex flex-wrap gap-2">
+              <button type="button" disabled={submitting} onClick={() => void finish(false)} className="rounded-lg bg-[#214FC0] px-4 py-2.5 text-[13px] font-extrabold text-white disabled:opacity-50">
+                {submitting ? "Submitting…" : "Submit now"}
+              </button>
+              <button type="button" disabled={submitting} onClick={() => setConfirmSubmit(false)} className="rounded-lg border border-[#D7DFEA] bg-white px-4 py-2.5 text-[13px] font-bold text-slate-700 disabled:opacity-50">
+                Keep working
+              </button>
+            </div>
+          </div>}
+
+          <div className="grid grid-cols-2 gap-2 px-0.5 sm:flex sm:flex-wrap sm:items-center sm:gap-3">
+            <button type="button" disabled={idx === 0 || submitting} onClick={() => setIdx(value => Math.max(0, value - 1))}
+              className="col-span-2 min-h-[42px] rounded-lg border border-[#D9E1ED] bg-white px-3 py-2 text-[12px] font-bold text-slate-600 disabled:opacity-40 sm:col-span-1 sm:min-h-[48px] sm:rounded-xl sm:px-4 sm:text-[13px]">
+              Previous question
+            </button>
+            <div className="contents sm:flex sm:flex-1 sm:flex-wrap sm:items-center sm:justify-end sm:gap-3">
+              <button type="button" disabled={submitting} onClick={toggleReview}
+                className={cls("min-h-[42px] rounded-lg border px-2 py-2 text-[11px] font-bold sm:min-h-[48px] sm:rounded-xl sm:px-4 sm:text-[13px]", marked.includes(question.id) ? "border-amber-500 bg-amber-50 text-amber-800" : "border-[#D9E1ED] bg-white text-[#101B33]")}>
+                {marked.includes(question.id) ? "Marked for review ✓" : "Mark for review"}
+              </button>
+              <button type="button" disabled={idx >= n - 1 || submitting} onClick={nextQuestion}
+                className="min-h-[42px] rounded-lg bg-[#214FC0] px-2 py-2 text-[11px] font-extrabold text-white disabled:opacity-40 sm:min-h-[48px] sm:rounded-xl sm:px-4 sm:text-[13px]">
+                Save & next
+              </button>
+            </div>
+          </div>
         </div>
 
-        {mode === "Practice" && answerFeedback && <div className={cls("mt-4 rounded-xl border p-3 sm:mt-6 sm:p-4", answerFeedback.is_correct ? "border-emerald-200 bg-emerald-50" : "border-rose-200 bg-rose-50")}>
-          <div className="text-[13px] font-extrabold uppercase tracking-wider">{answerFeedback.is_correct ? "Correct answer" : "Review this answer"}</div>
-          {lang !== "ಕನ್ನಡ" && <p className="mt-2 text-sm leading-6 text-slate-700">{answerFeedback.explanation.en || "Explanation not added yet."}</p>}
-          {lang !== "English" && <p className="mt-1 text-[13px] leading-6 text-slate-700 sm:text-[15px] sm:leading-7">{answerFeedback.explanation.kn || "ವಿವರಣೆ ಇನ್ನೂ ಸೇರಿಸಲಾಗಿಲ್ಲ."}</p>}
-        </div>}
-      </Panel>
-
-      {runtimeError && <p role="alert" className="rounded-lg bg-rose-50 p-3 text-xs text-rose-700">{runtimeError}</p>}
-
-      <div className="grid grid-cols-2 gap-2 px-1 sm:flex sm:flex-wrap sm:items-center sm:gap-3">
-        <button type="button" disabled={idx === 0 || submitting} onClick={() => setIdx(value => Math.max(0, value - 1))}
-          className="col-span-2 min-h-[44px] rounded-xl border-2 border-[#D9E1ED] bg-white px-3 py-2 text-[13px] font-bold text-slate-600 disabled:opacity-40 sm:col-span-1 sm:min-h-[56px] sm:rounded-[15px] sm:px-5 sm:py-3 sm:text-[15px]">
-          Previous question
-        </button>
-        <div className="contents sm:flex sm:flex-1 sm:flex-wrap sm:items-center sm:justify-end sm:gap-3">
-          <button type="button" disabled={submitting} onClick={toggleReview}
-            className={cls("min-h-[44px] rounded-xl border-2 px-2 py-2 text-[12px] font-bold sm:min-h-[56px] sm:rounded-[15px] sm:px-5 sm:py-3 sm:text-[15px]", marked.includes(question.id) ? "border-amber-500 bg-amber-50 text-amber-800" : "border-[#D9E1ED] bg-white text-[#101B33]")}>
-            {marked.includes(question.id) ? "Marked for review ✓" : "Mark for review"}
-          </button>
-          <button type="button" disabled={idx >= n - 1 || submitting} onClick={nextQuestion}
-            className="min-h-[44px] rounded-xl bg-[#214FC0] px-2 py-2 text-[12px] font-extrabold text-white disabled:opacity-40 sm:min-h-[56px] sm:rounded-[15px] sm:px-6 sm:py-3 sm:text-[15px]">
-            Save & next
-          </button>
+        <div className="min-w-0 lg:sticky lg:top-24">
+          <Panel className="rounded-[14px] border border-[#D9E1ED] bg-white p-3 shadow-none sm:rounded-[18px] sm:border-2 sm:p-4">
+            <div className="mb-3 text-[15px] font-extrabold text-[#101B33] sm:text-[17px]">Question palette</div>
+            <div className="grid grid-cols-5 gap-2 sm:gap-2.5">
+              {activeQuestions.map((q, i) => {
+                const isCurrent = i === idx;
+                const isAnswered = answers[q.id] !== undefined;
+                const isMarked = marked.includes(q.id);
+                return <button key={q.id} type="button" onClick={() => setIdx(i)}
+                  aria-label={"Go to question " + (i + 1)}
+                  className={cls(
+                    "aspect-square w-full max-w-[42px] justify-self-center rounded-full border-2 text-[12px] font-bold transition sm:max-w-[48px] sm:text-[13px]",
+                    isCurrent ? "border-[#101B33] bg-[#214FC0] text-white ring-2 ring-[#214FC0] ring-offset-2"
+                      : isMarked ? "border-amber-500 bg-amber-50 text-amber-800"
+                      : isAnswered ? "border-[#214FC0] bg-[#214FC0] text-white"
+                      : "border-[#D9E1ED] bg-white text-[#59677F]"
+                  )}>
+                  {i + 1}
+                </button>;
+              })}
+            </div>
+            <div className="mt-4 flex flex-wrap gap-x-3 gap-y-2 border-t border-slate-100 pt-3 text-[10px] font-semibold text-slate-500 sm:text-[11px]">
+              <span><i className="mr-2 inline-block h-3 w-3 rounded-full bg-[#214FC0]" />Answered</span>
+              <span><i className="mr-2 inline-block h-3 w-3 rounded-full border-2 border-amber-500 bg-amber-50" />For review</span>
+              <span><i className="mr-2 inline-block h-3 w-3 rounded-full border-2 border-[#D9E1ED] bg-white" />Not answered</span>
+            </div>
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
+              <div className="text-xs font-bold text-slate-600">{answeredCount} / {n} answered</div>
+              <button type="button" onClick={() => setConfirmSubmit(true)} disabled={submitting}
+                className="rounded-lg bg-[#214FC0] px-3 py-2 text-[11px] font-extrabold text-white disabled:opacity-50">
+                Submit test
+              </button>
+            </div>
+          </Panel>
         </div>
       </div>
-
-      <Panel className="rounded-[16px] border border-[#D9E1ED] bg-white p-3 shadow-none sm:rounded-[20px] sm:border-2 sm:p-7">
-        <div className="mb-3 text-[16px] font-extrabold text-[#101B33] sm:mb-5 sm:text-[20px]">Question palette</div>
-        <div className="grid grid-cols-7 gap-x-1.5 gap-y-2 sm:grid-cols-8 sm:gap-2 md:grid-cols-10">
-          {activeQuestions.map((q, i) => {
-            const isCurrent = i === idx;
-            const isAnswered = answers[q.id] !== undefined;
-            const isMarked = marked.includes(q.id);
-            return <button key={q.id} type="button" onClick={() => setIdx(i)}
-              aria-label={"Go to question " + (i + 1)}
-              className={cls(
-                "aspect-square w-full max-w-[42px] justify-self-center rounded-full border-2 text-[12px] font-bold transition sm:max-w-[58px] sm:border-[3px] sm:text-[14px]",
-                isCurrent ? "border-[#101B33] bg-[#214FC0] text-white ring-2 ring-[#214FC0] ring-offset-2"
-                  : isMarked ? "border-amber-500 bg-amber-50 text-amber-800"
-                  : isAnswered ? "border-[#214FC0] bg-[#214FC0] text-white"
-                  : "border-[#D9E1ED] bg-white text-[#59677F]"
-              )}>
-              {i + 1}
-            </button>;
-          })}
-        </div>
-        <div className="mt-4 flex flex-wrap gap-x-3 gap-y-2 border-t border-slate-100 pt-3 text-[10px] font-semibold text-slate-500 sm:mt-5 sm:gap-x-5 sm:pt-4 sm:text-xs">
-          <span><i className="mr-2 inline-block h-3 w-3 rounded-full bg-[#214FC0]" />Answered</span>
-          <span><i className="mr-2 inline-block h-3 w-3 rounded-full border-2 border-amber-500 bg-amber-50" />Marked for review</span>
-          <span><i className="mr-2 inline-block h-3 w-3 rounded-full border-2 border-[#D9E1ED] bg-white" />Not answered</span>
-        </div>
-        <div className="mt-4 flex flex-wrap items-center justify-between gap-2 sm:mt-5 sm:gap-3">
-          <div className="text-xs font-bold text-slate-600 sm:text-sm">{answeredCount} of {n} answered</div>
-          <button type="button" onClick={() => void finish(false)} disabled={submitting}
-            className="rounded-lg bg-[#214FC0] px-4 py-2.5 text-xs font-extrabold text-white disabled:opacity-50 sm:rounded-xl sm:px-6 sm:py-3 sm:text-sm">
-            {submitting ? "Submitting…" : "Submit test"}
-          </button>
-        </div>
-      </Panel>
     </div>;
   };
 
