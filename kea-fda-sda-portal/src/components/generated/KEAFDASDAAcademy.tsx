@@ -59,7 +59,7 @@ function Panel({
   children: ReactNode;
   className?: string;
 }) {
-  return <section className={cls("rounded-2xl border border-slate-200 bg-white shadow-sm", className)}>{children}</section>;
+  return <section className={cls("rounded-2xl border border-[#DCE3EE] bg-white shadow-[0_1px_3px_rgba(15,23,42,0.06)]", className)}>{children}</section>;
 }
 type BankSubject = { id: string; paper: string; slug: string; name: { en?: string; kn?: string }; sort_order: number; active: boolean };
 type BankTopic = { id: string; subject_id: string; slug: string; name: { en?: string; kn?: string }; sort_order: number; active: boolean };
@@ -92,6 +92,25 @@ type AttemptReviewRow = {
   correct_option: number;
   answer_note: { en?: string; kn?: string };
 };
+type PerformanceAttempt = {
+  id: string;
+  paper: string;
+  mode: string;
+  started_at: string;
+  submitted_at: string;
+  total_questions: number;
+  correct_count: number;
+  wrong_count: number;
+  skipped_count: number;
+  score: number;
+};
+type PerformanceAnswer = {
+  attempt_id: string;
+  question_id: string;
+  selected_option: number | null;
+  is_correct: boolean | null;
+};
+type PerformanceQuestionMeta = { id: string; subject_id: string; topic_id: string | null };
 type AttemptResult = {
   attempt_id: string;
   score: number;
@@ -113,6 +132,11 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
   const [selectedFullMockId, setSelectedFullMockId] = useState("");
   const [bankLoading, setBankLoading] = useState(true);
   const [bankError, setBankError] = useState("");
+  const [performanceLoading, setPerformanceLoading] = useState(false);
+  const [performanceError, setPerformanceError] = useState("");
+  const [performanceAttempts, setPerformanceAttempts] = useState<PerformanceAttempt[]>([]);
+  const [performanceAnswers, setPerformanceAnswers] = useState<PerformanceAnswer[]>([]);
+  const [performanceQuestions, setPerformanceQuestions] = useState<PerformanceQuestionMeta[]>([]);
   const [importBusy, setImportBusy] = useState(false);
   const loadBank = async () => {
     setBankLoading(true);
@@ -170,6 +194,84 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
   useEffect(() => {
     void loadBank();
   }, [supabaseClient]);
+
+  useEffect(() => {
+    if (page !== "performance") return;
+    let cancelled = false;
+    const loadPerformance = async () => {
+      setPerformanceLoading(true);
+      setPerformanceError("");
+      const { data: authData, error: authError } = await supabaseClient.auth.getUser();
+      if (authError || !authData.user) {
+        if (!cancelled) {
+          setPerformanceError(authError?.message || "Please sign in again to view performance.");
+          setPerformanceLoading(false);
+        }
+        return;
+      }
+      const { data: attempts, error: attemptError } = await supabaseClient
+        .from("test_attempts")
+        .select("id, paper, mode, started_at, submitted_at, total_questions, correct_count, wrong_count, skipped_count, score")
+        .eq("user_id", authData.user.id)
+        .eq("status", "submitted")
+        .order("submitted_at", { ascending: false })
+        .limit(100);
+      if (attemptError) {
+        if (!cancelled) {
+          setPerformanceError(attemptError.message);
+          setPerformanceLoading(false);
+        }
+        return;
+      }
+      const attemptRows = (attempts || []) as PerformanceAttempt[];
+      if (!attemptRows.length) {
+        if (!cancelled) {
+          setPerformanceAttempts([]);
+          setPerformanceAnswers([]);
+          setPerformanceQuestions([]);
+          setPerformanceLoading(false);
+        }
+        return;
+      }
+      const attemptIds = attemptRows.map(item => item.id);
+      const { data: answerData, error: answerError } = await supabaseClient
+        .from("attempt_answers")
+        .select("attempt_id, question_id, selected_option, is_correct")
+        .in("attempt_id", attemptIds);
+      if (answerError) {
+        if (!cancelled) {
+          setPerformanceError(answerError.message);
+          setPerformanceLoading(false);
+        }
+        return;
+      }
+      const answerRows = (answerData || []) as PerformanceAnswer[];
+      const questionIds = Array.from(new Set(answerRows.map(item => item.question_id)));
+      let questionRows: PerformanceQuestionMeta[] = [];
+      if (questionIds.length) {
+        const { data: questionData, error: questionError } = await supabaseClient
+          .from("questions")
+          .select("id, subject_id, topic_id")
+          .in("id", questionIds);
+        if (questionError) {
+          if (!cancelled) {
+            setPerformanceError(questionError.message);
+            setPerformanceLoading(false);
+          }
+          return;
+        }
+        questionRows = (questionData || []) as PerformanceQuestionMeta[];
+      }
+      if (!cancelled) {
+        setPerformanceAttempts(attemptRows);
+        setPerformanceAnswers(answerRows);
+        setPerformanceQuestions(questionRows);
+        setPerformanceLoading(false);
+      }
+    };
+    void loadPerformance();
+    return () => { cancelled = true; };
+  }, [page, supabaseClient]);
   const paperCode = paper.startsWith("Paper 1") ? "paper1" : "paper2";
   const subjectsForPaper = bankSubjects.filter(s => s.paper === paperCode);
   const selectedQuestionRows = bankQuestions.filter(q => {
@@ -443,14 +545,14 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
   </div>
  </Panel>;
   const test = () => {
-    if (!question) return <Panel className="p-6 text-sm text-slate-500">No question is loaded for this attempt.</Panel>;
+    if (!question) return <Panel className="p-4 text-sm text-slate-500">No question is loaded for this attempt.</Panel>;
     const selected = answers[question.id];
     const answerFeedback = feedback[question.id];
     const subject = bankSubjects.find(s => s.id === question.subject_id);
     const questionNumber = idx + 1;
     const title = paper.startsWith("Paper 1")
-      ? "Paper-1 (General Knowledge)"
-      : "Paper-2 (Kannada · English · Computer)";
+      ? "Paper-1 · General Knowledge"
+      : "Paper-2 · Kannada, English & Computer";
     const nextQuestion = () => {
       if (idx < n - 1) setIdx(current => current + 1);
     };
@@ -458,79 +560,54 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
       ? items.filter(id => id !== question.id)
       : [...items, question.id]);
 
-    return <div className="min-h-0 space-y-3 rounded-2xl bg-[#F3F5F9] p-2 pb-5 sm:min-h-[80vh] sm:space-y-5 sm:p-5 sm:pb-8">
-      <section className="space-y-2.5 px-1 pt-1 sm:space-y-4">
-        <div className="text-[10px] font-bold uppercase tracking-[0.16em] text-slate-500 sm:text-[12px] sm:tracking-[0.18em]">
-          {mode === "Exam" ? "MOCK TEST · TIMED" : "SUBJECT PRACTICE"}
-        </div>
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div className="min-w-0 flex-1">
-            <h1 className="text-[19px] font-extrabold leading-[1.25] tracking-tight text-[#101B33] sm:text-3xl">
-              KEA FDA-SDA · {mode === "Exam" ? "Mock Test" : "Practice"} · {title}
-            </h1>
+    return <div className="min-h-[calc(100dvh-1rem)] space-y-2.5 rounded-xl bg-[#F3F5F9] p-2 sm:space-y-3 sm:p-3">
+      <section className="rounded-xl border border-[#DCE3EE] bg-white px-3 py-2.5 shadow-sm sm:px-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="min-w-0 text-[11px] font-extrabold text-slate-700 sm:text-sm">
+            <span className="text-[#214FC0]">Question {questionNumber} of {n}</span>
+            <span className="mx-1.5 text-slate-300">·</span>
+            {mode === "Exam" ? "Mock Test" : "Practice"}
+            <span className="mx-1.5 text-slate-300">·</span>
+            {title}
+          </div>
+          <div className="flex shrink-0 items-center gap-1.5">
+            {mode === "Exam" && <>
+              <button type="button" onClick={() => setTimerEnabled(value => !value)} aria-pressed={timerEnabled}
+                className={cls("rounded-lg border px-2 py-1.5 text-[10px] font-extrabold", timerEnabled ? "border-emerald-200 bg-emerald-50 text-emerald-700" : "border-slate-200 bg-white text-slate-500")}>
+                TIMER {timerEnabled ? "ON" : "PAUSED"}
+              </button>
+              <span className="rounded-lg bg-[#E8EEF8] px-2.5 py-1.5 font-mono text-xs font-bold text-[#15213A] sm:text-sm">{timerEnabled ? timer : "PAUSED"}</span>
+            </>}
+            <button type="button" onClick={() => setConfirmSubmit(true)} disabled={submitting}
+              className="rounded-lg bg-[#214FC0] px-3 py-1.5 text-[11px] font-extrabold text-white hover:bg-[#1C45A7] disabled:opacity-50 sm:text-xs">
+              {submitting ? "Submitting…" : "Submit"}
+            </button>
           </div>
         </div>
-        <div className="flex flex-wrap items-center gap-3">
-          {mode === "Exam" && <button
-            type="button"
-            onClick={() => setTimerEnabled(value => !value)}
-            aria-pressed={timerEnabled}
-            className={cls(
-              "inline-flex min-h-[38px] items-center gap-2 rounded-full border-2 px-3 py-1.5 text-[11px] font-extrabold tracking-wide transition sm:min-h-[48px] sm:gap-3 sm:px-4 sm:py-2 sm:text-sm",
-              timerEnabled
-                ? "border-emerald-600 bg-emerald-50 text-emerald-700"
-                : "border-slate-300 bg-white text-slate-500"
-            )}
-          >
-            <span className={cls("relative inline-flex h-6 w-10 items-center rounded-full transition sm:h-7 sm:w-12", timerEnabled ? "bg-emerald-700" : "bg-slate-300")}>
-              <span className={cls("h-4 w-4 rounded-full bg-white shadow transition-transform sm:h-5 sm:w-5", timerEnabled ? "translate-x-5 sm:translate-x-6" : "translate-x-1")} />
-            </span>
-            ⏱ TIMER {timerEnabled ? "ON" : "PAUSED"}
-          </button>}
-          {mode === "Exam" && <span className="rounded-lg bg-[#E8EEF8] px-3 py-2 font-mono text-[16px] font-bold tracking-wide text-[#15213A] sm:rounded-xl sm:px-4 sm:py-3 sm:text-[20px] sm:tracking-wider">
-            {timerEnabled ? timer : "PAUSED"}
-          </span>}
-          <button type="button" onClick={() => setConfirmSubmit(true)} disabled={submitting}
-            className="rounded-lg px-3 py-2 text-[13px] font-extrabold text-[#214FC0] hover:bg-blue-50 disabled:opacity-50 sm:rounded-xl sm:px-4 sm:py-3 sm:text-[15px]">
-            {submitting ? "Submitting…" : "Submit"}
-          </button>
-        </div>
-        <div className="h-2 overflow-hidden rounded-full bg-[#E5ECF7] sm:h-2.5">
+        <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-[#E5ECF7]">
           <div className="h-full rounded-full bg-[#2352C8] transition-all" style={{ width: ((questionNumber / Math.max(1, n)) * 100) + "%" }} />
         </div>
-        <div className="flex justify-between text-[10px] font-semibold text-slate-500 sm:text-[11px]">
+        <div className="mt-1 flex justify-between text-[10px] font-semibold text-slate-500">
           <span>{answeredCount} answered</span>
           <span>{n - answeredCount} remaining</span>
         </div>
       </section>
 
-      <div className="grid grid-cols-1 items-start gap-3 lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-5">
-        <div className="min-w-0 space-y-3">
-          <Panel className="rounded-[14px] border border-[#D9E1ED] bg-white p-3 shadow-none sm:rounded-[18px] sm:border-2 sm:p-5 lg:p-6">
-            <div className="mb-3 text-[16px] font-extrabold text-[#214FC0] sm:mb-4 sm:text-[18px]">
-              Question {questionNumber} of {n}
-            </div>
-            <div className="mb-3 inline-flex max-w-full rounded-full bg-[#E2ECFC] px-3 py-1.5 text-[11px] font-bold leading-4 text-[#214FC0] sm:mb-4 sm:px-4 sm:py-2 sm:text-[13px] sm:leading-5">
-              KEA FDA-SDA · {mode === "Exam" ? "Mock Test" : "Subject Practice"} · {title}
-            </div>
-            <div className="mb-4 flex flex-wrap gap-1.5 sm:mb-5 sm:gap-2">
-              <span className="rounded-full bg-[#EDF1F7] px-2.5 py-1.5 text-[10px] font-bold text-[#59677F] sm:px-3.5 sm:py-2 sm:text-[12px]">
-                {subject?.name.en || subject?.slug || "General Knowledge"}
-              </span>
-              <span className="rounded-full bg-[#EDF1F7] px-2.5 py-1.5 text-[10px] font-bold text-[#59677F] sm:px-3.5 sm:py-2 sm:text-[12px]">
-                {question.difficulty === "difficult" ? "Difficult" : question.difficulty === "tricky" ? "Tricky" : question.difficulty === "easy" ? "Easy" : "Moderate"}
-              </span>
-              <span className="rounded-full bg-[#EDF1F7] px-2.5 py-1.5 text-[10px] font-bold text-[#59677F] sm:px-3.5 sm:py-2 sm:text-[12px]">
-                Q{questionNumber}
-              </span>
+      <div className="grid grid-cols-1 items-start gap-2.5 lg:grid-cols-[minmax(0,1fr)_290px] lg:gap-3">
+        <div className="min-w-0 space-y-2.5">
+          <Panel className="rounded-xl border border-[#DCE3EE] bg-white p-3 shadow-sm sm:p-4">
+            <div className="mb-2 flex flex-wrap items-center gap-1.5">
+              <span className="rounded-full bg-[#E2ECFC] px-2.5 py-1 text-[10px] font-bold text-[#214FC0]">{subject?.name.en || subject?.slug || "General Knowledge"}</span>
+              <span className="rounded-full bg-[#EDF1F7] px-2.5 py-1 text-[10px] font-bold text-[#59677F]">{question.difficulty === "difficult" ? "Difficult" : question.difficulty === "tricky" ? "Tricky" : question.difficulty === "easy" ? "Easy" : "Moderate"}</span>
+              <span className="rounded-full bg-[#EDF1F7] px-2.5 py-1 text-[10px] font-bold text-[#59677F]">Q{questionNumber}</span>
             </div>
 
-            <div className="mb-4 min-h-0 space-y-2 sm:mb-5 sm:space-y-2.5">
-              {lang !== "ಕನ್ನಡ" && <h2 className="text-[15px] font-semibold leading-[1.5] text-[#101B33] sm:text-[16px] sm:leading-[1.6]">{question.question_text.en}</h2>}
-              {lang !== "English" && <p className="text-[15px] font-semibold leading-[1.55] text-[#101B33] sm:text-[16px] sm:leading-[1.6]">{question.question_text.kn}</p>}
+            <div className="mb-3 space-y-1.5">
+              {lang !== "ಕನ್ನಡ" && <h2 className="text-[15px] font-semibold leading-6 text-[#101B33] sm:text-base">{question.question_text.en}</h2>}
+              {lang !== "English" && <p className="text-[15px] font-semibold leading-7 text-[#101B33] sm:text-base sm:leading-7">{question.question_text.kn}</p>}
             </div>
 
-            <div className="space-y-2 sm:space-y-2.5">
+            <div className="space-y-1.5">
               {question.options.map((option, i) => {
                 const isSelected = selected === i;
                 const isCorrect = Boolean(answerFeedback && i === answerFeedback.correct_option);
@@ -539,16 +616,16 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
                   disabled={(mode === "Practice" && Boolean(answerFeedback)) || submitting}
                   onClick={() => void saveAnswer(question.id, i)}
                   className={cls(
-                    "flex min-h-[46px] w-full items-center gap-3 rounded-xl border border-[#D9E1ED] px-3 py-2 text-left transition sm:min-h-[52px] sm:gap-3.5 sm:rounded-[13px] sm:px-4 sm:py-2.5",
-                    isSelected ? "border-[#214FC0] bg-[#E3ECFC]" : "bg-white hover:border-blue-300",
+                    "flex min-h-[42px] w-full items-center gap-2.5 rounded-lg border px-3 py-2 text-left transition sm:min-h-[46px]",
+                    isSelected ? "border-[#214FC0] bg-[#E3ECFC]" : "border-[#DCE3EE] bg-white hover:border-blue-300",
                     isCorrect && "border-emerald-500 bg-emerald-50",
                     isWrongChoice && "border-rose-400 bg-rose-50"
                   )}>
                   <span className={cls(
-                    "flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2 text-[11px] font-extrabold sm:h-8 sm:w-8 sm:text-[12px]",
+                    "flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2 text-[11px] font-extrabold",
                     isSelected ? "border-[#214FC0] bg-[#214FC0] text-white" : "border-[#64748B] bg-white text-[#53637D]"
                   )}>{String.fromCharCode(65 + i)}</span>
-                  <span className="flex-1 text-[14px] font-medium leading-[1.4] text-[#101B33] sm:text-[15px] sm:leading-[1.5]">
+                  <span className="min-w-0 flex-1 text-[13px] font-medium leading-5 text-[#101B33] sm:text-sm">
                     {lang !== "ಕನ್ನಡ" && option.en}
                     {lang === "Bilingual" && <span className="mx-1 text-slate-400">/</span>}
                     {lang !== "English" && <span className={cls(lang === "Bilingual" && "block mt-1")}>{option.kn}</span>}
@@ -558,51 +635,39 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
               })}
             </div>
 
-            {mode === "Practice" && answerFeedback && <div className={cls("mt-4 rounded-xl border p-3 sm:mt-5 sm:p-4", answerFeedback.is_correct ? "border-emerald-200 bg-emerald-50" : "border-rose-200 bg-rose-50")}>
-              <div className="text-[12px] font-extrabold uppercase tracking-wider">{answerFeedback.is_correct ? "Correct answer" : "Review this answer"}</div>
-              {lang !== "ಕನ್ನಡ" && <p className="mt-2 text-[13px] leading-5 text-slate-700">{answerFeedback.explanation.en || "Explanation not added yet."}</p>}
-              {lang !== "English" && <p className="mt-1 text-[13px] leading-5 text-slate-700">{answerFeedback.explanation.kn || "ವಿವರಣೆ ಇನ್ನೂ ಸೇರಿಸಲಾಗಿಲ್ಲ."}</p>}
+            {mode === "Practice" && answerFeedback && <div className={cls("mt-3 rounded-lg border p-3", answerFeedback.is_correct ? "border-emerald-200 bg-emerald-50" : "border-rose-200 bg-rose-50")}>
+              <div className="text-[11px] font-extrabold uppercase tracking-wider">{answerFeedback.is_correct ? "Correct answer" : "Review this answer"}</div>
+              {lang !== "ಕನ್ನಡ" && <p className="mt-1.5 text-xs leading-5 text-slate-700">{answerFeedback.explanation.en || "Explanation not added yet."}</p>}
+              {lang !== "English" && <p className="mt-1 text-xs leading-6 text-slate-700">{answerFeedback.explanation.kn || "ವಿವರಣೆ ಇನ್ನೂ ಸೇರಿಸಲಾಗಿಲ್ಲ."}</p>}
             </div>}
           </Panel>
 
-          {runtimeError && <p role="alert" className="rounded-lg bg-rose-50 p-3 text-xs text-rose-700">{runtimeError}</p>}
+          {runtimeError && <p role="alert" className="rounded-lg border border-rose-200 bg-rose-50 p-2.5 text-xs text-rose-700">{runtimeError}</p>}
 
-          {confirmSubmit && <div className="rounded-xl border border-[#D7A93B] bg-[#FFF4D8] p-4">
-            <p className="text-[13px] leading-5 text-[#4A3A16]">
-              <strong>Submit the test?</strong> You have answered {answeredCount} of {n}. {n - answeredCount} unanswered questions will count as skipped.
-            </p>
-            <div className="mt-3 flex flex-wrap gap-2">
-              <button type="button" disabled={submitting} onClick={() => void finish(false)} className="rounded-lg bg-[#214FC0] px-4 py-2.5 text-[13px] font-extrabold text-white disabled:opacity-50">
-                {submitting ? "Submitting…" : "Submit now"}
-              </button>
-              <button type="button" disabled={submitting} onClick={() => setConfirmSubmit(false)} className="rounded-lg border border-[#D7DFEA] bg-white px-4 py-2.5 text-[13px] font-bold text-slate-700 disabled:opacity-50">
-                Keep working
-              </button>
+          {confirmSubmit && <div className="rounded-xl border border-[#D7A93B] bg-[#FFF4D8] p-3">
+            <p className="text-xs leading-5 text-[#4A3A16]"><strong>Submit the test?</strong> You have answered {answeredCount} of {n}. {n - answeredCount} unanswered questions will count as skipped.</p>
+            <div className="mt-2 flex flex-wrap gap-2">
+              <button type="button" disabled={submitting} onClick={() => void finish(false)} className="rounded-lg bg-[#214FC0] px-3 py-2 text-xs font-extrabold text-white disabled:opacity-50">{submitting ? "Submitting…" : "Submit now"}</button>
+              <button type="button" disabled={submitting} onClick={() => setConfirmSubmit(false)} className="rounded-lg border border-[#D7DFEA] bg-white px-3 py-2 text-xs font-bold text-slate-700 disabled:opacity-50">Keep working</button>
             </div>
           </div>}
 
-          <div className="grid grid-cols-2 gap-2 px-0.5 sm:flex sm:flex-wrap sm:items-center sm:gap-3">
+          <div className="grid grid-cols-3 gap-1.5 sm:flex sm:flex-wrap sm:items-center sm:justify-between sm:gap-2">
             <button type="button" disabled={idx === 0 || submitting} onClick={() => setIdx(value => Math.max(0, value - 1))}
-              className="col-span-2 min-h-[42px] rounded-lg border border-[#D9E1ED] bg-white px-3 py-2 text-[12px] font-bold text-slate-600 disabled:opacity-40 sm:col-span-1 sm:min-h-[48px] sm:rounded-xl sm:px-4 sm:text-[13px]">
-              Previous question
+              className="min-h-[38px] rounded-lg border border-[#DCE3EE] bg-white px-2 py-2 text-[10px] font-bold text-slate-600 disabled:opacity-40 sm:px-3 sm:text-xs">← Previous</button>
+            <button type="button" disabled={submitting} onClick={toggleReview}
+              className={cls("min-h-[38px] rounded-lg border px-2 py-2 text-[10px] font-bold sm:px-3 sm:text-xs", marked.includes(question.id) ? "border-amber-300 bg-amber-50 text-amber-800" : "border-[#DCE3EE] bg-white text-[#101B33]")}>
+              {marked.includes(question.id) ? "For review ✓" : "Mark review"}
             </button>
-            <div className="contents sm:flex sm:flex-1 sm:flex-wrap sm:items-center sm:justify-end sm:gap-3">
-              <button type="button" disabled={submitting} onClick={toggleReview}
-                className={cls("min-h-[42px] rounded-lg border px-2 py-2 text-[11px] font-bold sm:min-h-[48px] sm:rounded-xl sm:px-4 sm:text-[13px]", marked.includes(question.id) ? "border-amber-500 bg-amber-50 text-amber-800" : "border-[#D9E1ED] bg-white text-[#101B33]")}>
-                {marked.includes(question.id) ? "Marked for review ✓" : "Mark for review"}
-              </button>
-              <button type="button" disabled={idx >= n - 1 || submitting} onClick={nextQuestion}
-                className="min-h-[42px] rounded-lg bg-[#214FC0] px-2 py-2 text-[11px] font-extrabold text-white disabled:opacity-40 sm:min-h-[48px] sm:rounded-xl sm:px-4 sm:text-[13px]">
-                Save & next
-              </button>
-            </div>
+            <button type="button" disabled={idx >= n - 1 || submitting} onClick={nextQuestion}
+              className="min-h-[38px] rounded-lg bg-[#214FC0] px-2 py-2 text-[10px] font-extrabold text-white disabled:opacity-40 sm:px-3 sm:text-xs">Save & next →</button>
           </div>
         </div>
 
-        <div className="min-w-0 lg:sticky lg:top-24">
-          <Panel className="rounded-[14px] border border-[#D9E1ED] bg-white p-3 shadow-none sm:rounded-[18px] sm:border-2 sm:p-4">
-            <div className="mb-3 text-[15px] font-extrabold text-[#101B33] sm:text-[17px]">Question palette</div>
-            <div className="grid grid-cols-5 gap-2 sm:gap-2.5">
+        <div className="min-w-0 lg:sticky lg:top-2">
+          <Panel className="rounded-xl border border-[#DCE3EE] bg-white p-3 shadow-sm sm:p-3.5">
+            <div className="mb-2 text-sm font-extrabold text-[#101B33]">Question palette</div>
+            <div className="grid grid-cols-5 gap-1.5 sm:gap-2">
               {activeQuestions.map((q, i) => {
                 const isCurrent = i === idx;
                 const isAnswered = answers[q.id] !== undefined;
@@ -610,28 +675,22 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
                 return <button key={q.id} type="button" onClick={() => setIdx(i)}
                   aria-label={"Go to question " + (i + 1)}
                   className={cls(
-                    "aspect-square w-full max-w-[42px] justify-self-center rounded-full border-2 text-[12px] font-bold transition sm:max-w-[48px] sm:text-[13px]",
-                    isCurrent ? "border-[#101B33] bg-[#214FC0] text-white ring-2 ring-[#214FC0] ring-offset-2"
+                    "aspect-square w-full max-w-[38px] justify-self-center rounded-full border-2 text-[11px] font-bold transition sm:max-w-[42px]",
+                    isCurrent ? "border-[#101B33] bg-[#214FC0] text-white ring-2 ring-[#214FC0] ring-offset-1"
                       : isMarked ? "border-amber-500 bg-amber-50 text-amber-800"
                       : isAnswered ? "border-[#214FC0] bg-[#214FC0] text-white"
-                      : "border-[#D9E1ED] bg-white text-[#59677F]"
+                      : "border-[#DCE3EE] bg-white text-[#59677F]"
                   )}>
                   {i + 1}
                 </button>;
               })}
             </div>
-            <div className="mt-4 flex flex-wrap gap-x-3 gap-y-2 border-t border-slate-100 pt-3 text-[10px] font-semibold text-slate-500 sm:text-[11px]">
-              <span><i className="mr-2 inline-block h-3 w-3 rounded-full bg-[#214FC0]" />Answered</span>
-              <span><i className="mr-2 inline-block h-3 w-3 rounded-full border-2 border-amber-500 bg-amber-50" />For review</span>
-              <span><i className="mr-2 inline-block h-3 w-3 rounded-full border-2 border-[#D9E1ED] bg-white" />Not answered</span>
+            <div className="mt-2 flex flex-wrap gap-x-2.5 gap-y-1 border-t border-slate-100 pt-2 text-[10px] font-semibold text-slate-500">
+              <span><i className="mr-1.5 inline-block h-2.5 w-2.5 rounded-full bg-[#214FC0]" />Answered</span>
+              <span><i className="mr-1.5 inline-block h-2.5 w-2.5 rounded-full border-2 border-amber-500 bg-amber-50" />For review</span>
+              <span><i className="mr-1.5 inline-block h-2.5 w-2.5 rounded-full border-2 border-[#DCE3EE] bg-white" />Not answered</span>
             </div>
-            <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
-              <div className="text-xs font-bold text-slate-600">{answeredCount} / {n} answered</div>
-              <button type="button" onClick={() => setConfirmSubmit(true)} disabled={submitting}
-                className="rounded-lg bg-[#214FC0] px-3 py-2 text-[11px] font-extrabold text-white disabled:opacity-50">
-                Submit test
-              </button>
-            </div>
+            <div className="mt-2 border-t border-slate-100 pt-2 text-xs font-bold text-slate-600">{answeredCount} / {n} answered</div>
           </Panel>
         </div>
       </div>
@@ -810,8 +869,8 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
       </div>
     </div>;
   };
-  const dash = () => <div className="space-y-6">
-  <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#173B76] via-[#24509A] to-[#2B59A5] p-7 text-white"><div className="relative z-10 max-w-2xl"><span className="rounded-full border border-white/20 bg-white/10 px-3 py-1 text-[10px] font-extrabold tracking-widest">KEA FDA + SDA · PREPARATION HUB</span><h2 className="mt-4 text-3xl font-black leading-tight">Your 180+ journey starts here.</h2><p className="mt-2 max-w-xl text-sm leading-6 text-blue-100">Previous papers, topic practice, mock tests and bilingual revision — in one focused workspace. FDA-level practice first, with SDA concepts for a strong foundation.</p><div className="mt-5 flex flex-wrap gap-2"><Btn onClick={() => setPage("mock")}>Start a mock test →</Btn><Btn kind="light" onClick={() => setPage("practice")}>Practice by subject</Btn></div></div><div className="absolute -right-16 -top-20 h-72 w-72 rounded-full border-[34px] border-white/5" /></div>
+  const dash = () => <div className="space-y-3 sm:space-y-4">
+  <div className="relative overflow-hidden rounded-2xl border border-[#284E8A] bg-gradient-to-r from-[#173B76] via-[#24509A] to-[#2B59A5] p-4 text-white sm:p-5"><div className="relative z-10 max-w-2xl"><span className="rounded-full border border-white/20 bg-white/10 px-3 py-1 text-[10px] font-extrabold tracking-widest">KEA FDA + SDA · PREPARATION HUB</span><h2 className="mt-2 text-2xl font-black leading-tight sm:text-3xl">Your 180+ journey starts here.</h2><p className="mt-2 max-w-xl text-sm leading-6 text-blue-100">Previous papers, topic practice, mock tests and bilingual revision — in one focused workspace. FDA-level practice first, with SDA concepts for a strong foundation.</p><div className="mt-3 flex flex-wrap gap-2"><Btn onClick={() => setPage("mock")}>Start a mock test →</Btn><Btn kind="light" onClick={() => setPage("practice")}>Practice by subject</Btn></div></div><div className="absolute -right-16 -top-20 h-72 w-72 rounded-full border-[34px] border-white/5" /></div>
   <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">{[{
         n: String(publishedQuestionCount),
         t: "Live questions",
@@ -833,7 +892,7 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
         s: "Out of 200",
         ic: "↗"
       }].map(x => <Panel key={x.t} className="p-4"><div className="flex justify-between text-xs font-bold text-slate-500"><span>{x.t}</span><span className="text-lg text-[#2856A5]">{x.ic}</span></div><div className="mt-2 text-2xl font-black text-slate-900">{x.n}</div><div className="mt-1 text-[11px] text-slate-400">{x.s}</div></Panel>)}</div>
-  <div className="grid gap-5 xl:grid-cols-[1.35fr_.9fr]"><div className="space-y-5"><div><h3 className="mb-3 text-lg font-extrabold">Continue your preparation</h3><div className="grid gap-3 md:grid-cols-2">{[{
+  <div className="grid gap-3 xl:grid-cols-[1.35fr_.9fr]"><div className="space-y-5"><div><h3 className="mb-3 text-lg font-extrabold">Continue your preparation</h3><div className="grid gap-3 md:grid-cols-2">{[{
               t: "Indian Polity",
               d: "Constitution · Rights · Parliament",
               tag: "FDA priority"
@@ -940,16 +999,103 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
         d: "Practise CPU, RAM, ROM and networking.",
         s: "Computer"
       }].map(x => <div key={x.id} className="flex gap-3 border-t border-slate-100 px-5 py-4"><input type="checkbox" checked={resolved.includes(x.id)} onChange={() => setResolved(v => v.includes(x.id) ? v.filter(i => i !== x.id) : [...v, x.id])} className="mt-1 accent-[#2856A5]" /><div><b className={cls("text-sm", resolved.includes(x.id) && "text-slate-400 line-through")}>{x.t}</b><p className="mt-1 text-xs text-slate-500">{x.d}</p><span className="mt-2 inline-block rounded bg-slate-100 px-2 py-1 text-[10px] text-slate-500">{x.s}</span></div></div>)}</Panel><p className="text-xs text-slate-400">Production rule: mistake items can be cleared after two consecutive correct answers.</p></div>;
-  const performance = () => <div className="space-y-5"><div><h2 className="text-xl font-black">Performance Analytics</h2><p className="mt-1 text-sm text-slate-500">Your actual responses will populate these insights after test attempts.</p></div><div className="grid gap-3 sm:grid-cols-3">{[{
-        n: "—",
-        t: "Overall accuracy"
-      }, {
-        n: "0",
-        t: "Tests completed"
-      }, {
-        n: "180+",
-        t: "Target score"
-      }].map(x => <Panel className="p-5" key={x.t}><div className="text-2xl font-black">{x.n}</div><div className="mt-1 text-sm font-bold">{x.t}</div><div className="mt-1 text-xs text-slate-400">Awaiting test data</div></Panel>)}</div><Panel className="p-5"><h3 className="font-extrabold">Topic accuracy heatmap</h3><div className="mt-5 space-y-4">{["Indian Polity", "Indian History", "Karnataka GK", "Geography", "Computer Knowledge", "English"].map(x => <div key={x} className="grid grid-cols-[140px_1fr_26px] items-center gap-3"><span className="text-xs font-semibold text-slate-600">{x}</span><div className="h-2 rounded-full bg-slate-100" /><span className="text-xs text-slate-400">—</span></div>)}</div></Panel></div>;
+  const performance = () => {
+    const answeredRows = performanceAnswers.filter(answer => answer.selected_option !== null);
+    const totalCorrect = answeredRows.filter(answer => answer.is_correct === true).length;
+    const totalWrong = answeredRows.filter(answer => answer.is_correct === false).length;
+    const totalSkipped = performanceAnswers.filter(answer => answer.selected_option === null).length;
+    const overallAccuracy = answeredRows.length ? totalCorrect / answeredRows.length * 100 : 0;
+    const averageScore = performanceAttempts.length
+      ? performanceAttempts.reduce((sum, attempt) => sum + Number(attempt.score || 0), 0) / performanceAttempts.length
+      : 0;
+    const bestAttempt = [...performanceAttempts].sort((a, b) => Number(b.score) - Number(a.score))[0];
+    const questionMeta = new Map(performanceQuestions.map(question => [question.id, question]));
+    const groupMap = new Map<string, { key: string; name: string; subjectName: string; total: number; correct: number; wrong: number; skipped: number }>();
+    performanceAnswers.forEach(answer => {
+      const meta = questionMeta.get(answer.question_id);
+      const subject = bankSubjects.find(item => item.id === meta?.subject_id);
+      const topic = bankTopics.find(item => item.id === meta?.topic_id);
+      const key = topic ? "topic:" + topic.id : "subject:" + (subject?.id || meta?.subject_id || "unknown");
+      const group = groupMap.get(key) || {
+        key,
+        name: lang === "ಕನ್ನಡ"
+          ? (topic?.name.kn || subject?.name.kn || subject?.name.en || "ಇತರೆ")
+          : (topic?.name.en || topic?.name.kn || subject?.name.en || subject?.slug || "Other"),
+        subjectName: lang === "ಕನ್ನಡ" ? (subject?.name.kn || subject?.name.en || "ವಿಷಯ") : (subject?.name.en || "Subject"),
+        total: 0,
+        correct: 0,
+        wrong: 0,
+        skipped: 0
+      };
+      group.total += 1;
+      if (answer.selected_option === null) group.skipped += 1;
+      else if (answer.is_correct === true) group.correct += 1;
+      else if (answer.is_correct === false) group.wrong += 1;
+      groupMap.set(key, group);
+    });
+    const topicRows = Array.from(groupMap.values()).sort((a, b) => {
+      const aAccuracy = a.correct / Math.max(1, a.correct + a.wrong);
+      const bAccuracy = b.correct / Math.max(1, b.correct + b.wrong);
+      return aAccuracy - bAccuracy || b.wrong - a.wrong || b.skipped - a.skipped;
+    });
+    const fmtDate = (value: string) => new Date(value).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
+    return <div className="space-y-3 sm:space-y-4">
+      <div className="flex flex-wrap items-end justify-between gap-2">
+        <div><h2 className="text-lg font-black text-slate-900 sm:text-xl">Performance Analytics</h2><p className="mt-0.5 text-xs text-slate-500 sm:text-sm">Calculated from submitted tests and saved responses.</p></div>
+        <button type="button" onClick={() => setPage("mock")} className="rounded-lg border border-[#DCE3EE] bg-white px-3 py-2 text-xs font-bold text-[#2856A5] hover:border-blue-300">Take a test →</button>
+      </div>
+      {performanceError && <div className="rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs text-rose-700">{performanceError}</div>}
+      {performanceLoading ? <Panel className="p-5 text-sm text-slate-500">Loading your saved performance…</Panel> : <>
+        <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
+          {[
+            { value: performanceAttempts.length ? overallAccuracy.toFixed(1) + "%" : "—", label: "Overall accuracy", detail: performanceAttempts.length ? totalCorrect + " correct · " + totalWrong + " wrong" : "No submitted tests yet" },
+            { value: String(performanceAttempts.length), label: "Tests completed", detail: "Submitted attempts only" },
+            { value: performanceAttempts.length ? averageScore.toFixed(2) : "—", label: "Average score", detail: "Across submitted tests" },
+            { value: bestAttempt ? Number(bestAttempt.score).toFixed(2) + " / " + bestAttempt.total_questions : "180+", label: bestAttempt ? "Best score" : "Target score", detail: bestAttempt ? fmtDate(bestAttempt.submitted_at) : "Goal out of 200" }
+          ].map((item, index) => <Panel key={item.label} className="p-3 sm:p-4">
+            <div className="text-xl font-black text-[#173B76] sm:text-2xl">{item.value}</div>
+            <div className="mt-0.5 text-xs font-bold text-slate-800">{item.label}</div>
+            <div className="mt-1 text-[10px] text-slate-500">{item.detail}</div>
+          </Panel>)}
+        </div>
+
+        <div className="grid gap-3 xl:grid-cols-[1.2fr_.8fr]">
+          <Panel className="p-3 sm:p-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div><h3 className="text-sm font-extrabold text-slate-900">Topic accuracy heatmap</h3><p className="mt-0.5 text-[10px] text-slate-500">Weakest areas appear first · skipped answers are shown separately.</p></div>
+              <span className="rounded-full bg-blue-50 px-2.5 py-1 text-[10px] font-bold text-[#2856A5]">{topicRows.length} subjects / topics</span>
+            </div>
+            {topicRows.length === 0 ? <div className="mt-3 rounded-lg border border-dashed border-[#DCE3EE] bg-slate-50 p-4 text-center text-xs text-slate-500">Your topic breakdown will appear after you submit a test.</div> : <div className="mt-3 space-y-2.5">
+              {topicRows.map(item => {
+                const attempted = item.correct + item.wrong;
+                const itemAccuracy = attempted ? item.correct / attempted * 100 : 0;
+                return <div key={item.key} className="rounded-lg border border-[#E3E8F0] px-3 py-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="min-w-0"><div className="truncate text-xs font-bold text-slate-800">{item.name}</div><div className="text-[10px] text-slate-500">{item.subjectName}</div></div>
+                    <div className="shrink-0 text-right"><div className="text-xs font-extrabold text-slate-800">{itemAccuracy.toFixed(0)}%</div><div className="text-[9px] text-slate-500">{item.correct}C · {item.wrong}W · {item.skipped}S</div></div>
+                  </div>
+                  <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-[#EEF1F7]"><div className="h-full rounded-full bg-[#2856A5]" style={{ width: itemAccuracy + "%" }} /></div>
+                </div>;
+              })}
+            </div>}
+            <div className="mt-3 flex flex-wrap gap-3 border-t border-slate-100 pt-2 text-[10px] text-slate-500">
+              <span>{answeredRows.length} attempted</span><span>{totalCorrect} correct</span><span>{totalWrong} wrong</span><span>{totalSkipped} skipped</span>
+            </div>
+          </Panel>
+
+          <Panel className="overflow-hidden">
+            <div className="border-b border-[#E6EAF1] px-3 py-3 sm:px-4"><h3 className="text-sm font-extrabold text-slate-900">Recent test history</h3><p className="mt-0.5 text-[10px] text-slate-500">Latest submitted sessions</p></div>
+            {performanceAttempts.length === 0 ? <div className="p-4 text-xs text-slate-500">No completed tests yet. Your results will appear here after submission.</div> : <div className="divide-y divide-slate-100">
+              {performanceAttempts.slice(0, 6).map(attempt => <div key={attempt.id} className="px-3 py-3 sm:px-4">
+                <div className="flex items-center justify-between gap-2"><div className="text-xs font-bold text-slate-800">{attempt.paper === "paper1" ? "Paper 1 · General Knowledge" : "Paper 2 · Languages & Computer"}</div><div className="text-xs font-extrabold text-[#2856A5]">{Number(attempt.score).toFixed(2)} / {attempt.total_questions}</div></div>
+                <div className="mt-1 flex flex-wrap items-center justify-between gap-2 text-[10px] text-slate-500"><span>{fmtDate(attempt.submitted_at)} · {attempt.mode === "exam" ? "Exam mode" : "Practice mode"}</span><span>{attempt.correct_count}C · {attempt.wrong_count}W · {attempt.skipped_count}S</span></div>
+              </div>)}
+            </div>}
+          </Panel>
+        </div>
+      </>}
+    </div>;
+  };
   const admin = () => <div className="space-y-5"><div><h2 className="text-xl font-black">Question Bank Import</h2><p className="mt-1 text-sm text-slate-500">Import bilingual questions into Supabase. Answer keys remain restricted to admins.</p></div>
     <div className="grid gap-3 sm:grid-cols-3"><Panel className="p-4"><div className="text-2xl font-black text-slate-900">{bankQuestions.length}</div><div className="mt-1 text-xs font-bold text-slate-500">Questions visible to admin</div></Panel><Panel className="p-4"><div className="text-2xl font-black text-emerald-700">{publishedQuestionCount}</div><div className="mt-1 text-xs font-bold text-slate-500">Published</div></Panel><Panel className="p-4"><div className="text-2xl font-black text-amber-700">{draftQuestionCount}</div><div className="mt-1 text-xs font-bold text-slate-500">Draft / pending review</div></Panel></div>
     <Panel className="p-5"><div className="mb-4"><h3 className="font-extrabold text-slate-900">Bilingual JSON import</h3><p className="mt-1 text-xs leading-5 text-slate-500">Each item carries its exam, paper, subject_slug, English/Kannada question, bilingual options, correct_option (zero-based), explanation and source details.</p></div>
@@ -999,16 +1145,20 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
     }
   };
   const title = visibleNav.find(x => x.id === page)?.label || "Dashboard";
-  return <div className="min-h-screen overflow-x-hidden bg-[#F4F7FC] text-slate-800"><div className="mx-auto flex min-h-screen w-full max-w-[1920px]"><aside className="hidden h-screen w-[224px] shrink-0 flex-col overflow-y-auto border-r border-slate-200 bg-white px-3 py-4 lg:sticky lg:top-0 lg:flex"><div className="flex items-center gap-3 px-2"><div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#2856A5] text-lg font-black text-white">K</div><div><div className="text-sm font-black tracking-tight">KEA ACADEMY</div><div className="text-[10px] font-bold tracking-widest text-slate-400">FDA · SDA PREP</div></div></div><div className="mt-8 px-3 text-[10px] font-black uppercase tracking-widest text-slate-400">Learning menu</div><nav className="mt-3 space-y-1">{visibleNav.map(x => <button key={x.id} onClick={() => {
+  return <div className={cls("min-h-screen overflow-x-hidden text-slate-800", running ? "bg-[#F3F5F9]" : "bg-[#F4F7FC")}><div className={cls("mx-auto flex min-h-screen w-full max-w-[1920px]", running && "max-w-none")}>
+  {!running && <aside className="hidden h-screen w-[224px] shrink-0 flex-col overflow-y-auto border-r border-slate-200 bg-white px-3 py-4 lg:sticky lg:top-0 lg:flex"><div className="flex items-center gap-3 px-2"><div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#2856A5] text-lg font-black text-white">K</div><div><div className="text-sm font-black tracking-tight">KEA ACADEMY</div><div className="text-[10px] font-bold tracking-widest text-slate-400">FDA · SDA PREP</div></div></div><div className="mt-8 px-3 text-[10px] font-black uppercase tracking-widest text-slate-400">Learning menu</div><nav className="mt-3 space-y-1">{visibleNav.map(x => <button key={x.id} onClick={() => {
             setPage(x.id);
             setRunning(false);
             setDone(false);
             setNote("");
-          }} className={cls("flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-bold", page === x.id ? "bg-blue-50 text-[#2856A5]" : "text-slate-500 hover:bg-slate-50")}><span className="w-6 text-center text-base">{x.icon}</span>{x.label}{x.id === "admin" && <span className="ml-auto text-[9px] text-slate-400">ADMIN</span>}</button>)}</nav><div className="mt-auto rounded-2xl bg-[#F3F6FC] p-4"><div className="text-xs font-extrabold">Your target</div><div className="mt-1 text-2xl font-black text-[#2856A5]">180+</div><p className="mt-1 text-[11px] leading-5 text-slate-500">Accuracy first. Revise mistakes and build speed.</p><div className="mt-3 h-1.5 rounded-full bg-slate-200"><div className="h-1.5 w-[12%] rounded-full bg-[#2B59A5]" /></div></div></aside><main className="min-w-0 flex-1"><header className="sticky top-0 z-20 flex h-14 items-center justify-between border-b border-slate-200 bg-white/95 px-3 py-2 backdrop-blur md:px-5"><div className="flex items-center gap-3 lg:hidden"><div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#2856A5] font-black text-white">K</div><b className="text-sm">KEA ACADEMY</b></div><div className="hidden lg:block"><div className="text-sm font-extrabold">{title}</div><div className="text-[11px] text-slate-400">Personal FDA & SDA preparation workspace</div></div><div className="flex items-center gap-2"><span className="hidden rounded-full bg-emerald-50 px-3 py-1.5 text-[10px] font-bold text-emerald-700 sm:inline-flex">● Supabase connected</span><div className="inline-flex items-center gap-1 rounded-full border border-[#D9E1ED] bg-white p-1">
+          }} className={cls("flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-bold", page === x.id ? "bg-blue-50 text-[#2856A5]" : "text-slate-500 hover:bg-slate-50")}><span className="w-6 text-center text-base">{x.icon}</span>{x.label}{x.id === "admin" && <span className="ml-auto text-[9px] text-slate-400">ADMIN</span>}</button>)}</nav><div className="mt-auto rounded-2xl bg-[#F3F6FC] p-4"><div className="text-xs font-extrabold">Your target</div><div className="mt-1 text-2xl font-black text-[#2856A5]">180+</div><p className="mt-1 text-[11px] leading-5 text-slate-500">Accuracy first. Revise mistakes and build speed.</p><div className="mt-3 h-1.5 rounded-full bg-slate-200"><div className="h-1.5 w-[12%] rounded-full bg-[#2B59A5]" /></div></div></aside>}
+  <main className="min-w-0 flex-1">{!running && <header className="sticky top-0 z-20 flex h-14 items-center justify-between border-b border-slate-200 bg-white/95 px-3 py-2 backdrop-blur md:px-5"><div className="flex items-center gap-3 lg:hidden"><div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#2856A5] font-black text-white">K</div><b className="text-sm">KEA ACADEMY</b></div><div className="hidden lg:block"><div className="text-sm font-extrabold">{title}</div><div className="text-[11px] text-slate-400">Personal FDA & SDA preparation workspace</div></div><div className="flex items-center gap-2"><span className="hidden rounded-full bg-emerald-50 px-3 py-1.5 text-[10px] font-bold text-emerald-700 sm:inline-flex">● Supabase connected</span><div className="inline-flex items-center gap-1 rounded-full border border-[#D9E1ED] bg-white p-1">
   {([{ value: "English", label: "EN" }, { value: "ಕನ್ನಡ", label: "ಕನ್ನಡ" }] as const).map(option => <button key={option.value} type="button" onClick={() => setLang(option.value)} className={cls("rounded-full px-3 py-2 text-[11px] font-extrabold transition", lang === option.value ? "bg-[#214FC0] text-white" : "text-slate-500 hover:bg-slate-100")}>{option.label}</button>)}
-</div><button type="button" onClick={onSignOut} title="Sign out" aria-label="Sign out" className="flex h-9 w-9 items-center justify-center rounded-full bg-blue-100 text-xs font-black text-[#2856A5]">{displayName.slice(0, 1).toUpperCase()}</button></div></header><div className="border-b border-slate-200 bg-white px-2 py-1 lg:hidden"><div className="flex gap-1 overflow-x-auto">{visibleNav.slice(0, 7).map(x => <button key={x.id} onClick={() => {
+</div><button type="button" onClick={onSignOut} title="Sign out" aria-label="Sign out" className="flex h-9 w-9 items-center justify-center rounded-full bg-blue-100 text-xs font-black text-[#2856A5]">{displayName.slice(0, 1).toUpperCase()}</button></div></header>}
+  {!running && <div className="border-b border-slate-200 bg-white px-2 py-1 lg:hidden"><div className="flex gap-1 overflow-x-auto">{visibleNav.slice(0, 7).map(x => <button key={x.id} onClick={() => {
               setPage(x.id);
               setRunning(false);
               setDone(false);
-            }} className={cls("shrink-0 rounded-lg px-2.5 py-1.5 text-[11px] font-bold", page === x.id ? "bg-blue-50 text-[#2856A5]" : "text-slate-500")}>{x.label}</button>)}</div></div><div className="mx-auto w-full max-w-[1500px] px-3 py-3 md:px-5 md:py-4">{!running && !done && <div className="mb-3 flex flex-wrap items-center justify-between gap-2"><div><div className="text-[11px] font-bold text-slate-400">YOUR STUDY WORKSPACE</div><h1 className="mt-0.5 text-xl font-black tracking-tight sm:text-2xl">{page === "dashboard" ? `Good afternoon, ${displayName}` : title}</h1><p className="mt-0.5 text-xs text-slate-500 sm:text-sm">{page === "dashboard" ? "Let’s make today’s study session count." : "Build your confidence, one topic at a time."}</p></div>{page !== "dashboard" && <Btn kind="line" onClick={() => setPage("dashboard")}>⌂ Dashboard</Btn>}</div>}{note && <div className="mb-4 flex justify-between gap-3 rounded-xl border border-blue-100 bg-blue-50 px-4 py-3 text-sm text-blue-800"><span>{note}</span><button onClick={() => setNote("")}>×</button></div>}{body()}<footer className="mt-5 border-t border-slate-200 pt-3 text-center text-[10px] leading-5 text-slate-400">KEA Academy · Published bilingual questions, saved attempts and secure exam review are connected to Supabase.</footer></div></main></div></div>;
+            }} className={cls("shrink-0 rounded-lg px-2.5 py-1.5 text-[11px] font-bold", page === x.id ? "bg-blue-50 text-[#2856A5]" : "text-slate-500")}>{x.label}</button>)}</div></div>}
+  <div className={cls("mx-auto w-full", running ? "max-w-[1800px] px-2 py-2 sm:px-3" : "max-w-[1500px] px-3 py-3 md:px-5 md:py-4")}>{!running && !done && <div className="mb-3 flex flex-wrap items-center justify-between gap-2"><div><div className="text-[11px] font-bold text-slate-400">YOUR STUDY WORKSPACE</div><h1 className="mt-0.5 text-xl font-black tracking-tight sm:text-2xl">{page === "dashboard" ? `Good afternoon, ${displayName}` : title}</h1><p className="mt-0.5 text-xs text-slate-500 sm:text-sm">{page === "dashboard" ? "Let’s make today’s study session count." : "Build your confidence, one topic at a time."}</p></div>{page !== "dashboard" && <Btn kind="line" onClick={() => setPage("dashboard")}>⌂ Dashboard</Btn>}</div>}{note && <div className="mb-4 flex justify-between gap-3 rounded-xl border border-blue-100 bg-blue-50 px-4 py-3 text-sm text-blue-800"><span>{note}</span><button onClick={() => setNote("")}>×</button></div>}{body()}{!running && <footer className="mt-5 border-t border-slate-200 pt-3 text-center text-[10px] leading-5 text-slate-400">KEA Academy · Published bilingual questions, saved attempts and secure exam review are connected to Supabase.</footer>}</div></main></div></div>;
 };
