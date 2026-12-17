@@ -62,6 +62,7 @@ function Panel({
   return <section className={cls("rounded-2xl border border-slate-200 bg-white shadow-sm", className)}>{children}</section>;
 }
 type BankSubject = { id: string; paper: string; slug: string; name: { en?: string; kn?: string }; sort_order: number; active: boolean };
+type PublishedMockTest = { id: string; title: { en?: string; kn?: string }; exam: string; paper: string; duration_minutes: number; total_questions: number; negative_mark: number };
 type BankQuestion = {
   id: string;
   exam: string;
@@ -105,23 +106,29 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
   const [page, setPage] = useState("dashboard");
   const [bankSubjects, setBankSubjects] = useState<BankSubject[]>([]);
   const [bankQuestions, setBankQuestions] = useState<BankQuestion[]>([]);
+  const [publishedMockTests, setPublishedMockTests] = useState<PublishedMockTest[]>([]);
+  const [selectedFullMockId, setSelectedFullMockId] = useState("");
   const [bankLoading, setBankLoading] = useState(true);
   const [bankError, setBankError] = useState("");
   const [importBusy, setImportBusy] = useState(false);
   const loadBank = async () => {
     setBankLoading(true);
     setBankError("");
-    const [subjectResult, questionResult] = await Promise.all([
+    const [subjectResult, questionResult, mockTestResult] = await Promise.all([
       supabaseClient.from("subjects").select("id, paper, slug, name, sort_order, active").eq("active", true).order("sort_order", { ascending: true }),
-      supabaseClient.from("questions").select("id, exam, paper, subject_id, question_text, options, question_type, difficulty, source_type, source_year, source_exam, source_paper, status, created_at").order("created_at", { ascending: false }).limit(1000)
+      supabaseClient.from("questions").select("id, exam, paper, subject_id, question_text, options, question_type, difficulty, source_type, source_year, source_exam, source_paper, status, created_at").order("created_at", { ascending: false }).limit(1000),
+      supabaseClient.from("mock_tests").select("id, title, exam, paper, duration_minutes, total_questions, negative_mark").eq("published", true).eq("test_type", "full_mock").eq("paper", "paper1").order("created_at", { ascending: false })
     ]);
-    if (subjectResult.error || questionResult.error) {
-      setBankError(subjectResult.error?.message || questionResult.error?.message || "Could not load the question bank.");
+    if (subjectResult.error || questionResult.error || mockTestResult.error) {
+      setBankError(subjectResult.error?.message || questionResult.error?.message || mockTestResult.error?.message || "Could not load the question bank.");
     } else {
       const subjects = (subjectResult.data || []) as BankSubject[];
       const questions = (questionResult.data || []) as BankQuestion[];
+      const mockTests = (mockTestResult.data || []) as PublishedMockTest[];
       setBankSubjects(subjects);
       setBankQuestions(questions);
+      setPublishedMockTests(mockTests);
+      setSelectedFullMockId(current => current || mockTests[0]?.id || "");
       setPicked(current => current.length ? current : subjects.filter(s => s.paper === "paper1").map(s => s.slug));
     }
     setBankLoading(false);
@@ -165,6 +172,7 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
       && q.question_type === "single_choice";
   });
   const selectedQuestionCount = selectedQuestionRows.length;
+  const selectedFullMock = publishedMockTests.find(test => test.id === selectedFullMockId);
   const publishedQuestionCount = bankQuestions.filter(q => q.status === "published").length;
   const draftQuestionCount = bankQuestions.filter(q => q.status === "draft").length;
   const pyqQuestions = bankQuestions.filter(q => q.status === "published" && q.source_type === "official_pyq");
@@ -219,6 +227,65 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
     setConfirmSubmit(false);
     setSubmitting(false);
     setTime(mode === "Exam" ? chosen.length * 72 : 0);
+    setTimerEnabled(true);
+    setRunning(true);
+    setPage("mock");
+    setStarting(false);
+  };
+
+  const startPublishedFullMock = async () => {
+    if (starting || bankLoading || !selectedFullMock) return;
+    setStarting(true);
+    setRuntimeError("");
+    setNote("");
+    const { data: linkRows, error: linkError } = await supabaseClient
+      .from("mock_test_questions")
+      .select("question_id, question_order")
+      .eq("mock_test_id", selectedFullMock.id)
+      .order("question_order", { ascending: true });
+    if (linkError) {
+      setRuntimeError("Could not load the full-paper question order: " + linkError.message);
+      setStarting(false);
+      return;
+    }
+    const questionById = new Map(bankQuestions.map(item => [item.id, item]));
+    const chosen = (linkRows || [])
+      .map(row => questionById.get(row.question_id))
+      .filter((item): item is BankQuestion => Boolean(item));
+    if (chosen.length !== selectedFullMock.total_questions) {
+      setRuntimeError("This full paper is incomplete in the question bank: found " + chosen.length + " of " + selectedFullMock.total_questions + " questions. Refresh and contact the admin if this continues.");
+      setStarting(false);
+      return;
+    }
+    const languageValue = lang === "English" ? "en" : lang === "ಕನ್ನಡ" ? "kn" : "both";
+    const { data, error } = await supabaseClient.rpc("start_academy_attempt", {
+      p_exam: selectedFullMock.exam,
+      p_paper: selectedFullMock.paper,
+      p_mode: "exam",
+      p_language: languageValue,
+      p_question_ids: chosen.map(item => item.id)
+    });
+    if (error || !data) {
+      setRuntimeError(error?.message || "Could not start this full mock. Please refresh and try again.");
+      setStarting(false);
+      return;
+    }
+    setPaper("Paper 1 · General Knowledge");
+    setMode("Exam");
+    setCount(chosen.length);
+    setAttemptId(String(data));
+    setActiveQuestions(chosen);
+    setAnswers({});
+    setMarked([]);
+    setFeedback({});
+    setReviewRows({});
+    setAttemptResult(null);
+    setIdx(0);
+    setDone(false);
+    setShowReview(false);
+    setConfirmSubmit(false);
+    setSubmitting(false);
+    setTime(selectedFullMock.duration_minutes * 60);
     setTimerEnabled(true);
     setRunning(true);
     setPage("mock");
@@ -308,6 +375,21 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
    </div>
   </div>
   <div className="mt-5 border-t border-slate-100 pt-5"><div className="mb-3 flex justify-between"><label className="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">05 · Select subjects</label><button onClick={() => setPicked(subjectsForPaper.map(s => s.slug))} className="text-xs font-bold text-[#2856A5]">Select all</button></div><div className="flex flex-wrap gap-2">{subjectsForPaper.map(s => { const label = lang === "ಕನ್ನಡ" ? (s.name.kn || s.slug) : lang === "Bilingual" ? (s.name.en || s.slug) + " · " + (s.name.kn || "") : (s.name.en || s.slug); return <button key={s.id} onClick={() => toggle(s.slug)} className={cls("rounded-lg border px-3 py-2 text-xs font-bold", picked.includes(s.slug) ? "border-[#2856A5] bg-[#2B59A5] text-white" : "border-slate-200 text-slate-600")}>{picked.includes(s.slug) ? "✓ " : "＋ "}{label}</button>; })}</div>
+  {page === "mock" && <div className="mt-5 rounded-xl border border-[#D9E1ED] bg-[#F8FAFD] p-4">
+    <div className="mb-2 text-sm font-extrabold text-slate-900">Published full-paper tests</div>
+    {publishedMockTests.length === 0
+      ? <p className="text-xs text-slate-500">No published full-paper tests are available yet.</p>
+      : <>
+          <label className="mb-2 block text-xs font-semibold text-slate-600" htmlFor="published-full-mock">Choose a complete paper</label>
+          <select id="published-full-mock" value={selectedFullMockId} onChange={event => setSelectedFullMockId(event.target.value)} className="w-full rounded-xl border border-slate-200 bg-white px-3 py-3 text-sm font-semibold text-slate-800">
+            {publishedMockTests.map(test => <option key={test.id} value={test.id}>{lang === "ಕನ್ನಡ" ? (test.title.kn || test.title.en || "Full Mock") : (test.title.en || test.title.kn || "Full Mock")}</option>)}
+          </select>
+          {selectedFullMock && <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
+            <div className="text-xs leading-5 text-slate-600">{selectedFullMock.total_questions} questions · {selectedFullMock.duration_minutes} minutes · +1 / −{selectedFullMock.negative_mark} · Fixed exam order</div>
+            <Btn disabled={starting || bankLoading} onClick={() => void startPublishedFullMock()}>{starting ? "Preparing full paper…" : "Start Full Mock →"}</Btn>
+          </div>}
+        </>}
+  </div>}
   <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-slate-50 px-4 py-3 text-xs text-slate-600"><div className="flex flex-wrap gap-x-5 gap-y-2"><span><b className="text-slate-900">QUESTIONS</b> · {selectedQuestionCount} available</span><span><b className="text-slate-900">MARKING</b> · +1 / −0.25</span><span><b className="text-slate-900">SKIPPED</b> · 0</span></div><span className="text-slate-400">{bankLoading ? "Loading bank…" : "Live Supabase bank"}</span></div>
   {bankError && <p className="mt-3 rounded-lg bg-rose-50 p-3 text-xs text-rose-700">{bankError}</p>}
   <div className="mt-4 rounded-xl border border-amber-100 bg-amber-50 p-4 text-xs leading-5 text-amber-800">{selectedQuestionCount === 0 ? "No published single-choice questions are available for the selected subjects. Choose another subject or ask the admin to publish questions." : selectedQuestionCount + " published questions are ready. Your test will use up to " + Math.min(count, selectedQuestionCount) + " questions."}</div>
