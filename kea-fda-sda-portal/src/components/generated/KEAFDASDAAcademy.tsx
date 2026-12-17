@@ -2,8 +2,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
 const papers = {
   "Paper 1 · General Knowledge": ["Indian History", "Geography", "Indian Polity", "Indian Economy", "General Science", "Karnataka GK", "Current Affairs"],
-  "Paper 2 · Languages & Computer": ["General Kannada", "English", "Computer Knowledge"],
-  "Kannada Qualifying Test": ["Kannada Grammar", "Kannada Literature", "Comprehension", "Translation"]
+  "Paper 2 · Languages & Computer": ["General Kannada", "English", "Computer Knowledge"]
 };
 const nav = [{
   id: "dashboard",
@@ -143,6 +142,7 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
   const [reviewRows, setReviewRows] = useState<Record<string, AttemptReviewRow>>({});
   const [attemptResult, setAttemptResult] = useState<AttemptResult | null>(null);
   const [time, setTime] = useState(0);
+  const [timerEnabled, setTimerEnabled] = useState(true);
   const [showReview, setShowReview] = useState(false);
   const [starting, setStarting] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -154,7 +154,7 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
   useEffect(() => {
     void loadBank();
   }, [supabaseClient]);
-  const paperCode = paper.startsWith("Paper 1") ? "paper1" : paper.startsWith("Paper 2") ? "paper2" : "kannada_qualifying";
+  const paperCode = paper.startsWith("Paper 1") ? "paper1" : "paper2";
   const subjectsForPaper = bankSubjects.filter(s => s.paper === paperCode);
   const selectedQuestionRows = bankQuestions.filter(q => {
     const subject = bankSubjects.find(s => s.id === q.subject_id);
@@ -188,10 +188,6 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
 
   const start = async () => {
     if (starting || bankLoading || selectedQuestionCount < 1) return;
-    if (paperCode === "kannada_qualifying") {
-      setRuntimeError("The separate Kannada qualifying test is not connected in this step.");
-      return;
-    }
     setStarting(true);
     setRuntimeError("");
     setNote("");
@@ -221,6 +217,7 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
     setShowReview(false);
     setSubmitting(false);
     setTime(mode === "Exam" ? chosen.length * 72 : 0);
+    setTimerEnabled(true);
     setRunning(true);
     setPage("mock");
     setStarting(false);
@@ -278,7 +275,7 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
   };
 
   useEffect(() => {
-    if (!running || done || mode !== "Exam") return;
+    if (!running || done || mode !== "Exam" || !timerEnabled) return;
     const id = window.setInterval(() => {
       setTime(secondsLeft => {
         if (secondsLeft <= 1) {
@@ -290,7 +287,7 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
       });
     }, 1000);
     return () => window.clearInterval(id);
-  }, [running, done, mode, attemptId]);
+  }, [running, done, mode, attemptId, timerEnabled]);
 
   const toggle = (s: string) => setPicked(v => v.includes(s) ? v.filter(x => x !== s) : [...v, s]);
   const setup = () => <Panel className="p-5 md:p-6">
@@ -298,7 +295,7 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
   <div className="grid gap-5 md:grid-cols-2">
    <div><label className="mb-2 block text-[11px] font-extrabold uppercase tracking-wider text-slate-500">01 · Select paper</label><div className="space-y-2">{Object.keys(papers).map(p => <button key={p} onClick={() => {
             setPaper(p as keyof typeof papers);
-            const nextPaper = p.startsWith("Paper 1") ? "paper1" : p.startsWith("Paper 2") ? "paper2" : "kannada_qualifying";
+            const nextPaper = p.startsWith("Paper 1") ? "paper1" : "paper2";
             setPicked(bankSubjects.filter(s => s.paper === nextPaper).map(s => s.slug));
           }} className={cls("w-full rounded-xl border px-3 py-3 text-left text-sm font-bold", paper === p ? "border-[#2856A5] bg-blue-50 text-[#2856A5]" : "border-slate-200 text-slate-600")}>{paper === p ? "◉" : "○"}　{p}</button>)}</div></div>
    <div className="space-y-5">
@@ -310,8 +307,8 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
   <div className="mt-5 border-t border-slate-100 pt-5"><div className="mb-3 flex justify-between"><label className="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">05 · Select subjects</label><button onClick={() => setPicked(subjectsForPaper.map(s => s.slug))} className="text-xs font-bold text-[#2856A5]">Select all</button></div><div className="flex flex-wrap gap-2">{subjectsForPaper.map(s => { const label = lang === "ಕನ್ನಡ" ? (s.name.kn || s.slug) : lang === "Bilingual" ? (s.name.en || s.slug) + " · " + (s.name.kn || "") : (s.name.en || s.slug); return <button key={s.id} onClick={() => toggle(s.slug)} className={cls("rounded-lg border px-3 py-2 text-xs font-bold", picked.includes(s.slug) ? "border-[#2856A5] bg-[#2B59A5] text-white" : "border-slate-200 text-slate-600")}>{picked.includes(s.slug) ? "✓ " : "＋ "}{label}</button>; })}</div>
   <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-slate-50 px-4 py-3 text-xs text-slate-600"><div className="flex flex-wrap gap-x-5 gap-y-2"><span><b className="text-slate-900">QUESTIONS</b> · {selectedQuestionCount} available</span><span><b className="text-slate-900">MARKING</b> · +1 / −0.25</span><span><b className="text-slate-900">SKIPPED</b> · 0</span></div><span className="text-slate-400">{bankLoading ? "Loading bank…" : "Live Supabase bank"}</span></div>
   {bankError && <p className="mt-3 rounded-lg bg-rose-50 p-3 text-xs text-rose-700">{bankError}</p>}
-  <div className="mt-4 rounded-xl border border-amber-100 bg-amber-50 p-4 text-xs leading-5 text-amber-800">{paperCode === "kannada_qualifying" ? "The separate Kannada qualifying test will be connected after Paper 1 and Paper 2." : selectedQuestionCount === 0 ? "No published single-choice questions are available for the selected subjects. Choose another subject or ask the admin to publish questions." : selectedQuestionCount + " published questions are ready. Your test will use up to " + Math.min(count, selectedQuestionCount) + " questions."}</div>
-  <div className="mt-4 flex justify-end"><Btn disabled={starting || bankLoading || selectedQuestionCount === 0 || paperCode === "kannada_qualifying"} onClick={start}>{starting ? "Preparing questions…" : mode === "Exam" ? "Start timed exam →" : "Start practice →"}</Btn></div>{runtimeError && <p role="alert" className="mt-3 rounded-lg bg-rose-50 p-3 text-xs text-rose-700">{runtimeError}</p>}</div>
+  <div className="mt-4 rounded-xl border border-amber-100 bg-amber-50 p-4 text-xs leading-5 text-amber-800">{selectedQuestionCount === 0 ? "No published single-choice questions are available for the selected subjects. Choose another subject or ask the admin to publish questions." : selectedQuestionCount + " published questions are ready. Your test will use up to " + Math.min(count, selectedQuestionCount) + " questions."}</div>
+  <div className="mt-4 flex justify-end"><Btn disabled={starting || bankLoading || selectedQuestionCount === 0} onClick={start}>{starting ? "Preparing questions…" : mode === "Exam" ? "Start timed exam →" : "Start practice →"}</Btn></div>{runtimeError && <p role="alert" className="mt-3 rounded-lg bg-rose-50 p-3 text-xs text-rose-700">{runtimeError}</p>}</div>
  </Panel>;
   const test = () => {
     if (!question) return <Panel className="p-6 text-sm text-slate-500">No question is loaded for this attempt.</Panel>;
@@ -319,61 +316,172 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
     const answerFeedback = feedback[question.id];
     const subject = bankSubjects.find(s => s.id === question.subject_id);
     const questionNumber = idx + 1;
-    return <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <div className="text-xs font-extrabold uppercase tracking-wider text-[#2856A5]">{mode} · {paper}</div>
-          <h2 className="mt-1 text-xl font-extrabold text-slate-900">{subject?.name.en || "General Knowledge"} · Question Set</h2>
-          <p className="mt-1 text-xs text-slate-500">{questionNumber} of {n} questions · {mode === "Exam" ? "Answer key hidden until submission" : "Instant practice explanations"}</p>
+    const title = paper.startsWith("Paper 1")
+      ? "Paper-1 (General Knowledge)"
+      : "Paper-2 (Kannada · English · Computer)";
+    const nextQuestion = () => {
+      if (idx < n - 1) setIdx(current => current + 1);
+    };
+    const toggleReview = () => setMarked(items => items.includes(question.id)
+      ? items.filter(id => id !== question.id)
+      : [...items, question.id]);
+
+    return <div className="min-h-[80vh] space-y-5 rounded-2xl bg-[#F3F5F9] p-3 pb-8 sm:p-5">
+      <section className="space-y-4 px-1 pt-1">
+        <div className="text-[12px] font-bold uppercase tracking-[0.18em] text-slate-500">
+          {mode === "Exam" ? "MOCK TEST · TIMED" : "SUBJECT PRACTICE"}
         </div>
-        <div className="rounded-xl bg-amber-50 px-4 py-2 text-sm font-extrabold text-amber-700">◷ {mode === "Exam" ? timer : "Untimed"}</div>
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div className="min-w-0 flex-1">
+            <h1 className="text-[25px] font-extrabold leading-[1.2] tracking-tight text-[#101B33] sm:text-3xl">
+              KEA FDA-SDA · {mode === "Exam" ? "Mock Test" : "Practice"} · {title}
+            </h1>
+          </div>
+        </div>
+        <div className="flex flex-wrap items-center gap-3">
+          {mode === "Exam" && <button
+            type="button"
+            onClick={() => setTimerEnabled(value => !value)}
+            aria-pressed={timerEnabled}
+            className={cls(
+              "inline-flex min-h-[48px] items-center gap-3 rounded-full border-2 px-4 py-2 text-sm font-extrabold tracking-wide transition",
+              timerEnabled
+                ? "border-emerald-600 bg-emerald-50 text-emerald-700"
+                : "border-slate-300 bg-white text-slate-500"
+            )}
+          >
+            <span className={cls("relative inline-flex h-7 w-12 items-center rounded-full transition", timerEnabled ? "bg-emerald-700" : "bg-slate-300")}>
+              <span className={cls("h-5 w-5 rounded-full bg-white shadow transition-transform", timerEnabled ? "translate-x-6" : "translate-x-1")} />
+            </span>
+            ⏱ TIMER {timerEnabled ? "ON" : "PAUSED"}
+          </button>}
+          {mode === "Exam" && <span className="rounded-xl bg-[#E8EEF8] px-4 py-3 font-mono text-[20px] font-bold tracking-wider text-[#15213A]">
+            {timerEnabled ? timer : "PAUSED"}
+          </span>}
+          <button type="button" onClick={() => void finish(false)} disabled={submitting}
+            className="rounded-xl px-4 py-3 text-[15px] font-extrabold text-[#214FC0] hover:bg-blue-50 disabled:opacity-50">
+            {submitting ? "Submitting…" : "Submit"}
+          </button>
+        </div>
+        <div className="h-2.5 overflow-hidden rounded-full bg-[#E5ECF7]">
+          <div className="h-full rounded-full bg-[#2352C8] transition-all" style={{ width: ((questionNumber / Math.max(1, n)) * 100) + "%" }} />
+        </div>
+        <div className="flex justify-between text-[11px] font-semibold text-slate-500">
+          <span>{answeredCount} answered</span>
+          <span>{n - answeredCount} remaining</span>
+        </div>
+      </section>
+
+      <Panel className="rounded-[20px] border-2 border-[#D9E1ED] bg-white p-5 shadow-none sm:p-7">
+        <div className="mb-4 text-[19px] font-extrabold text-[#214FC0] sm:text-[21px]">
+          Question {questionNumber} of {n}
+        </div>
+        <div className="mb-4 inline-flex max-w-full rounded-full bg-[#E2ECFC] px-4 py-2 text-[13px] font-bold leading-5 text-[#214FC0] sm:text-[15px]">
+          KEA FDA-SDA · {mode === "Exam" ? "Mock Test" : "Subject Practice"} · {title}
+        </div>
+        <div className="mb-6 flex flex-wrap gap-2">
+          <span className="rounded-full bg-[#EDF1F7] px-3.5 py-2 text-[13px] font-bold text-[#59677F]">
+            {subject?.name.en || subject?.slug || "General Knowledge"}
+          </span>
+          <span className="rounded-full bg-[#EDF1F7] px-3.5 py-2 text-[13px] font-bold text-[#59677F]">
+            {question.difficulty === "difficult" ? "Difficult" : question.difficulty === "tricky" ? "Tricky" : question.difficulty === "easy" ? "Easy" : "Moderate"}
+          </span>
+          <span className="rounded-full bg-[#EDF1F7] px-3.5 py-2 text-[13px] font-bold text-[#59677F]">
+            Q{questionNumber}
+          </span>
+        </div>
+
+        <div className="mb-7 min-h-[90px] space-y-3">
+          {lang !== "ಕನ್ನಡ" && <h2 className="text-[20px] font-bold leading-[1.55] text-[#101B33] sm:text-[22px]">{question.question_text.en}</h2>}
+          {lang !== "English" && <p className="text-[21px] font-semibold leading-[1.75] text-[#101B33] sm:text-[23px]">{question.question_text.kn}</p>}
+        </div>
+
+        <div className="space-y-3">
+          {question.options.map((option, i) => {
+            const isSelected = selected === i;
+            const isCorrect = Boolean(answerFeedback && i === answerFeedback.correct_option);
+            const isWrongChoice = Boolean(answerFeedback && isSelected && !answerFeedback.is_correct);
+            return <button key={i}
+              disabled={(mode === "Practice" && Boolean(answerFeedback)) || submitting}
+              onClick={() => void saveAnswer(question.id, i)}
+              className={cls(
+                "flex min-h-[68px] w-full items-center gap-4 rounded-[16px] border-2 px-4 py-3 text-left transition",
+                isSelected ? "border-[#214FC0] bg-[#E3ECFC]" : "border-[#D9E1ED] bg-white hover:border-blue-300",
+                isCorrect && "border-emerald-500 bg-emerald-50",
+                isWrongChoice && "border-rose-400 bg-rose-50"
+              )}>
+              <span className={cls(
+                "flex h-10 w-10 shrink-0 items-center justify-center rounded-full border-[3px] text-[15px] font-extrabold",
+                isSelected ? "border-[#214FC0] bg-[#214FC0] text-white" : "border-[#64748B] bg-white text-[#53637D]"
+              )}>{String.fromCharCode(65 + i)}</span>
+              <span className="flex-1 text-[18px] font-medium leading-[1.5] text-[#101B33]">
+                {lang !== "ಕನ್ನಡ" && option.en}
+                {lang === "Bilingual" && <span className="mx-1 text-slate-400">/</span>}
+                {lang !== "English" && <span className={cls(lang === "Bilingual" && "block mt-1")}>{option.kn}</span>}
+              </span>
+            </button>;
+          })}
+        </div>
+
+        {mode === "Practice" && answerFeedback && <div className={cls("mt-6 rounded-xl border p-4", answerFeedback.is_correct ? "border-emerald-200 bg-emerald-50" : "border-rose-200 bg-rose-50")}>
+          <div className="text-[13px] font-extrabold uppercase tracking-wider">{answerFeedback.is_correct ? "Correct answer" : "Review this answer"}</div>
+          {lang !== "ಕನ್ನಡ" && <p className="mt-2 text-sm leading-6 text-slate-700">{answerFeedback.explanation.en || "Explanation not added yet."}</p>}
+          {lang !== "English" && <p className="mt-1 text-[15px] leading-7 text-slate-700">{answerFeedback.explanation.kn || "ವಿವರಣೆ ಇನ್ನೂ ಸೇರಿಸಲಾಗಿಲ್ಲ."}</p>}
+        </div>}
+      </Panel>
+
+      {runtimeError && <p role="alert" className="rounded-lg bg-rose-50 p-3 text-xs text-rose-700">{runtimeError}</p>}
+
+      <div className="flex flex-wrap items-center gap-3 px-1">
+        <button type="button" disabled={idx === 0 || submitting} onClick={() => setIdx(value => Math.max(0, value - 1))}
+          className="min-h-[56px] rounded-[15px] border-2 border-[#D9E1ED] bg-white px-5 py-3 text-[15px] font-bold text-slate-600 disabled:opacity-40">
+          Previous question
+        </button>
+        <div className="flex flex-1 flex-wrap items-center justify-end gap-3">
+          <button type="button" disabled={submitting} onClick={toggleReview}
+            className={cls("min-h-[56px] rounded-[15px] border-2 px-5 py-3 text-[15px] font-bold", marked.includes(question.id) ? "border-amber-500 bg-amber-50 text-amber-800" : "border-[#D9E1ED] bg-white text-[#101B33]")}>
+            {marked.includes(question.id) ? "Marked for review ✓" : "Mark for review"}
+          </button>
+          <button type="button" disabled={idx >= n - 1 || submitting} onClick={nextQuestion}
+            className="min-h-[56px] rounded-[15px] bg-[#214FC0] px-6 py-3 text-[15px] font-extrabold text-white disabled:opacity-40">
+            Save & next
+          </button>
+        </div>
       </div>
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_280px]">
-        <Panel className="p-5 md:p-7">
-          <div className="mb-5 flex items-center justify-between border-b border-slate-100 pb-4">
-            <span className="text-xs font-extrabold text-slate-500">QUESTION {questionNumber} / {n} · {question.difficulty.toUpperCase()}</span>
-            <button onClick={() => setMarked(v => v.includes(question.id) ? v.filter(i => i !== question.id) : [...v, question.id])} className="rounded-lg border border-slate-200 px-3 py-2 text-xs font-bold text-slate-500">{marked.includes(question.id) ? "★ Marked" : "☆ Mark for review"}</button>
-          </div>
-          <span className="rounded-full bg-blue-50 px-2.5 py-1 text-[11px] font-extrabold text-[#2856A5]">{subject?.name.en || subject?.slug || "Subject"}</span>
-          {lang !== "ಕನ್ನಡ" && <h3 className="mt-4 text-lg font-extrabold leading-7 text-slate-900">{question.question_text.en}</h3>}
-          {lang !== "English" && <p className="mt-2 text-base font-semibold leading-7 text-slate-700">{question.question_text.kn}</p>}
-          <div className="mt-6 space-y-3">
-            {question.options.map((option, i) => {
-              const isCorrect = Boolean(answerFeedback && i === answerFeedback.correct_option);
-              const isWrongChoice = Boolean(answerFeedback && selected === i && !answerFeedback.is_correct);
-              return <button key={i} disabled={(mode === "Practice" && Boolean(answerFeedback)) || submitting} onClick={() => void saveAnswer(question.id, i)} className={cls("flex w-full items-start gap-3 rounded-xl border p-4 text-left", selected === i ? "border-[#2856A5] bg-blue-50" : "border-slate-200 hover:border-blue-300", isCorrect && "border-emerald-300 bg-emerald-50", isWrongChoice && "border-rose-300 bg-rose-50")}>
-                <span className={cls("flex h-7 w-7 shrink-0 items-center justify-center rounded-full border text-xs font-extrabold", selected === i ? "border-[#2856A5] bg-[#2856A5] text-white" : "border-slate-300 text-slate-500")}>{String.fromCharCode(65 + i)}</span>
-                <span className="flex-1 text-sm font-semibold leading-6 text-slate-700">
-                  {lang !== "ಕನ್ನಡ" && option.en}
-                  {lang === "Bilingual" && <span className="mx-1 text-slate-400">/</span>}
-                  {lang !== "English" && <span className={cls(lang === "Bilingual" && "block mt-1")}>{option.kn}</span>}
-                </span>
-              </button>;
-            })}
-          </div>
-          {mode === "Practice" && answerFeedback && <div className={cls("mt-5 rounded-xl border p-4", answerFeedback.is_correct ? "border-emerald-100 bg-emerald-50" : "border-rose-100 bg-rose-50")}>
-            <div className="text-xs font-extrabold uppercase tracking-wider">{answerFeedback.is_correct ? "Correct answer" : "Review this answer"}</div>
-            {lang !== "ಕನ್ನಡ" && <p className="mt-2 text-sm text-slate-700">{answerFeedback.explanation.en || "Explanation not added yet."}</p>}
-            {lang !== "English" && <p className="mt-1 text-sm leading-6 text-slate-700">{answerFeedback.explanation.kn || "ವಿವರಣೆ ಇನ್ನೂ ಸೇರಿಸಲಾಗಿಲ್ಲ."}</p>}
-          </div>}
-          {runtimeError && <p role="alert" className="mt-4 rounded-lg bg-rose-50 p-3 text-xs text-rose-700">{runtimeError}</p>}
-          <div className="mt-7 flex items-center justify-between border-t border-slate-100 pt-5">
-            <Btn kind="line" disabled={idx === 0 || submitting} onClick={() => setIdx(v => Math.max(0, v - 1))}>← Previous</Btn>
-            <div className="flex gap-2">
-              <Btn kind="light" disabled={idx >= n - 1 || submitting} onClick={() => setIdx(v => Math.min(n - 1, v + 1))}>Next →</Btn>
-              <Btn disabled={submitting} onClick={() => void finish(false)}>{submitting ? "Submitting…" : "Submit test"}</Btn>
-            </div>
-          </div>
-        </Panel>
-        <Panel className="h-fit p-4">
-          <div className="flex items-center justify-between"><h3 className="font-extrabold text-slate-900">Question palette</h3><span className="text-xs text-slate-400">{answeredCount}/{n}</span></div>
-          <div className="mt-4 grid grid-cols-5 gap-2">{activeQuestions.map((q, i) => <button key={q.id} onClick={() => setIdx(i)} className={cls("h-9 rounded-lg text-xs font-extrabold", i === idx ? "bg-[#2856A5] text-white ring-2 ring-blue-200" : answers[q.id] !== undefined ? "bg-emerald-100 text-emerald-800" : marked.includes(q.id) ? "bg-amber-100 text-amber-800" : "bg-slate-100 text-slate-600")}>{i + 1}</button>)}</div>
-          <div className="mt-5 space-y-2 border-t border-slate-100 pt-4 text-xs text-slate-500"><div>🟩 Answered</div><div>🟨 Marked for review</div><div>⬜ Not answered</div></div>
-          <div className="mt-5 rounded-xl bg-slate-50 p-3"><div className="text-xs text-slate-500">Progress</div><div className="mt-1 text-xl font-extrabold text-slate-900">{answeredCount} <span className="text-xs text-slate-400">of {n}</span></div><div className="mt-2 h-1.5 rounded-full bg-slate-200"><div className="h-1.5 rounded-full bg-emerald-500" style={{ width: answeredCount / Math.max(1, n) * 100 + "%" }} /></div></div>
-          {mode === "Exam" && <p className="mt-4 text-xs leading-5 text-amber-700">Correct answers and explanations remain hidden until you submit the exam.</p>}
-          <Btn disabled={submitting} onClick={() => void finish(false)}>{submitting ? "Submitting…" : "Submit test"}</Btn>
-        </Panel>
-      </div>
+
+      <Panel className="rounded-[20px] border-2 border-[#D9E1ED] bg-white p-5 shadow-none sm:p-7">
+        <div className="mb-5 text-[20px] font-extrabold text-[#101B33]">Question palette</div>
+        <div className="grid grid-cols-7 gap-2 sm:grid-cols-8 md:grid-cols-10">
+          {activeQuestions.map((q, i) => {
+            const isCurrent = i === idx;
+            const isAnswered = answers[q.id] !== undefined;
+            const isMarked = marked.includes(q.id);
+            return <button key={q.id} type="button" onClick={() => setIdx(i)}
+              aria-label={"Go to question " + (i + 1)}
+              className={cls(
+                "aspect-square w-full max-w-[58px] justify-self-center rounded-full border-[3px] text-[14px] font-bold transition",
+                isCurrent ? "border-[#101B33] bg-[#214FC0] text-white ring-2 ring-[#214FC0] ring-offset-2"
+                  : isMarked ? "border-amber-500 bg-amber-50 text-amber-800"
+                  : isAnswered ? "border-[#214FC0] bg-[#214FC0] text-white"
+                  : "border-[#D9E1ED] bg-white text-[#59677F]"
+              )}>
+              {i + 1}
+            </button>;
+          })}
+        </div>
+        <div className="mt-5 flex flex-wrap gap-x-5 gap-y-2 border-t border-slate-100 pt-4 text-xs font-semibold text-slate-500">
+          <span><i className="mr-2 inline-block h-3 w-3 rounded-full bg-[#214FC0]" />Answered</span>
+          <span><i className="mr-2 inline-block h-3 w-3 rounded-full border-2 border-amber-500 bg-amber-50" />Marked for review</span>
+          <span><i className="mr-2 inline-block h-3 w-3 rounded-full border-2 border-[#D9E1ED] bg-white" />Not answered</span>
+        </div>
+        <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
+          <div className="text-sm font-bold text-slate-600">{answeredCount} of {n} answered</div>
+          <button type="button" onClick={() => void finish(false)} disabled={submitting}
+            className="rounded-xl bg-[#214FC0] px-6 py-3 text-sm font-extrabold text-white disabled:opacity-50">
+            {submitting ? "Submitting…" : "Submit test"}
+          </button>
+        </div>
+      </Panel>
     </div>;
   };
 
@@ -587,19 +695,7 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
       case "pyq":
         return pyq();
       case "mock":
-        return <div className="space-y-5"><div><h2 className="text-xl font-black">Mock Test Centre</h2><p className="mt-1 text-sm text-slate-500">Full-paper simulations with exam-style navigation.</p></div>{setup()}<div className="grid gap-3 md:grid-cols-3">{[{
-              t: "Full Paper 1",
-              d: "General Knowledge",
-              m: "100 questions · 90 minutes"
-            }, {
-              t: "Full Paper 2",
-              d: "Kannada · English · Computer",
-              m: "100 questions · 90 minutes"
-            }, {
-              t: "Kannada Qualifying",
-              d: "Language qualifying test",
-              m: "150 marks · separate practice"
-            }].map(x => <Panel className="p-4" key={x.t}><b className="text-sm">{x.t}</b><p className="mt-1 text-xs text-slate-500">{x.d}</p><p className="mt-3 text-[11px] font-bold text-slate-400">{x.m}</p></Panel>)}</div></div>;
+        return <div className="space-y-5"><div><h2 className="text-xl font-black">Mock Test Centre</h2><p className="mt-1 text-sm text-slate-500">Full-paper simulations with exam-style navigation.</p></div>{setup()}</div></div>;
       case "practice":
         return <div className="space-y-5"><div><h2 className="text-xl font-black">Subject-wise Practice</h2><p className="mt-1 text-sm text-slate-500">Choose a topic, question count and learning mode.</p></div>{setup()}</div>;
       case "notes":
@@ -620,7 +716,9 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
             setRunning(false);
             setDone(false);
             setNote("");
-          }} className={cls("flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-bold", page === x.id ? "bg-blue-50 text-[#2856A5]" : "text-slate-500 hover:bg-slate-50")}><span className="w-6 text-center text-base">{x.icon}</span>{x.label}{x.id === "admin" && <span className="ml-auto text-[9px] text-slate-400">ADMIN</span>}</button>)}</nav><div className="mt-auto rounded-2xl bg-[#F3F6FC] p-4"><div className="text-xs font-extrabold">Your target</div><div className="mt-1 text-2xl font-black text-[#2856A5]">180+</div><p className="mt-1 text-[11px] leading-5 text-slate-500">Accuracy first. Revise mistakes and build speed.</p><div className="mt-3 h-1.5 rounded-full bg-slate-200"><div className="h-1.5 w-[12%] rounded-full bg-[#2B59A5]" /></div></div></aside><main className="min-w-0 flex-1"><header className="sticky top-0 z-20 flex items-center justify-between border-b border-slate-200 bg-white/95 px-4 py-3 backdrop-blur md:px-7"><div className="flex items-center gap-3 lg:hidden"><div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#2856A5] font-black text-white">K</div><b className="text-sm">KEA ACADEMY</b></div><div className="hidden lg:block"><div className="text-sm font-extrabold">{title}</div><div className="text-[11px] text-slate-400">Personal FDA & SDA preparation workspace</div></div><div className="flex items-center gap-2"><span className="hidden rounded-full bg-emerald-50 px-3 py-1.5 text-[10px] font-bold text-emerald-700 sm:inline-flex">● Supabase connected</span><button onClick={() => setLang(lang === "Bilingual" ? "ಕನ್ನಡ" : lang === "ಕನ್ನಡ" ? "English" : "Bilingual")} className="rounded-lg border border-slate-200 px-3 py-2 text-xs font-bold text-slate-600">{lang === "Bilingual" ? "ಕನ್ನಡ / EN" : lang}</button><button type="button" onClick={onSignOut} title="Sign out" aria-label="Sign out" className="flex h-9 w-9 items-center justify-center rounded-full bg-blue-100 text-xs font-black text-[#2856A5]">{displayName.slice(0, 1).toUpperCase()}</button></div></header><div className="border-b border-slate-200 bg-white px-3 py-2 lg:hidden"><div className="flex gap-1 overflow-x-auto">{visibleNav.slice(0, 7).map(x => <button key={x.id} onClick={() => {
+          }} className={cls("flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-bold", page === x.id ? "bg-blue-50 text-[#2856A5]" : "text-slate-500 hover:bg-slate-50")}><span className="w-6 text-center text-base">{x.icon}</span>{x.label}{x.id === "admin" && <span className="ml-auto text-[9px] text-slate-400">ADMIN</span>}</button>)}</nav><div className="mt-auto rounded-2xl bg-[#F3F6FC] p-4"><div className="text-xs font-extrabold">Your target</div><div className="mt-1 text-2xl font-black text-[#2856A5]">180+</div><p className="mt-1 text-[11px] leading-5 text-slate-500">Accuracy first. Revise mistakes and build speed.</p><div className="mt-3 h-1.5 rounded-full bg-slate-200"><div className="h-1.5 w-[12%] rounded-full bg-[#2B59A5]" /></div></div></aside><main className="min-w-0 flex-1"><header className="sticky top-0 z-20 flex items-center justify-between border-b border-slate-200 bg-white/95 px-4 py-3 backdrop-blur md:px-7"><div className="flex items-center gap-3 lg:hidden"><div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#2856A5] font-black text-white">K</div><b className="text-sm">KEA ACADEMY</b></div><div className="hidden lg:block"><div className="text-sm font-extrabold">{title}</div><div className="text-[11px] text-slate-400">Personal FDA & SDA preparation workspace</div></div><div className="flex items-center gap-2"><span className="hidden rounded-full bg-emerald-50 px-3 py-1.5 text-[10px] font-bold text-emerald-700 sm:inline-flex">● Supabase connected</span><div className="inline-flex items-center gap-1 rounded-full border border-[#D9E1ED] bg-white p-1">
+  {([{ value: "English", label: "EN" }, { value: "ಕನ್ನಡ", label: "ಕನ್ನಡ" }, { value: "Bilingual", label: "EN + ಕನ್ನಡ" }] as const).map(option => <button key={option.value} type="button" onClick={() => setLang(option.value)} className={cls("rounded-full px-3 py-2 text-[11px] font-extrabold transition", lang === option.value ? "bg-[#214FC0] text-white" : "text-slate-500 hover:bg-slate-100")}>{option.label}</button>)}
+</div><button type="button" onClick={onSignOut} title="Sign out" aria-label="Sign out" className="flex h-9 w-9 items-center justify-center rounded-full bg-blue-100 text-xs font-black text-[#2856A5]">{displayName.slice(0, 1).toUpperCase()}</button></div></header><div className="border-b border-slate-200 bg-white px-3 py-2 lg:hidden"><div className="flex gap-1 overflow-x-auto">{visibleNav.slice(0, 7).map(x => <button key={x.id} onClick={() => {
               setPage(x.id);
               setRunning(false);
               setDone(false);
