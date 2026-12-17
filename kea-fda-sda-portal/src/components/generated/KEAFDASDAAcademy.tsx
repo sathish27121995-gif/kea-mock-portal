@@ -184,6 +184,30 @@ type AttemptReviewRow = {
   correct_option: number;
   answer_note: { en?: string; kn?: string };
 };
+type MistakeItem = {
+  question_id: string;
+  question_text: { en?: string; kn?: string };
+  options: Array<{ en?: string; kn?: string }>;
+  exam: string;
+  paper: string;
+  difficulty: string;
+  source_type: string;
+  source_year: number | null;
+  subject_en: string | null;
+  subject_kn: string | null;
+  topic_en: string | null;
+  topic_kn: string | null;
+  last_wrong_option: number;
+  wrong_count: number;
+  correct_streak: number;
+};
+type MistakeReviewFeedback = {
+  is_correct: boolean;
+  correct_option: number;
+  answer_note: { en?: string; kn?: string };
+  correct_streak: number;
+  resolved: boolean;
+};
 type PerformanceProfile = { id: string; display_name: string; role: string };
 type PerformanceAttempt = {
   id: string;
@@ -342,13 +366,55 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
   const [starting, setStarting] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [runtimeError, setRuntimeError] = useState("");
-  const [resolved, setResolved] = useState<number[]>([]);
+  const [mistakeItems, setMistakeItems] = useState<MistakeItem[]>([]);
+  const [mistakeLoading, setMistakeLoading] = useState(false);
+  const [mistakeError, setMistakeError] = useState("");
+  const [mistakeSelections, setMistakeSelections] = useState<Record<string, number>>({});
+  const [mistakeReviewingId, setMistakeReviewingId] = useState("");
+  const [mistakeFeedback, setMistakeFeedback] = useState<Record<string, MistakeReviewFeedback>>({});
   const [note, setNote] = useState("");
   const [json, setJson] = useState('[\n  {\n    "exam": "FDA",\n    "paper": "paper1",\n    "subject_slug": "polity",\n    "question_text": { "en": "Which Article guarantees the Right to Life and Personal Liberty?", "kn": "ಜೀವಿಸುವ ಹಕ್ಕು ಮತ್ತು ವೈಯಕ್ತಿಕ ಸ್ವಾತಂತ್ರ್ಯವನ್ನು ಯಾವ ವಿಧಿಯು ಖಾತರಿಪಡಿಸುತ್ತದೆ?" },\n    "options": [\n      { "en": "Article 14", "kn": "ವಿಧಿ 14" },\n      { "en": "Article 19", "kn": "ವಿಧಿ 19" },\n      { "en": "Article 21", "kn": "ವಿಧಿ 21" },\n      { "en": "Article 32", "kn": "ವಿಧಿ 32" }\n    ],\n    "correct_option": 2,\n    "difficulty": "moderate",\n    "source_type": "mock",\n    "source_year": null,\n    "source_exam": "KEA",\n    "source_paper": "FDA Paper 1",\n    "source_reference": "",\n    "explanation": { "en": "Article 21 protects life and personal liberty.", "kn": "ವಿಧಿ 21 ಜೀವ ಮತ್ತು ವೈಯಕ್ತಿಕ ಸ್ವಾತಂತ್ರ್ಯವನ್ನು ರಕ್ಷಿಸುತ್ತದೆ." },\n    "status": "draft"\n  }\n]');
   const [imported, setImported] = useState(0);
   useEffect(() => {
     void loadBank();
   }, [supabaseClient]);
+
+  const loadMyMistakes = async () => {
+    setMistakeLoading(true);
+    setMistakeError("");
+    const { data, error } = await supabaseClient.rpc("get_my_mistakes");
+    if (error) {
+      setMistakeError(error.message);
+      setMistakeItems([]);
+    } else {
+      setMistakeItems((data || []) as MistakeItem[]);
+      setMistakeFeedback({});
+      setMistakeSelections({});
+    }
+    setMistakeLoading(false);
+  };
+
+  useEffect(() => {
+    if (page !== "mistakes") return;
+    let cancelled = false;
+    const load = async () => {
+      setMistakeLoading(true);
+      setMistakeError("");
+      const { data, error } = await supabaseClient.rpc("get_my_mistakes");
+      if (cancelled) return;
+      if (error) {
+        setMistakeError(error.message);
+        setMistakeItems([]);
+      } else {
+        setMistakeItems((data || []) as MistakeItem[]);
+        setMistakeFeedback({});
+        setMistakeSelections({});
+      }
+      setMistakeLoading(false);
+    };
+    void load();
+    return () => { cancelled = true; };
+  }, [page, supabaseClient]);
 
   useEffect(() => {
     if (page !== "mock" || running || publishedMockSeriesTests.length === 0) return;
@@ -852,6 +918,45 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
     }
     setRuntimeError("");
     setAnswers(current => ({ ...current, [questionId]: optionIndex }));
+  };
+
+  const submitMistakeReview = async (questionId: string) => {
+    const selectedOption = mistakeSelections[questionId];
+    if (selectedOption === undefined || mistakeReviewingId) return;
+    setMistakeReviewingId(questionId);
+    setMistakeError("");
+    const { data, error } = await supabaseClient.rpc("review_my_mistake", {
+      p_question_id: questionId,
+      p_selected_option: selectedOption
+    });
+    if (error || !data) {
+      setMistakeError(error?.message || "Could not save this review. Please try again.");
+      setMistakeReviewingId("");
+      return;
+    }
+    const feedback = data as MistakeReviewFeedback;
+    if (feedback.resolved) {
+      setMistakeItems(items => items.filter(item => item.question_id !== questionId));
+      setMistakeFeedback(current => {
+        const next = { ...current };
+        delete next[questionId];
+        return next;
+      });
+      setMistakeSelections(current => {
+        const next = { ...current };
+        delete next[questionId];
+        return next;
+      });
+      setNote("Great work! This mistake is cleared after two consecutive correct answers.");
+    } else {
+      setMistakeFeedback(current => ({ ...current, [questionId]: feedback }));
+      setMistakeItems(items => items.map(item =>
+        item.question_id === questionId
+          ? { ...item, correct_streak: feedback.correct_streak }
+          : item
+      ));
+    }
+    setMistakeReviewingId("");
   };
 
   useEffect(() => {
@@ -1570,22 +1675,120 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
         dk: "ಪದವರ್ಗಗಳು · ಕಾಲಗಳು · ಆರ್ಟಿಕಲ್‌ಗಳು · ಶಬ್ದಸಂಪತ್ತು",
         s: "English"
       }].map(x => <Panel key={x.t} className="p-5"><span className="rounded-full bg-blue-50 px-2.5 py-1 text-[10px] font-bold text-[#2856A5]">{x.s}</span>{lang !== "ಕನ್ನಡ" && <h3 className="mt-3 font-extrabold">{x.t}</h3>}{lang !== "English" && <h3 className={cls("mt-3 font-extrabold", lang === "Bilingual" && "text-slate-700")}>{x.tk}</h3>}{lang !== "ಕನ್ನಡ" && <p className="mt-1 text-sm text-slate-500">{x.d}</p>}{lang !== "English" && <p className="mt-1 text-sm text-slate-500">{x.dk}</p>}<button onClick={() => setNote(lang === "ಕನ್ನಡ" ? x.tk + " ವಿಷಯದ ಪುನರಾವರ್ತನೆ ಟಿಪ್ಪಣಿಗಳು ಸಿದ್ಧವಾಗುತ್ತಿವೆ." : "Revision section for " + x.t + " is ready for note content.")} className="mt-4 text-xs font-extrabold text-[#2856A5]">{lang === "ಕನ್ನಡ" ? "ಪುನರಾವರ್ತನೆ ಟಿಪ್ಪಣಿಗಳನ್ನು ತೆರೆಯಿರಿ →" : lang === "Bilingual" ? "Open revision notes · ಪುನರಾವರ್ತನೆ ಟಿಪ್ಪಣಿಗಳು →" : "Open revision notes →"}</button></Panel>)}</div></div>;
-  const mistakes = () => <div className="space-y-5"><div><h2 className="text-xl font-black">My Mistakes Notebook</h2><p className="mt-1 text-sm text-slate-500">Revisit difficult concepts until you can answer confidently.</p></div><Panel className="overflow-hidden"><div className="flex justify-between bg-slate-50 px-5 py-3"><b className="text-sm">Concepts to revise</b><span className="text-xs text-slate-500">{3 - resolved.length} pending</span></div>{[{
-        id: 1,
-        t: "Fundamental Rights",
-        d: "Review Articles 14, 19, 21 and 32.",
-        s: "Indian Polity"
-      }, {
-        id: 2,
-        t: "Kannada literary awards",
-        d: "Revise major authors, titles and awards.",
-        s: "Karnataka GK"
-      }, {
-        id: 3,
-        t: "Computer abbreviations",
-        d: "Practise CPU, RAM, ROM and networking.",
-        s: "Computer"
-      }].map(x => <div key={x.id} className="flex gap-3 border-t border-slate-100 px-5 py-4"><input type="checkbox" checked={resolved.includes(x.id)} onChange={() => setResolved(v => v.includes(x.id) ? v.filter(i => i !== x.id) : [...v, x.id])} className="mt-1 accent-[#2856A5]" /><div><b className={cls("text-sm", resolved.includes(x.id) && "text-slate-400 line-through")}>{x.t}</b><p className="mt-1 text-xs text-slate-500">{x.d}</p><span className="mt-2 inline-block rounded bg-slate-100 px-2 py-1 text-[10px] text-slate-500">{x.s}</span></div></div>)}</Panel><p className="text-xs text-slate-400">Production rule: mistake items can be cleared after two consecutive correct answers.</p></div>;
+  const mistakes = () => {
+    const localized = (value?: { en?: string; kn?: string }) => {
+      if (!value) return "";
+      if (lang === "English") return value.en || value.kn || "";
+      if (lang === "ಕನ್ನಡ") return value.kn || value.en || "";
+      return [value.en, value.kn].filter(Boolean).join("\\n");
+    };
+    const pendingCount = mistakeItems.length;
+    return <div className="space-y-3">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 className="text-lg font-black text-slate-900 sm:text-xl">My Mistakes Notebook</h2>
+          <p className="mt-0.5 text-xs text-slate-500 sm:text-sm">Questions you answered incorrectly in practice and completed tests. Clear each one with two consecutive correct reviews.</p>
+        </div>
+        <div className="flex items-center gap-2">
+          <span className="rounded-lg bg-rose-50 px-3 py-2 text-xs font-extrabold text-rose-700">{pendingCount} pending</span>
+          <button type="button" onClick={() => void loadMyMistakes()} disabled={mistakeLoading} className="rounded-lg border border-[#DCE3EE] bg-white px-3 py-2 text-xs font-bold text-[#2856A5] disabled:opacity-50">{mistakeLoading ? "Refreshing…" : "↻ Refresh"}</button>
+        </div>
+      </div>
+      <div className="grid grid-cols-3 gap-2">
+        <Panel className="p-2.5"><div className="text-lg font-black text-[#173B76]">{pendingCount}</div><div className="text-[10px] font-bold text-slate-500">To revise</div></Panel>
+        <Panel className="p-2.5"><div className="text-lg font-black text-[#173B76]">{mistakeItems.reduce((sum, item) => sum + item.wrong_count, 0)}</div><div className="text-[10px] font-bold text-slate-500">Wrong attempts</div></Panel>
+        <Panel className="p-2.5"><div className="text-lg font-black text-[#173B76]">{mistakeItems.filter(item => item.correct_streak === 1).length}</div><div className="text-[10px] font-bold text-slate-500">One correct away</div></Panel>
+      </div>
+      {mistakeError && <div role="alert" className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700">{mistakeError}</div>}
+      {mistakeLoading ? <Panel className="p-5 text-center text-sm text-slate-500">Loading your saved mistakes…</Panel>
+        : pendingCount === 0 ? <Panel className="p-6 text-center">
+          <div className="text-2xl">✓</div>
+          <h3 className="mt-1 text-base font-extrabold text-slate-900">Your mistake notebook is clear!</h3>
+          <p className="mt-1 text-xs text-slate-500">New incorrect answers from practice and completed tests will appear here automatically.</p>
+        </Panel>
+        : <div className="space-y-2">
+          {mistakeItems.map((item, itemIndex) => {
+            const feedback = mistakeFeedback[item.question_id];
+            const selectedOption = mistakeSelections[item.question_id];
+            const subjectName = lang === "ಕನ್ನಡ" ? (item.subject_kn || item.subject_en || "ವಿಷಯ") : (item.subject_en || item.subject_kn || "Subject");
+            const topicName = lang === "ಕನ್ನಡ" ? item.topic_kn : item.topic_en;
+            const paperName = item.paper === "paper2" ? (lang === "ಕನ್ನಡ" ? "ಪೇಪರ್ 2 · ಭಾಷೆಗಳು ಮತ್ತು ಕಂಪ್ಯೂಟರ್" : "Paper 2 · Languages & Computer") : (lang === "ಕನ್ನಡ" ? "ಪೇಪರ್ 1 · ಸಾಮಾನ್ಯ ಜ್ಞಾನ" : "Paper 1 · General Knowledge");
+            const options = item.options || [];
+            const correctOptionText = feedback && options[feedback.correct_option] ? localized(options[feedback.correct_option]) : "";
+            const explanation = feedback ? localized(feedback.answer_note) : "";
+            return <Panel key={item.question_id} className="overflow-hidden">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E6EAF1] bg-slate-50 px-3 py-2">
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <span className="rounded bg-blue-50 px-2 py-0.5 text-[10px] font-bold text-[#2856A5]">{subjectName}</span>
+                  {topicName && <span className="text-[10px] text-slate-500">{topicName}</span>}
+                  <span className="text-[10px] text-slate-400">{paperName}</span>
+                </div>
+                <div className="flex items-center gap-2 text-[10px] font-bold text-slate-500">
+                  <span>{item.wrong_count} wrong</span>
+                  <span className={cls("rounded-full px-2 py-0.5", item.correct_streak === 1 ? "bg-amber-100 text-amber-800" : "bg-slate-200 text-slate-600")}>{item.correct_streak}/2 correct</span>
+                </div>
+              </div>
+              <div className="p-3 sm:p-4">
+                <div className="text-[10px] font-extrabold uppercase tracking-wide text-slate-400">Question {itemIndex + 1}</div>
+                <div className="mt-1 whitespace-pre-line text-sm font-semibold leading-6 text-slate-900">{localized(item.question_text)}</div>
+                <div className="mt-3 grid gap-1.5 sm:grid-cols-2">
+                  {options.map((option, optionIndex) => {
+                    const isSelected = selectedOption === optionIndex;
+                    const isCorrect = feedback?.correct_option === optionIndex;
+                    return <button
+                      key={optionIndex}
+                      type="button"
+                      disabled={Boolean(feedback) || Boolean(mistakeReviewingId)}
+                      onClick={() => {
+                        setMistakeSelections(current => ({ ...current, [item.question_id]: optionIndex }));
+                        setMistakeFeedback(current => {
+                          const next = { ...current };
+                          delete next[item.question_id];
+                          return next;
+                        });
+                      }}
+                      className={cls(
+                        "flex items-start gap-2 rounded-lg border px-3 py-2 text-left text-xs leading-5 transition",
+                        feedback && isCorrect ? "border-emerald-300 bg-emerald-50 text-emerald-800" :
+                        isSelected ? "border-[#2856A5] bg-[#EEF4FF] text-[#214D91]" :
+                        "border-[#DCE3EE] bg-white text-slate-700 hover:border-blue-300"
+                      )}
+                    >
+                      <span className="shrink-0 font-extrabold">{String.fromCharCode(65 + optionIndex)}.</span>
+                      <span className="whitespace-pre-line">{localized(option)}</span>
+                    </button>;
+                  })}
+                </div>
+                {feedback && <div className={cls("mt-3 rounded-lg border p-3", feedback.is_correct ? "border-emerald-200 bg-emerald-50" : "border-rose-200 bg-rose-50")}>
+                  <div className={cls("text-xs font-extrabold", feedback.is_correct ? "text-emerald-800" : "text-rose-800")}>
+                    {feedback.is_correct
+                      ? (feedback.resolved ? "Correct — mistake cleared!" : "Correct — one more consecutive correct answer to clear this mistake.")
+                      : "Not correct — your consecutive-correct streak has reset."}
+                  </div>
+                  {!feedback.is_correct && <div className="mt-1 text-xs text-slate-700"><b>Correct answer:</b> {String.fromCharCode(65 + feedback.correct_option)}. {correctOptionText}</div>}
+                  {explanation && <div className="mt-1 whitespace-pre-line text-xs leading-5 text-slate-700">{explanation}</div>}
+                  {!feedback.resolved && <button type="button" onClick={() => setMistakeFeedback(current => {
+                    const next = { ...current };
+                    delete next[item.question_id];
+                    return next;
+                  })} className="mt-2 text-[11px] font-extrabold text-[#2856A5]">Try this question again →</button>}
+                </div>}
+                <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+                  <div className="text-[10px] text-slate-500">{item.source_type}{item.source_year ? " · " + item.source_year : ""} · Wrong answer selected: {String.fromCharCode(65 + item.last_wrong_option)}</div>
+                  <button
+                    type="button"
+                    disabled={selectedOption === undefined || Boolean(feedback) || mistakeReviewingId === item.question_id}
+                    onClick={() => void submitMistakeReview(item.question_id)}
+                    className="rounded-lg bg-[#2856A5] px-3 py-2 text-[11px] font-extrabold text-white hover:bg-[#204887] disabled:cursor-not-allowed disabled:opacity-40"
+                  >{mistakeReviewingId === item.question_id ? "Checking…" : "Check answer →"}</button>
+                </div>
+              </div>
+            </Panel>;
+          })}
+        </div>}
+      <p className="text-[10px] text-slate-400">A mistake is removed only after two correct answers in a row in this notebook. A later wrong answer in a new test will add it back.</p>
+    </div>;
+  };
   const performance = () => {
     const answeredRows = performanceAnswers.filter(answer => answer.selected_option !== null);
     const totalCorrect = answeredRows.filter(answer => answer.is_correct === true).length;
