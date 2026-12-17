@@ -1254,48 +1254,71 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
       ? items.filter(id => id !== question.id)
       : [...items, question.id]);
 
-    return <div className="min-h-[calc(100dvh-1rem)] space-y-2.5 rounded-xl bg-[#F3F5F9] p-2 sm:space-y-3 sm:p-3">
-      <section className="rounded-xl border border-[#DCE3EE] bg-white px-3 py-2.5 shadow-sm sm:px-4">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="min-w-0 text-[11px] font-extrabold text-slate-700 sm:text-sm">
-            <span className="text-[#214FC0]">Question {questionNumber} of {n}</span>
-            <span className="mx-1.5 text-slate-300">·</span>
-            {mode === "Exam" ? "Mock Test" : "Practice"}
-            <span className="mx-1.5 text-slate-300">·</span>
-            {title}
-          </div>
-          <div className="flex shrink-0 items-center gap-1.5">
-            {mode === "Exam" && <>
-              <button type="button" onClick={() => setTimerEnabled(value => !value)} aria-pressed={timerEnabled}
-                className={cls("rounded-lg border px-2 py-1.5 text-[10px] font-extrabold", timerEnabled ? "border-emerald-200 bg-emerald-50 text-emerald-700" : "border-slate-200 bg-white text-slate-500")}>
-                TIMER {timerEnabled ? "ON" : "PAUSED"}
-              </button>
-              <span className="rounded-lg bg-[#E8EEF8] px-2.5 py-1.5 font-mono text-xs font-bold text-[#15213A] sm:text-sm">{timerEnabled ? timer : "PAUSED"}</span>
-            </>}
-            <button type="button" onClick={() => setDarkMode(value => !value)} aria-label={darkMode ? "Switch to light mode" : "Switch to dark mode"} aria-pressed={darkMode} className={cls("rounded-lg border px-2.5 py-1.5 text-[11px] font-extrabold", darkMode ? "border-amber-300 bg-slate-800 text-amber-200" : "border-[#D9E1ED] bg-white text-slate-700")}><span aria-hidden="true">{darkMode ? "☀" : "☾"}</span></button>
-            <button type="button" onClick={() => setConfirmSubmit(true)} disabled={submitting}
-              className="rounded-lg bg-[#214FC0] px-3 py-1.5 text-[11px] font-extrabold text-white hover:bg-[#1C45A7] disabled:opacity-50 sm:text-xs">
-              {submitting ? "Submitting…" : "Submit"}
-            </button>
-          </div>
-        </div>
-        <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-[#E5ECF7]">
-          <div className="h-full rounded-full bg-[#2352C8] transition-all" style={{ width: ((questionNumber / Math.max(1, n)) * 100) + "%" }} />
-        </div>
-        <div className="mt-1 flex justify-between text-[10px] font-semibold text-slate-500">
-          <span>{answeredCount} answered</span>
-          <span>{n - answeredCount} remaining</span>
-        </div>
-      </section>
+    const topic = question.topic_id ? bankTopics.find(item => item.id === question.topic_id) : undefined;
+    const subjectLabel = lang === "ಕನ್ನಡ"
+      ? (subject?.name.kn || subject?.name.en || subject?.slug || "ಸಾಮಾನ್ಯ ಜ್ಞಾನ")
+      : (subject?.name.en || subject?.name.kn || subject?.slug || "General Knowledge");
+    const topicLabel = topic
+      ? (lang === "ಕನ್ನಡ" ? (topic.name.kn || topic.name.en) : (topic.name.en || topic.name.kn))
+      : "";
+    const shareChallenge = async () => {
+      const shareText = "I'm taking " + activeTestLabel + " on KEA Academy. Try this paper with me: " + window.location.href;
+      try {
+        if (typeof navigator !== "undefined" && typeof navigator.share === "function") {
+          await navigator.share({ title: "KEA Academy Challenge", text: shareText, url: window.location.href });
+        } else if (typeof navigator !== "undefined" && navigator.clipboard?.writeText) {
+          await navigator.clipboard.writeText(shareText);
+          setNote("Challenge link copied. Share it with a friend.");
+        } else {
+          setNote(shareText);
+        }
+      } catch (error) {
+        if (!(error instanceof Error && error.name === "AbortError")) {
+          setRuntimeError("Could not share this challenge from the current browser.");
+        }
+      }
+    };
 
-      <div className="grid grid-cols-1 items-start gap-2.5 lg:grid-cols-[minmax(0,1fr)_290px] lg:gap-3">
+    return <div className="min-h-[calc(100dvh-1rem)] rounded-xl bg-[#F3F5F9] p-2 sm:p-3">
+      <div className="grid grid-cols-1 items-start gap-2.5 lg:grid-cols-[minmax(0,1fr)_430px] lg:gap-3">
         <div className="min-w-0 space-y-2.5">
-          <Panel className="rounded-xl border border-[#DCE3EE] bg-white p-3 shadow-sm sm:p-4">
-            <div className="mb-2 flex flex-wrap items-center gap-1.5">
-              <span className="rounded-full bg-[#E2ECFC] px-2.5 py-1 text-[10px] font-bold text-[#214FC0]">{subject?.name.en || subject?.slug || "General Knowledge"}</span>
-              <span className="rounded-full bg-[#EDF1F7] px-2.5 py-1 text-[10px] font-bold text-[#59677F]">{question.difficulty === "difficult" ? "Difficult" : question.difficulty === "tricky" ? "Tricky" : question.difficulty === "easy" ? "Easy" : "Moderate"}</span>
-              <span className="rounded-full bg-[#EDF1F7] px-2.5 py-1 text-[10px] font-bold text-[#59677F]">Q{questionNumber}</span>
+          <section className="rounded-xl border border-[#DCE3EE] bg-white px-3 py-2.5 shadow-sm sm:px-4">
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="text-base font-black text-[#214FC0] sm:text-lg">Question {questionNumber} of {n}</span>
+              <span className="max-w-[230px] truncate rounded-full bg-[#E8EEFA] px-2.5 py-1 text-[11px] font-extrabold text-[#214D91]">{activeTestLabel}</span>
+              <span className="max-w-[180px] truncate rounded-full bg-[#E2ECFC] px-2.5 py-1 text-[11px] font-bold text-[#214FC0]">{subjectLabel}</span>
+              {topicLabel && <span className="max-w-[230px] truncate rounded-full bg-[#EDF1F7] px-2.5 py-1 text-[11px] font-bold text-[#59677F]">{topicLabel}</span>}
+              <span className="rounded-full bg-[#EDF1F7] px-2.5 py-1 text-[11px] font-extrabold text-[#344054]">Q{questionNumber}</span>
             </div>
+            <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
+              <button type="button" onClick={() => void shareChallenge()}
+                className="inline-flex items-center gap-2 rounded-lg border border-emerald-200 bg-white px-3 py-1.5 text-xs font-extrabold text-emerald-700 hover:bg-emerald-50">
+                <span aria-hidden="true" className="text-base">◉</span>Challenge a friend
+              </button>
+              <div className="flex flex-wrap items-center gap-1.5">
+                {mode === "Exam" && <>
+                  <button type="button" onClick={() => setTimerEnabled(value => !value)} aria-pressed={timerEnabled}
+                    className={cls("rounded-lg border px-2.5 py-1.5 text-[10px] font-extrabold", timerEnabled ? "border-emerald-200 bg-emerald-50 text-emerald-700" : "border-slate-200 bg-white text-slate-500")}>
+                    TIMER {timerEnabled ? "ON" : "PAUSED"}
+                  </button>
+                  <span className="rounded-lg bg-[#E8EEF8] px-2.5 py-1.5 font-mono text-xs font-bold text-[#15213A]">{timerEnabled ? timer : "PAUSED"}</span>
+                </>}
+                <button type="button" onClick={() => setDarkMode(value => !value)} aria-label={darkMode ? "Switch to light mode" : "Switch to dark mode"} aria-pressed={darkMode} className={cls("rounded-lg border px-2.5 py-1.5 text-[11px] font-extrabold", darkMode ? "border-amber-300 bg-slate-800 text-amber-200" : "border-[#D9E1ED] bg-white text-slate-700")}><span aria-hidden="true">{darkMode ? "☀" : "☾"}</span></button>
+                <button type="button" onClick={() => setConfirmSubmit(true)} disabled={submitting}
+                  className="rounded-lg bg-[#214FC0] px-3 py-1.5 text-[11px] font-extrabold text-white hover:bg-[#1C45A7] disabled:opacity-50 sm:text-xs">
+                  {submitting ? "Submitting…" : "Submit"}
+                </button>
+              </div>
+            </div>
+            <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-[#E5ECF7]">
+              <div className="h-full rounded-full bg-[#2352C8] transition-all" style={{ width: ((questionNumber / Math.max(1, n)) * 100) + "%" }} />
+            </div>
+            <div className="mt-1 flex justify-between text-[10px] font-semibold text-slate-600">
+              <span>{answeredCount} answered</span>
+              <span>{n - answeredCount} remaining</span>
+            </div>
+          </section>
+          <Panel className="rounded-xl border border-[#DCE3EE] bg-white p-3 shadow-sm sm:p-4">
 
             <div className="mb-3 space-y-1.5">
               {lang !== "ಕನ್ನಡ" && <div className="space-y-2 text-[15px] font-extrabold leading-6 text-[#111827] sm:text-base sm:leading-7">{splitLabeledStatements(question.question_text.en).map((line, lineIndex) => <p key={lineIndex}>{line}</p>)}</div>}
@@ -1350,9 +1373,10 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
         </div>
 
         <div className="min-w-0 lg:sticky lg:top-2">
-          <Panel className="rounded-xl border border-[#DCE3EE] bg-white p-3 shadow-sm sm:p-3.5">
-            <div className="mb-2 text-sm font-extrabold text-[#101B33]">Question palette</div>
-            <div className="grid grid-cols-5 gap-1.5 sm:gap-2">
+          <Panel className="rounded-xl border border-[#DCE3EE] bg-white p-4 shadow-sm sm:p-5">
+            <div className="mb-3 text-lg font-extrabold text-[#101B33]">Question palette</div>
+            <div className="max-h-[calc(100dvh-235px)] overflow-y-auto px-1">
+              <div className="grid grid-cols-5 gap-2.5 sm:gap-3">
               {activeQuestions.map((q, i) => {
                 const isCurrent = i === idx;
                 const isAnswered = answers[q.id] !== undefined;
@@ -1360,22 +1384,23 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
                 return <button key={q.id} type="button" onClick={() => setIdx(i)}
                   aria-label={"Go to question " + (i + 1)}
                   className={cls(
-                    "aspect-square w-full max-w-[38px] justify-self-center rounded-full border-2 text-[11px] font-bold transition sm:max-w-[42px]",
-                    isCurrent ? "border-[#101B33] bg-[#214FC0] text-white ring-2 ring-[#214FC0] ring-offset-1"
+                    "flex h-[54px] w-[54px] items-center justify-center justify-self-center rounded-full border-2 text-sm font-extrabold transition sm:h-[58px] sm:w-[58px]",
+                    isCurrent ? "border-[#111827] bg-white text-[#111827] ring-[3px] ring-[#111827] ring-offset-1"
                       : isMarked ? "border-amber-500 bg-amber-50 text-amber-800"
                       : isAnswered ? "border-[#214FC0] bg-[#214FC0] text-white"
-                      : "border-[#DCE3EE] bg-white text-[#59677F]"
+                      : "border-[#D5DCE6] bg-white text-[#59677F] hover:border-[#91A4C2]"
                   )}>
                   {i + 1}
                 </button>;
               })}
+              </div>
             </div>
-            <div className="mt-2 flex flex-wrap gap-x-2.5 gap-y-1 border-t border-slate-100 pt-2 text-[10px] font-semibold text-slate-500">
+            <div className="mt-3 flex flex-wrap gap-x-3 gap-y-1.5 border-t border-slate-100 pt-3 text-xs font-semibold text-slate-600">
               <span><i className="mr-1.5 inline-block h-2.5 w-2.5 rounded-full bg-[#214FC0]" />Answered</span>
               <span><i className="mr-1.5 inline-block h-2.5 w-2.5 rounded-full border-2 border-amber-500 bg-amber-50" />For review</span>
               <span><i className="mr-1.5 inline-block h-2.5 w-2.5 rounded-full border-2 border-[#DCE3EE] bg-white" />Not answered</span>
             </div>
-            <div className="mt-2 border-t border-slate-100 pt-2 text-xs font-bold text-slate-600">{answeredCount} / {n} answered</div>
+            <div className="mt-3 border-t border-slate-100 pt-3 text-sm font-extrabold text-slate-700">{answeredCount} / {n} answered</div>
           </Panel>
         </div>
       </div>
