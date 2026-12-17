@@ -314,6 +314,7 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
   const [previousPaperTypeFilter, setPreviousPaperTypeFilter] = useState<"ALL" | "paper1" | "paper2">("ALL");
   const [paperUploadBusy, setPaperUploadBusy] = useState(false);
   const [paperUploadMessage, setPaperUploadMessage] = useState("");
+  const [publishedTestMode, setPublishedTestMode] = useState<"full" | "subject" | "vijaya">("full");
   const [publishedMockTests, setPublishedMockTests] = useState<PublishedMockTest[]>([]);
   const [selectedFullMockId, setSelectedFullMockId] = useState("");
   const [publishedSectionalTests, setPublishedSectionalTests] = useState<PublishedMockTest[]>([]);
@@ -1191,7 +1192,25 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
       })}
     </div>
 
-    {page === "mock" && <div className="mt-2 rounded-lg border border-[#D9E1ED] bg-[#F8FAFD] p-2.5">
+    {page === "mock" && <div className="mt-2 rounded-xl border border-[#D9E1ED] bg-white p-2">
+      <div className="mb-1.5 text-[10px] font-extrabold uppercase tracking-wide text-slate-500">Choose test type</div>
+      <div role="group" aria-label="Choose test type" className="grid grid-cols-3 gap-1.5 rounded-xl bg-slate-100 p-1">
+        {([
+          {id:"full",label:"Full Mock",count:publishedMockTests.length},
+          {id:"subject",label:"Subject-wise",count:publishedSectionalTests.length},
+          {id:"vijaya",label:"Vijaya Series",count:publishedMockSeriesTests.length}
+        ] as const).map(option => <button
+          key={option.id}
+          type="button"
+          aria-pressed={publishedTestMode===option.id}
+          onClick={() => { setPublishedTestMode(option.id); setMockSeriesPickerOpen(false); }}
+          style={{border:"2px solid " + (publishedTestMode===option.id ? "#2856A5" : "#CBD5E1"),borderRadius:"9px",boxSizing:"border-box",backgroundColor:publishedTestMode===option.id ? "#2856A5" : "#FFFFFF",color:publishedTestMode===option.id ? "#FFFFFF" : "#334155"}}
+          className="flex min-h-10 min-w-0 flex-col items-center justify-center gap-0 rounded-lg border-2 border-solid px-1.5 py-1 text-center text-[10px] font-extrabold leading-4 transition sm:flex-row sm:gap-1.5 sm:px-2.5 sm:text-xs"
+        ><span className="truncate">{option.label}</span><span className={cls("text-[9px] font-bold sm:text-[10px]",publishedTestMode===option.id?"text-blue-100":"text-slate-500")}>{option.count}</span></button>)}
+      </div>
+    </div>}
+
+    {page === "mock" && publishedTestMode === "full" && <div className="mt-2 rounded-lg border border-[#D9E1ED] bg-[#F8FAFD] p-2.5">
       <div className="grid items-center gap-1.5 sm:grid-cols-[minmax(170px,.8fr)_minmax(0,2fr)]">
         <div><div className="text-sm font-extrabold leading-5 text-slate-900">Published full-paper tests</div><label className="text-xs text-slate-500" htmlFor="published-full-mock">Choose a complete paper</label></div>
         {publishedMockTests.length === 0
@@ -1211,7 +1230,7 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
       </div>; })()}
     </div>}
 
-    {page === "mock" && <div className="mt-1.5 rounded-lg border border-[#D9E1ED] bg-white p-2.5">
+    {page === "mock" && publishedTestMode === "subject" && <div className="mt-1.5 rounded-lg border border-[#D9E1ED] bg-white p-2.5">
       <div className="grid items-center gap-1.5 sm:grid-cols-[minmax(170px,.8fr)_minmax(0,2fr)]">
         <div><div className="text-sm font-extrabold leading-5 text-slate-900">Subject-wise practice tests</div><label className="text-xs text-slate-500" htmlFor="paper2-sectional-test">Choose a subject-specific test</label></div>
         {publishedSectionalTests.length === 0
@@ -1230,7 +1249,7 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
       </div>; })()}
     </div>}
 
-    {page === "mock" && <div className="mt-1.5 rounded-lg border border-[#D9E1ED] bg-white p-2.5">
+    {page === "mock" && publishedTestMode === "vijaya" && <div className="mt-1.5 rounded-lg border border-[#D9E1ED] bg-white p-2.5">
       <div className="grid gap-2 sm:grid-cols-[minmax(180px,1fr)_minmax(0,2fr)] sm:items-end">
         <div><div className="text-sm font-extrabold leading-5 text-slate-900">Vijaya FDA-SDA Mock Series</div><label className="text-xs text-slate-500" htmlFor="vijaya-mock-series">Choose Mock 1–10 · Paper 1 or Paper 2</label></div>
         {publishedMockSeriesTests.length === 0
