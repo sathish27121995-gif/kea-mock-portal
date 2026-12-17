@@ -194,6 +194,7 @@ type PerformanceAttempt = {
   wrong_count: number;
   skipped_count: number;
   score: number;
+  status: string;
 };
 type PerformanceAnswer = {
   attempt_id: string;
@@ -354,9 +355,9 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
       }
       const { data: attempts, error: attemptError } = await supabaseClient
         .from("test_attempts")
-        .select("id, paper, mode, started_at, submitted_at, total_questions, correct_count, wrong_count, skipped_count, score")
+        .select("id, paper, mode, status, started_at, submitted_at, total_questions, correct_count, wrong_count, skipped_count, score")
         .eq("user_id", authData.user.id)
-        .eq("status", "submitted")
+        .in("status", ["submitted", "timed_out"])
         .order("submitted_at", { ascending: false })
         .limit(100);
       if (attemptError) {
@@ -1254,7 +1255,7 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
               t: "Karnataka General Knowledge",
               d: "History · Geography · Culture",
               tag: "High yield"
-            }].map(x => <Panel key={x.t} className="p-3"><span className="rounded-full bg-blue-50 px-2.5 py-1 text-[10px] font-bold text-[#2856A5]">{x.tag}</span><h4 className="mt-2 text-sm font-extrabold text-slate-900">{x.t}</h4><p className="mt-1 text-xs text-slate-500">{x.d}</p><button onClick={() => setPage("practice")} className="mt-2 text-[11px] font-extrabold text-[#2856A5]">Start practice →</button></Panel>)}</div></div><div><h3 className="mb-2 text-sm font-extrabold">Quick access</h3><div className="grid gap-3 sm:grid-cols-3">{[{
+            }].map(x => <Panel key={x.t} className="p-3"><span className="rounded-full bg-blue-50 px-2.5 py-1 text-[10px] font-bold text-[#2856A5]">{x.tag}</span><h4 className="mt-2 text-sm font-extrabold text-slate-900">{x.t}</h4><p className="mt-1 text-xs text-slate-500">{x.d}</p><button onClick={() => setPage("practice")} className="mt-2 text-[11px] font-extrabold text-[#2856A5]">Start practice →</button></Panel>)}</div></div><div><h3 className="mb-2 text-sm font-extrabold">Quick access</h3><div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">{[{
               p: "pyq",
               t: "Previous papers",
               d: "Year-wise archive"
@@ -1266,6 +1267,10 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
               p: "mistakes",
               t: "Mistake notebook",
               d: "Revise weak areas"
+            }, {
+              p: "performance",
+              t: "My performance report",
+              d: "Scores, accuracy & weak topics"
             }].map(x => <button key={x.p} onClick={() => setPage(x.p)} className="rounded-xl border border-[#DCE3EE] bg-white p-3 text-left transition hover:border-blue-300 hover:shadow-sm"><div className="text-sm font-extrabold text-slate-900">{x.t}</div><div className="mt-1 text-xs text-slate-500">{x.d}</div></button>)}</div></div></div>
   <Panel className="p-3 sm:p-4"><h3 className="text-sm font-extrabold">Today's study plan</h3><p className="mt-1 text-xs text-slate-500">A suggested 90-minute routine.</p><div className="mt-3 space-y-3">{[{
             t: "General Knowledge",
@@ -1525,7 +1530,7 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
     const fmtDate = (value: string) => new Date(value).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
     return <div className="space-y-3 sm:space-y-4">
       <div className="flex flex-wrap items-end justify-between gap-2">
-        <div><h2 className="text-lg font-black text-slate-900 sm:text-xl">Performance Analytics</h2><p className="mt-0.5 text-xs text-slate-500 sm:text-sm">Calculated from submitted tests and saved responses.</p></div>
+        <div><h2 className="text-lg font-black text-slate-900 sm:text-xl">Performance Analytics</h2><p className="mt-0.5 text-xs text-slate-500 sm:text-sm">Calculated from submitted and timed-out tests and saved responses.</p></div>
         <button type="button" onClick={() => setPage("mock")} className="rounded-lg border border-[#DCE3EE] bg-white px-3 py-2 text-xs font-bold text-[#2856A5] hover:border-blue-300">Take a test →</button>
       </div>
       {performanceError && <div className="rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs text-rose-700">{performanceError}</div>}
@@ -1533,7 +1538,7 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
         <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
           {[
             { value: performanceAttempts.length ? overallAccuracy.toFixed(1) + "%" : "—", label: "Overall accuracy", detail: performanceAttempts.length ? totalCorrect + " correct · " + totalWrong + " wrong" : "No submitted tests yet" },
-            { value: String(performanceAttempts.length), label: "Tests completed", detail: "Submitted attempts only" },
+            { value: String(performanceAttempts.length), label: "Tests completed", detail: "Submitted and timed-out attempts" },
             { value: performanceAttempts.length ? averageScore.toFixed(2) : "—", label: "Average score", detail: "Across submitted tests" },
             { value: bestAttempt ? Number(bestAttempt.score).toFixed(2) + " / " + bestAttempt.total_questions : "180+", label: bestAttempt ? "Best score" : "Target score", detail: bestAttempt ? fmtDate(bestAttempt.submitted_at) : "Goal out of 200" }
           ].map((item, index) => <Panel key={item.label} className="p-3 sm:p-4">
@@ -1572,7 +1577,7 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
             {performanceAttempts.length === 0 ? <div className="p-4 text-xs text-slate-500">No completed tests yet. Your results will appear here after submission.</div> : <div className="divide-y divide-slate-100">
               {performanceAttempts.slice(0, 6).map(attempt => <div key={attempt.id} className="px-3 py-3 sm:px-4">
                 <div className="flex items-center justify-between gap-2"><div className="text-xs font-bold text-slate-800">{attempt.paper === "paper1" ? "Paper 1 · General Knowledge" : "Paper 2 · Languages & Computer"}</div><div className="text-xs font-extrabold text-[#2856A5]">{Number(attempt.score).toFixed(2)} / {attempt.total_questions}</div></div>
-                <div className="mt-1 flex flex-wrap items-center justify-between gap-2 text-[10px] text-slate-500"><span>{fmtDate(attempt.submitted_at)} · {attempt.mode === "exam" ? "Exam mode" : "Practice mode"}</span><span>{attempt.correct_count}C · {attempt.wrong_count}W · {attempt.skipped_count}S</span></div>
+                <div className="mt-1 flex flex-wrap items-center justify-between gap-2 text-[10px] text-slate-500"><span>{fmtDate(attempt.submitted_at)} · {attempt.mode === "exam" ? "Exam mode" : "Practice mode"} · {attempt.status === "timed_out" ? "Timed out" : "Submitted"}</span><span>{attempt.correct_count}C · {attempt.wrong_count}W · {attempt.skipped_count}S</span></div>
               </div>)}
             </div>}
           </Panel>
