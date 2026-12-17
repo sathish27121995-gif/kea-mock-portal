@@ -459,6 +459,21 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
     };
   }, [supabaseClient]);
 
+  const fetchAllMyMistakes = async (targetUserId: string) => {
+    const collected: MistakeItem[] = [];
+    const pageSize = 500;
+    for (let offset = 0; ; offset += pageSize) {
+      const { data, error } = await supabaseClient
+        .rpc("get_my_mistakes", { p_user_id: targetUserId })
+        .range(offset, offset + pageSize - 1);
+      if (error) return { data: null, error };
+      const rows = (data || []) as MistakeItem[];
+      collected.push(...rows);
+      if (rows.length < pageSize) break;
+    }
+    return { data: collected, error: null };
+  };
+
   const loadMyMistakes = async (targetUserId?: string) => {
     setMistakeLoading(true);
     setMistakeError("");
@@ -479,12 +494,12 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
       setMistakeLoading(false);
       return;
     }
-    const { data, error } = await supabaseClient.rpc("get_my_mistakes", { p_user_id: target });
+    const { data, error } = await fetchAllMyMistakes(target);
     if (error) {
       setMistakeError(error.message);
       setMistakeItems([]);
     } else {
-      setMistakeItems((data || []) as MistakeItem[]);
+      setMistakeItems(data || []);
       setMistakeFeedback({});
       setMistakeSelections({});
     }
@@ -547,13 +562,13 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
         }
         return;
       }
-      const { data, error } = await supabaseClient.rpc("get_my_mistakes", { p_user_id: targetUserId });
+      const { data, error } = await fetchAllMyMistakes(targetUserId);
       if (cancelled) return;
       if (error) {
         setMistakeError(error.message);
         setMistakeItems([]);
       } else {
-        setMistakeItems((data || []) as MistakeItem[]);
+        setMistakeItems(data || []);
         setMistakeFeedback({});
         setMistakeSelections({});
       }
@@ -641,21 +656,29 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
         }
         return;
       }
-      const { data: attempts, error: attemptError } = await supabaseClient
-        .from("test_attempts")
-        .select("id, user_id, paper, mode, status, started_at, submitted_at, total_questions, correct_count, wrong_count, skipped_count, score")
-        .eq("user_id", targetUserId)
-        .in("status", ["submitted", "timed_out"])
-        .order("submitted_at", { ascending: false })
-        .limit(100);
-      if (attemptError) {
-        if (!cancelled) {
-          setPerformanceError(attemptError.message);
-          setPerformanceLoading(false);
+      const attemptRows: PerformanceAttempt[] = [];
+      const attemptPageSize = 500;
+      for (let offset = 0; ; offset += attemptPageSize) {
+        if (cancelled) return;
+        const { data: attemptPage, error: attemptError } = await supabaseClient
+          .from("test_attempts")
+          .select("id, user_id, paper, mode, status, started_at, submitted_at, total_questions, correct_count, wrong_count, skipped_count, score")
+          .eq("user_id", targetUserId)
+          .in("status", ["submitted", "timed_out"])
+          .order("submitted_at", { ascending: false })
+          .order("id", { ascending: false })
+          .range(offset, offset + attemptPageSize - 1);
+        if (attemptError) {
+          if (!cancelled) {
+            setPerformanceError(attemptError.message);
+            setPerformanceLoading(false);
+          }
+          return;
         }
-        return;
+        const pageRows = (attemptPage || []) as PerformanceAttempt[];
+        attemptRows.push(...pageRows);
+        if (pageRows.length < attemptPageSize) break;
       }
-      const attemptRows = (attempts || []) as PerformanceAttempt[];
       if (!attemptRows.length) {
         if (!cancelled) {
           setPerformanceAttempts([]);
@@ -665,26 +688,44 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
         }
         return;
       }
-      const attemptIds = attemptRows.map(item => item.id);
-      const { data: answerData, error: answerError } = await supabaseClient
-        .from("attempt_answers")
-        .select("attempt_id, question_id, selected_option, is_correct")
-        .in("attempt_id", attemptIds);
-      if (answerError) {
-        if (!cancelled) {
-          setPerformanceError(answerError.message);
-          setPerformanceLoading(false);
+
+      // PostgREST responses are paged; collect every saved response for every completed attempt.
+      const answerRows: PerformanceAnswer[] = [];
+      const attemptBatchSize = 25;
+      const answerPageSize = 1000;
+      for (let batchStart = 0; batchStart < attemptRows.length; batchStart += attemptBatchSize) {
+        if (cancelled) return;
+        const attemptIds = attemptRows.slice(batchStart, batchStart + attemptBatchSize).map(item => item.id);
+        for (let answerOffset = 0; ; answerOffset += answerPageSize) {
+          const { data: answerPage, error: answerError } = await supabaseClient
+            .from("attempt_answers")
+            .select("attempt_id, question_id, selected_option, is_correct")
+            .in("attempt_id", attemptIds)
+            .order("attempt_id", { ascending: true })
+            .order("question_id", { ascending: true })
+            .range(answerOffset, answerOffset + answerPageSize - 1);
+          if (answerError) {
+            if (!cancelled) {
+              setPerformanceError(answerError.message);
+              setPerformanceLoading(false);
+            }
+            return;
+          }
+          const pageRows = (answerPage || []) as PerformanceAnswer[];
+          answerRows.push(...pageRows);
+          if (pageRows.length < answerPageSize) break;
         }
-        return;
       }
-      const answerRows = (answerData || []) as PerformanceAnswer[];
+
       const questionIds = Array.from(new Set(answerRows.map(item => item.question_id)));
-      let questionRows: PerformanceQuestionMeta[] = [];
-      if (questionIds.length) {
-        const { data: questionData, error: questionError } = await supabaseClient
+      const questionRows: PerformanceQuestionMeta[] = [];
+      const questionBatchSize = 400;
+      for (let offset = 0; offset < questionIds.length; offset += questionBatchSize) {
+        if (cancelled) return;
+        const { data: questionPage, error: questionError } = await supabaseClient
           .from("questions")
           .select("id, paper, subject_id, topic_id")
-          .in("id", questionIds);
+          .in("id", questionIds.slice(offset, offset + questionBatchSize));
         if (questionError) {
           if (!cancelled) {
             setPerformanceError(questionError.message);
@@ -692,7 +733,7 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
           }
           return;
         }
-        questionRows = (questionData || []) as PerformanceQuestionMeta[];
+        questionRows.push(...((questionPage || []) as PerformanceQuestionMeta[]));
       }
       if (!cancelled) {
         setPerformanceAttempts(attemptRows);
@@ -2442,13 +2483,13 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
         <div className="grid grid-cols-1 items-stretch gap-2 lg:grid-cols-2">
           <Panel className="flex h-full flex-col p-2 sm:p-2.5 lg:min-h-[390px]">
             <div className="flex flex-wrap items-center justify-between gap-1.5">
-              <div><h3 className="text-sm font-extrabold leading-5 text-slate-900">Topic accuracy heatmap</h3><p className="text-xs text-slate-600">Weakest areas first · skipped shown separately.</p></div>
+              <div><h3 className="text-sm font-extrabold leading-5 text-slate-900">{heatmapAnswers.some(answer => Boolean(questionMeta.get(answer.question_id)?.topic_id)) ? "Subject / topic accuracy" : "Subject accuracy"}</h3><p className="text-xs text-slate-600">Weakest areas first · skipped shown separately.</p></div>
               <div className="flex flex-wrap items-center gap-1.5">
                 <div className="inline-flex rounded-lg border border-[#DCE3EE] bg-slate-50 p-0.5">
                   <button type="button" onClick={() => setHeatmapPaper("paper1")} aria-pressed={heatmapPaper === "paper1"} className={cls("rounded-md px-2.5 py-0.5 text-[11px] font-extrabold transition", heatmapPaper === "paper1" ? "bg-[#2856A5] text-white shadow-sm" : "text-slate-600 hover:bg-white")}>Paper 1</button>
                   <button type="button" onClick={() => setHeatmapPaper("paper2")} aria-pressed={heatmapPaper === "paper2"} className={cls("rounded-md px-2.5 py-0.5 text-[11px] font-extrabold transition", heatmapPaper === "paper2" ? "bg-[#2856A5] text-white shadow-sm" : "text-slate-600 hover:bg-white")}>Paper 2</button>
                 </div>
-                <span className="rounded-full bg-blue-50 px-2.5 py-1 text-[11px] font-bold text-[#2856A5]">{topicRows.length} subjects / topics</span>
+                <span className="rounded-full bg-blue-50 px-2.5 py-1 text-[11px] font-bold text-[#2856A5]">{topicRows.length} {heatmapAnswers.some(answer => Boolean(questionMeta.get(answer.question_id)?.topic_id)) ? "areas" : "subjects"}</span>
               </div>
             </div>
             {topicRows.length === 0 ? <div className="mt-2 rounded-lg border border-dashed border-[#DCE3EE] bg-slate-50 p-3 text-center text-[11px] text-slate-500">{heatmapPaper === "paper1" ? "No Paper 1 performance yet. Results will appear after you submit a Paper 1 test." : "No Paper 2 performance yet. Results will appear after you submit a Paper 2 test."}</div> : <div className="mt-1 min-h-[180px] flex-1 space-y-1 overflow-y-auto pr-1 lg:min-h-0">
