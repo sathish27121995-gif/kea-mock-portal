@@ -1293,6 +1293,12 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
       ? (activeTestLabel.toLowerCase().includes("mock") ? "MOCK TEST · TIMED" : "PREVIOUS PAPER · TIMED")
       : "SUBJECT PRACTICE";
     const answeredPercent = (answeredCount / Math.max(1, n)) * 100;
+    const isMarkedForReview = marked.includes(question.id);
+    const toggleMarkForReview = () => setMarked(current =>
+      current.includes(question.id)
+        ? current.filter(questionId => questionId !== question.id)
+        : [...current, question.id]
+    );
 
     return <div className="w-full bg-[#F3F5F9] lg:h-[calc(100dvh-8px)] lg:min-h-0 lg:overflow-hidden">
       <div className="mx-auto flex w-full max-w-[1700px] flex-col px-2 py-2 sm:px-3 lg:h-full lg:min-h-0 lg:overflow-hidden">
@@ -1391,12 +1397,24 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
                 </div>
               </div>}
 
-              <div className="mt-2 flex shrink-0 items-center justify-between gap-2 border-t border-[#E5EAF1] pt-2">
+              <div className="mt-2 flex shrink-0 flex-wrap items-center justify-between gap-2 border-t border-[#E5EAF1] pt-2">
                 <button type="button" disabled={idx === 0 || submitting} onClick={() => setIdx(value => Math.max(0, value - 1))}
                   className="h-8 rounded-md border border-[#C7D1DF] bg-white px-3 text-[11px] font-extrabold text-[#172033] hover:bg-slate-50 disabled:opacity-40">
                   ← Previous
                 </button>
-                <span className="text-[10px] font-bold text-[#64748B]">{answeredCount} answered · {n - answeredCount} remaining</span>
+                <div className="flex flex-wrap items-center justify-center gap-2">
+                  <span className="text-[10px] font-bold text-[#64748B]">{answeredCount} answered · {n - answeredCount} remaining</span>
+                  <button type="button" disabled={submitting} onClick={toggleMarkForReview} aria-pressed={isMarkedForReview}
+                    className={cls(
+                      "inline-flex h-8 items-center gap-1.5 rounded-md border px-2.5 text-[10px] font-extrabold transition",
+                      isMarkedForReview
+                        ? "border-amber-500 bg-amber-100 text-amber-900 hover:bg-amber-200"
+                        : "border-[#D6A64A] bg-[#FFFBEB] text-[#8A5700] hover:bg-amber-100"
+                    )}>
+                    <span aria-hidden="true">{isMarkedForReview ? "✓" : "⚑"}</span>
+                    {isMarkedForReview ? "Marked for review" : "Mark for review"}
+                  </button>
+                </div>
                 <button type="button" disabled={idx >= n - 1 || submitting} onClick={nextQuestion}
                   className="h-8 rounded-md bg-[#214FC0] px-3 text-[11px] font-extrabold text-white hover:bg-[#1C45A7] disabled:opacity-40">
                   Next →
@@ -1431,7 +1449,7 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
                             ? "2px solid #214FC0"
                             : "2px solid #CBD5E1",
                       backgroundColor: isCurrent
-                        ? "#FFFFFF"
+                        ? (isMarked ? "#FFFBEB" : "#FFFFFF")
                         : isMarked
                           ? "#FFFBEB"
                           : isAnswered
@@ -1462,9 +1480,10 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
                 </div>
               </div>
               <div className="mt-3 shrink-0 border-t border-slate-100 pt-3">
-                <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs font-semibold text-[#475569]">
-                  <span className="inline-flex items-center"><i className="mr-2 inline-block h-3 w-3 rounded-full bg-[#214FC0]" />Answered</span>
-                  <span className="inline-flex items-center"><i className="mr-2 inline-block h-3 w-3 rounded-full border-2 border-[#CBD5E1] bg-white" />Not answered</span>
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-xs font-semibold text-[#475569]">
+                  <span className="inline-flex items-center"><i className="mr-1.5 inline-block h-3 w-3 rounded-full bg-[#214FC0]" />Answered</span>
+                  <span className="inline-flex items-center"><i className="mr-1.5 inline-block h-3 w-3 rounded-full border-2 border-[#D97706] bg-[#FFFBEB]" />For review</span>
+                  <span className="inline-flex items-center"><i className="mr-1.5 inline-block h-3 w-3 rounded-full border-2 border-[#CBD5E1] bg-white" />Not answered</span>
                 </div>
                 <div className="mt-2 text-sm font-extrabold text-[#344054]">{answeredCount} / {n} answered</div>
               </div>
