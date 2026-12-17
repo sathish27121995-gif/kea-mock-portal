@@ -1254,6 +1254,21 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
     const topicLabel = topic
       ? (lang === "ಕನ್ನಡ" ? (topic.name.kn || topic.name.en) : (topic.name.en || topic.name.kn))
       : "";
+
+    // Several Paper 2 language questions are intentionally stored in their
+    // original language in both fields. Detect those cases so the language
+    // switch never silently appears broken.
+    const selectedQuestionText = lang === "English"
+      ? (question.question_text.en || "")
+      : (question.question_text.kn || "");
+    const kannadaCharCount = (selectedQuestionText.match(/[\\u0C80-\\u0CFF]/g) || []).length;
+    const latinCharCount = (selectedQuestionText.match(/[A-Za-z]/g) || []).length;
+    const languageNotice = lang === "English" && kannadaCharCount > latinCharCount
+      ? "English translation is not available for this question. It is shown in its original Kannada."
+      : lang === "ಕನ್ನಡ" && latinCharCount > kannadaCharCount
+        ? "ಈ ಪ್ರಶ್ನೆಗೆ ಕನ್ನಡ ಅನುವಾದ ಲಭ್ಯವಿಲ್ಲ. ಮೂಲ ಇಂಗ್ಲಿಷ್ ಪ್ರಶ್ನೆಯನ್ನು ತೋರಿಸಲಾಗಿದೆ."
+        : "";
+
     const nextQuestion = () => {
       if (idx < n - 1) setIdx(current => current + 1);
     };
@@ -1328,7 +1343,8 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
               </div>
 
               <div className="mt-2 min-h-0 flex-1 overflow-y-auto pr-1">
-                <div className="mb-3 space-y-1">
+                {languageNotice && <div role="status" aria-live="polite" className="mb-2 rounded-md border border-amber-200 bg-amber-50 px-2.5 py-1.5 text-[10px] font-semibold leading-4 text-amber-900">{languageNotice}</div>}
+                <div className="mb-3 space-y-1" key={question.id + "-" + lang}>
                   {lang !== "ಕನ್ನಡ" && <div className="space-y-1 text-sm font-extrabold leading-6 text-[#111827] sm:text-base">
                     {splitLabeledStatements(question.question_text.en).map((line, lineIndex) => <p key={lineIndex}>{line}</p>)}
                   </div>}
