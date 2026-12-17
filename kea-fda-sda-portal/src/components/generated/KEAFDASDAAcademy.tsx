@@ -351,7 +351,7 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
     const [subjectResult, topicResult, mockTestResult, papersResult, pyqTestResult, mockSeriesTestResult] = await Promise.all([
       supabaseClient.from("subjects").select("id, paper, slug, name, sort_order, active").eq("active", true).order("sort_order", { ascending: true }),
       supabaseClient.from("topics").select("id, subject_id, slug, name, sort_order, active").eq("active", true).order("sort_order", { ascending: true }),
-      supabaseClient.from("mock_tests").select("id, title, exam, paper, duration_minutes, total_questions, negative_mark").eq("published", true).eq("test_type", "full_mock").eq("paper", "paper1").order("created_at", { ascending: false }),
+      supabaseClient.from("mock_tests").select("id, title, exam, paper, duration_minutes, total_questions, negative_mark").eq("published", true).eq("test_type", "full_mock").order("created_at", { ascending: false }),
       supabaseClient.from("study_materials").select("id, title, description, exam, paper, file_url, material_type, created_at").eq("published", true).eq("material_type", "pdf").order("created_at", { ascending: false }),
       supabaseClient.from("mock_tests").select("id, title, exam, paper, duration_minutes, total_questions, negative_mark").eq("published", true).eq("test_type", "pyq").order("created_at", { ascending: false }),
       supabaseClient.from("mock_tests").select("id, title, exam, paper, duration_minutes, total_questions, negative_mark").eq("published", true).eq("test_type", "mock_series").order("created_at", { ascending: true })
@@ -910,12 +910,11 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
       setStarting(false);
       return;
     }
-    setPaper("Paper 1 · General Knowledge");
+    setPaper(selectedFullMock.paper === "paper2" ? "Paper 2 · Languages & Computer" : "Paper 1 · General Knowledge");
     setMode("Exam");
     setCount(chosen.length);
-    setActiveTestLabel(selectedFullMock.title.en || selectedFullMock.title.kn || "Full Mock Test");
+    setActiveTestLabel(selectedFullMock.title.en || selectedFullMock.title.kn || (selectedFullMock.paper === "paper2" ? "Full Mock · Paper 2" : "Full Mock · Paper 1"));
     setAttemptId(String(data));
-    setActiveTestLabel((mode === "Exam" ? "KEA FDA-SDA Mock" : "Subject Practice") + " · " + (paper.startsWith("Paper 1") ? "Paper-1 (General Knowledge)" : "Paper-2 (Kannada · English · Computer)"));
     setReviewFilter("all");
     setActiveQuestions(chosen);
     setAnswers({});
@@ -1160,6 +1159,7 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
             {publishedMockTests.map(test => <option key={test.id} value={test.id}>{lang === "ಕನ್ನಡ" ? (test.title.kn || test.title.en || "Full Mock") : (test.title.en || test.title.kn || "Full Mock")}</option>)}
           </select>}
       </div>
+      {!publishedMockTests.some(test => test.paper === "paper2") && <p className="mt-1 text-[10px] leading-4 text-amber-700">No separate Paper 2 Full Mock is published yet. Paper 2 practice is available in the Vijaya Mock Series below.</p>}
       {selectedFullMock && <div className="mt-1.5 flex flex-wrap items-center justify-between gap-1.5 border-t border-slate-200 pt-1.5">
         <div className="text-xs leading-5 font-medium text-slate-600">{selectedFullMock.total_questions} questions · {selectedFullMock.duration_minutes} minutes · +1 / −{selectedFullMock.negative_mark} · Fixed exam order</div>
         <button type="button" disabled={starting || bankLoading} onClick={() => void startPublishedFullMock()} className="rounded-lg bg-[#2856A5] px-3 py-2 text-xs font-extrabold text-white hover:bg-[#204887] disabled:opacity-40">{starting ? "Preparing…" : "Start Full Mock →"}</button>
@@ -2143,10 +2143,13 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
     const totalWrong = answeredRows.filter(answer => answer.is_correct === false).length;
     const totalSkipped = performanceAnswers.filter(answer => answer.selected_option === null).length;
     const overallAccuracy = answeredRows.length ? totalCorrect / answeredRows.length * 100 : 0;
-    const averageScore = performanceAttempts.length
-      ? performanceAttempts.reduce((sum, attempt) => sum + Number(attempt.score || 0), 0) / performanceAttempts.length
+    const percentageForAttempt = (attempt: PerformanceAttempt) => Number(attempt.total_questions) > 0
+      ? Number(attempt.score || 0) / Number(attempt.total_questions) * 100
       : 0;
-    const bestAttempt = [...performanceAttempts].sort((a, b) => Number(b.score) - Number(a.score))[0];
+    const averageScore = performanceAttempts.length
+      ? performanceAttempts.reduce((sum, attempt) => sum + percentageForAttempt(attempt), 0) / performanceAttempts.length
+      : 0;
+    const bestAttempt = [...performanceAttempts].sort((a, b) => percentageForAttempt(b) - percentageForAttempt(a))[0];
     const questionMeta = new Map(performanceQuestions.map(question => [question.id, question]));
     const heatmapAnswers = performanceAnswers.filter(answer => questionMeta.get(answer.question_id)?.paper === heatmapPaper);
     const heatmapAnsweredRows = heatmapAnswers.filter(answer => answer.selected_option !== null);
@@ -2200,8 +2203,8 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
           {[
             { value: performanceAttempts.length ? overallAccuracy.toFixed(1) + "%" : "—", label: "Overall accuracy", detail: performanceAttempts.length ? totalCorrect + " correct · " + totalWrong + " wrong" : "No submitted tests yet" },
             { value: String(performanceAttempts.length), label: "Tests completed", detail: "Submitted and timed-out attempts" },
-            { value: performanceAttempts.length ? averageScore.toFixed(2) : "—", label: "Average score", detail: "Across submitted tests" },
-            { value: bestAttempt ? Number(bestAttempt.score).toFixed(2) + " / " + bestAttempt.total_questions : "180+", label: bestAttempt ? "Best score" : "Target score", detail: bestAttempt ? fmtDate(bestAttempt.submitted_at) : "Goal out of 200" }
+            { value: performanceAttempts.length ? averageScore.toFixed(1) + "%" : "—", label: "Average test score", detail: "Normalized across completed tests" },
+            { value: bestAttempt ? percentageForAttempt(bestAttempt).toFixed(1) + "%" : "180+", label: bestAttempt ? "Best test score" : "Target score", detail: bestAttempt ? Number(bestAttempt.score).toFixed(2) + " / " + bestAttempt.total_questions + " · " + fmtDate(bestAttempt.submitted_at) : "Goal out of 200" }
           ].map((item, index) => <Panel key={item.label} className="min-w-0 p-2 sm:p-3">
             <div className="break-words text-base font-black leading-tight text-[#173B76] sm:text-xl">{item.value}</div>
             <div className="mt-0.5 text-[9px] font-bold leading-tight text-slate-800 sm:text-xs">{item.label}</div>
@@ -2243,7 +2246,7 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
             <div className="shrink-0 border-b border-[#E6EAF1] px-2.5 py-2"><h3 className="text-[13px] font-extrabold text-slate-900">Recent test history</h3><p className="text-[10px] text-slate-500">Latest submitted sessions</p></div>
             {performanceAttempts.length === 0 ? <div className="p-3 text-[11px] text-slate-500">No completed tests yet. Your results will appear here after submission.</div> : <div className="min-h-[180px] flex-1 divide-y divide-slate-100 overflow-y-auto lg:min-h-0">
               {performanceAttempts.slice(0, 6).map(attempt => <div key={attempt.id} className="px-2.5 py-2">
-                <div className="flex items-center justify-between gap-2"><div className="text-[13px] font-bold leading-5 text-slate-800">{attempt.paper === "paper1" ? "Paper 1 · General Knowledge" : "Paper 2 · Languages & Computer"}</div><div className="shrink-0 text-xs font-extrabold text-[#2856A5]">{Number(attempt.score).toFixed(2)} / {attempt.total_questions}</div></div>
+                <div className="flex items-center justify-between gap-2"><div className="text-[13px] font-bold leading-5 text-slate-800">{attempt.paper === "paper1" ? "Paper 1 · General Knowledge" : "Paper 2 · Languages & Computer"}</div><div className="shrink-0 text-right"><div className="text-xs font-extrabold text-[#2856A5]">{percentageForAttempt(attempt).toFixed(1)}%</div><div className="text-[9px] font-semibold text-slate-500">{Number(attempt.score).toFixed(2)} / {attempt.total_questions}</div></div></div>
                 <div className="mt-0.5 flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 text-[10px] text-slate-600"><span>{fmtDate(attempt.submitted_at)} · {attempt.mode === "exam" ? "Exam mode" : "Practice mode"} · {attempt.status === "timed_out" ? "Timed out" : "Submitted"}</span><span>{attempt.correct_count}C · {attempt.wrong_count}W · {attempt.skipped_count}S</span></div>
               </div>)}
             </div>}
