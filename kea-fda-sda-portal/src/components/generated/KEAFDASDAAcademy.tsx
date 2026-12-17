@@ -1275,7 +1275,7 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
   };
   const dash = () => <div className="space-y-3 sm:space-y-4">
   <div className="relative overflow-hidden rounded-2xl border border-[#284E8A] bg-gradient-to-r from-[#173B76] via-[#24509A] to-[#2B59A5] p-4 text-white sm:p-5"><div className="relative z-10 max-w-2xl"><span className="rounded-full border border-white/20 bg-white/10 px-3 py-1 text-[10px] font-extrabold tracking-widest">KEA FDA + SDA · PREPARATION HUB</span><h2 className="mt-2 text-2xl font-black leading-tight sm:text-3xl">Your 180+ journey starts here.</h2><p className="mt-2 max-w-xl text-sm leading-6 text-blue-100">Previous papers, topic practice, mock tests and bilingual revision — in one focused workspace. FDA-level practice first, with SDA concepts for a strong foundation.</p><div className="mt-3 flex flex-wrap gap-2"><Btn onClick={() => setPage("mock")}>Start a mock test →</Btn><Btn kind="light" onClick={() => setPage("practice")}>Practice by subject</Btn></div></div><div className="absolute -right-16 -top-20 h-72 w-72 rounded-full border-[34px] border-white/5" /></div>
-  <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-4">{[{
+  <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-4">{[{
         n: String(publishedQuestionCount),
         t: "Live questions",
         s: "Published bank",
@@ -1304,7 +1304,7 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
               t: "Karnataka General Knowledge",
               d: "History · Geography · Culture",
               tag: "High yield"
-            }].map(x => <Panel key={x.t} className="p-3"><span className="rounded-full bg-blue-50 px-2.5 py-1 text-[10px] font-bold text-[#2856A5]">{x.tag}</span><h4 className="mt-2 text-sm font-extrabold text-slate-900">{x.t}</h4><p className="mt-1 text-xs text-slate-500">{x.d}</p><button onClick={() => setPage("practice")} className="mt-2 text-[11px] font-extrabold text-[#2856A5]">Start practice →</button></Panel>)}</div></div><div><h3 className="mb-2 text-sm font-extrabold">Quick access</h3><div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">{[{
+            }].map(x => <Panel key={x.t} className="p-3"><span className="rounded-full bg-blue-50 px-2 py-0.5 text-[9px] font-bold text-[#2856A5]">{x.tag}</span><h4 className="mt-2 text-sm font-extrabold text-slate-900">{x.t}</h4><p className="mt-1 text-xs text-slate-500">{x.d}</p><button onClick={() => setPage("practice")} className="mt-2 text-[11px] font-extrabold text-[#2856A5]">Start practice →</button></Panel>)}</div></div><div><h3 className="mb-2 text-sm font-extrabold">Quick access</h3><div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">{[{
               p: "pyq",
               t: "Previous papers",
               d: "Year-wise archive"
@@ -1321,7 +1321,7 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
               t: "My performance report",
               d: "Scores, accuracy & weak topics"
             }].map(x => <button key={x.p} onClick={() => setPage(x.p)} className="rounded-xl border border-[#DCE3EE] bg-white p-3 text-left transition hover:border-blue-300 hover:shadow-sm"><div className="text-sm font-extrabold text-slate-900">{x.t}</div><div className="mt-1 text-xs text-slate-500">{x.d}</div></button>)}</div></div></div>
-  <Panel className="p-3 sm:p-4"><h3 className="text-sm font-extrabold">Today's study plan</h3><p className="mt-1 text-xs text-slate-500">A suggested 90-minute routine.</p><div className="mt-3 space-y-3">{[{
+  <Panel className="p-2.5 sm:p-3"><h3 className="text-sm font-extrabold">Today's study plan</h3><p className="mt-1 text-xs text-slate-500">A suggested 90-minute routine.</p><div className="mt-3 space-y-3">{[{
             t: "General Knowledge",
             d: "Polity and Karnataka GK",
             m: "30 min",
@@ -1357,7 +1357,7 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
       return [key, { key, count: pyqQuestions.filter(x => [x.source_exam || x.exam, x.source_paper || x.paper, x.source_year || "Year not set"].join(" · ") === key).length, status: q.status }] as const;
     })).values());
     return <div className="space-y-4">
-      <div className="flex flex-wrap items-end justify-between gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <div><h2 className="text-lg font-black text-slate-900 sm:text-xl">Previous Year Question Papers</h2><p className="mt-0.5 text-xs text-slate-500 sm:text-sm">Original paper PDFs grouped by exam, year, session and paper.</p></div>
         <span className="rounded-full bg-blue-50 px-3 py-1.5 text-[11px] font-bold text-[#2856A5]">{previousPapers.length} papers available</span>
       </div>
@@ -1577,16 +1577,16 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
       return aAccuracy - bAccuracy || b.wrong - a.wrong || b.skipped - a.skipped;
     });
     const fmtDate = (value: string) => new Date(value).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
-    return <div className="space-y-3 sm:space-y-4">
+    return <div className="space-y-2.5">
       <div className="flex flex-wrap items-end justify-between gap-2">
-        <div><h2 className="text-lg font-black text-slate-900 sm:text-xl">Performance Analytics</h2><p className="mt-0.5 text-xs text-slate-500 sm:text-sm">{userRole === "admin" ? "View a student's saved test results, accuracy and weak topics." : "Calculated from submitted and timed-out tests and saved responses."}</p></div>
-        <div className="flex flex-wrap items-end gap-2">
+        <div><h2 className="text-base font-black text-slate-900 sm:text-lg">Performance Analytics</h2><p className="mt-0.5 text-[11px] text-slate-500 sm:text-xs">{userRole === "admin" ? "View a student's saved test results, accuracy and weak topics." : "Calculated from submitted and timed-out tests and saved responses."}</p></div>
+        <div className="flex flex-wrap items-center gap-1.5">
           {userRole === "admin" && <label className="block text-[10px] font-bold text-slate-500">STUDENT REPORT
-            <select value={selectedPerformanceUserId} onChange={event => setSelectedPerformanceUserId(event.target.value)} disabled={!performanceProfiles.length || performanceLoading} className="mt-1 block min-w-[190px] rounded-lg border border-[#DCE3EE] bg-white px-3 py-2 text-xs font-bold text-slate-700 disabled:opacity-60">
+            <select value={selectedPerformanceUserId} onChange={event => setSelectedPerformanceUserId(event.target.value)} disabled={!performanceProfiles.length || performanceLoading} className="mt-0.5 block min-w-[170px] rounded-lg border border-[#DCE3EE] bg-white px-2.5 py-1.5 text-[11px] font-bold text-slate-700 disabled:opacity-60">
               {performanceProfiles.length === 0 ? <option value="">No student accounts</option> : performanceProfiles.map(profile => <option key={profile.id} value={profile.id}>{profile.display_name || "Student"}</option>)}
             </select>
           </label>}
-          <button type="button" onClick={() => setPage("mock")} className="rounded-lg border border-[#DCE3EE] bg-white px-3 py-2 text-xs font-bold text-[#2856A5] hover:border-blue-300">Take a test →</button>
+          <button type="button" onClick={() => setPage("mock")} className="rounded-lg border border-[#DCE3EE] bg-white px-2.5 py-1.5 text-[11px] font-bold text-[#2856A5] hover:border-blue-300">Take a test →</button>
         </div>
       </div>
       {(performanceProfileError || performanceError) && <div className="rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs text-rose-700">{performanceProfileError || performanceError}</div>}
@@ -1597,43 +1597,43 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
             { value: String(performanceAttempts.length), label: "Tests completed", detail: "Submitted and timed-out attempts" },
             { value: performanceAttempts.length ? averageScore.toFixed(2) : "—", label: "Average score", detail: "Across submitted tests" },
             { value: bestAttempt ? Number(bestAttempt.score).toFixed(2) + " / " + bestAttempt.total_questions : "180+", label: bestAttempt ? "Best score" : "Target score", detail: bestAttempt ? fmtDate(bestAttempt.submitted_at) : "Goal out of 200" }
-          ].map((item, index) => <Panel key={item.label} className="p-3 sm:p-4">
-            <div className="text-xl font-black text-[#173B76] sm:text-2xl">{item.value}</div>
-            <div className="mt-0.5 text-xs font-bold text-slate-800">{item.label}</div>
-            <div className="mt-1 text-[10px] text-slate-500">{item.detail}</div>
+          ].map((item, index) => <Panel key={item.label} className="p-2 sm:p-2.5">
+            <div className="text-lg font-black leading-tight text-[#173B76] sm:text-xl">{item.value}</div>
+            <div className="mt-0.5 text-[10px] font-bold text-slate-800 sm:text-[11px]">{item.label}</div>
+            <div className="mt-0.5 text-[9px] leading-3 text-slate-500 sm:text-[10px]">{item.detail}</div>
           </Panel>)}
         </div>
 
-        <div className="grid gap-3 xl:grid-cols-[1.2fr_.8fr]">
+        <div className="grid items-start gap-2 xl:grid-cols-[1.2fr_.8fr]">
           <Panel className="p-3 sm:p-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <div><h3 className="text-sm font-extrabold text-slate-900">Topic accuracy heatmap</h3><p className="mt-0.5 text-[10px] text-slate-500">Weakest areas appear first · skipped answers are shown separately.</p></div>
+              <div><h3 className="text-xs font-extrabold text-slate-900">Topic accuracy heatmap</h3><p className="text-[9px] text-slate-500">Weakest areas first · skipped shown separately.</p></div>
               <span className="rounded-full bg-blue-50 px-2.5 py-1 text-[10px] font-bold text-[#2856A5]">{topicRows.length} subjects / topics</span>
             </div>
-            {topicRows.length === 0 ? <div className="mt-3 rounded-lg border border-dashed border-[#DCE3EE] bg-slate-50 p-4 text-center text-xs text-slate-500">Your topic breakdown will appear after you submit a test.</div> : <div className="mt-3 space-y-2.5">
+            {topicRows.length === 0 ? <div className="mt-2 rounded-lg border border-dashed border-[#DCE3EE] bg-slate-50 p-3 text-center text-[10px] text-slate-500">Your topic breakdown will appear after you submit a test.</div> : <div className="mt-2 max-h-[360px] space-y-1 overflow-y-auto pr-1">
               {topicRows.map(item => {
                 const attempted = item.correct + item.wrong;
                 const itemAccuracy = attempted ? item.correct / attempted * 100 : 0;
-                return <div key={item.key} className="rounded-lg border border-[#E3E8F0] px-3 py-2">
+                return <div key={item.key} className="rounded-md border border-[#E3E8F0] px-2 py-1.5">
                   <div className="flex items-center justify-between gap-2">
-                    <div className="min-w-0"><div className="truncate text-xs font-bold text-slate-800">{item.name}</div><div className="text-[10px] text-slate-500">{item.subjectName}</div></div>
-                    <div className="shrink-0 text-right"><div className="text-xs font-extrabold text-slate-800">{itemAccuracy.toFixed(0)}%</div><div className="text-[9px] text-slate-500">{item.correct}C · {item.wrong}W · {item.skipped}S</div></div>
+                    <div className="min-w-0"><div className="truncate text-[10px] font-bold leading-4 text-slate-800">{item.name}</div><div className="truncate text-[9px] leading-3 text-slate-500">{item.subjectName}</div></div>
+                    <div className="shrink-0 text-right"><div className="text-[11px] font-extrabold leading-4 text-slate-800">{itemAccuracy.toFixed(0)}%</div><div className="text-[8px] leading-3 text-slate-500">{item.correct}C · {item.wrong}W · {item.skipped}S</div></div>
                   </div>
-                  <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-[#EEF1F7]"><div className="h-full rounded-full bg-[#2856A5]" style={{ width: itemAccuracy + "%" }} /></div>
+                  <div className="mt-1 h-1 overflow-hidden rounded-full bg-[#EEF1F7]"><div className="h-full rounded-full bg-[#2856A5]" style={{ width: itemAccuracy + "%" }} /></div>
                 </div>;
               })}
             </div>}
-            <div className="mt-3 flex flex-wrap gap-3 border-t border-slate-100 pt-2 text-[10px] text-slate-500">
+            <div className="mt-2 flex flex-wrap gap-x-2.5 gap-y-1 border-t border-slate-100 pt-1.5 text-[9px] text-slate-500">
               <span>{answeredRows.length} attempted</span><span>{totalCorrect} correct</span><span>{totalWrong} wrong</span><span>{totalSkipped} skipped</span>
             </div>
           </Panel>
 
           <Panel className="overflow-hidden">
-            <div className="border-b border-[#E6EAF1] px-3 py-3 sm:px-4"><h3 className="text-sm font-extrabold text-slate-900">Recent test history</h3><p className="mt-0.5 text-[10px] text-slate-500">Latest submitted sessions</p></div>
-            {performanceAttempts.length === 0 ? <div className="p-4 text-xs text-slate-500">No completed tests yet. Your results will appear here after submission.</div> : <div className="divide-y divide-slate-100">
-              {performanceAttempts.slice(0, 6).map(attempt => <div key={attempt.id} className="px-3 py-3 sm:px-4">
-                <div className="flex items-center justify-between gap-2"><div className="text-xs font-bold text-slate-800">{attempt.paper === "paper1" ? "Paper 1 · General Knowledge" : "Paper 2 · Languages & Computer"}</div><div className="text-xs font-extrabold text-[#2856A5]">{Number(attempt.score).toFixed(2)} / {attempt.total_questions}</div></div>
-                <div className="mt-1 flex flex-wrap items-center justify-between gap-2 text-[10px] text-slate-500"><span>{fmtDate(attempt.submitted_at)} · {attempt.mode === "exam" ? "Exam mode" : "Practice mode"} · {attempt.status === "timed_out" ? "Timed out" : "Submitted"}</span><span>{attempt.correct_count}C · {attempt.wrong_count}W · {attempt.skipped_count}S</span></div>
+            <div className="border-b border-[#E6EAF1] px-2.5 py-2"><h3 className="text-xs font-extrabold text-slate-900">Recent test history</h3><p className="text-[9px] text-slate-500">Latest submitted sessions</p></div>
+            {performanceAttempts.length === 0 ? <div className="p-3 text-[10px] text-slate-500">No completed tests yet. Your results will appear here after submission.</div> : <div className="max-h-[360px] divide-y divide-slate-100 overflow-y-auto">
+              {performanceAttempts.slice(0, 6).map(attempt => <div key={attempt.id} className="px-2.5 py-2">
+                <div className="flex items-center justify-between gap-2"><div className="text-[10px] font-bold text-slate-800">{attempt.paper === "paper1" ? "Paper 1 · General Knowledge" : "Paper 2 · Languages & Computer"}</div><div className="text-[10px] font-extrabold text-[#2856A5]">{Number(attempt.score).toFixed(2)} / {attempt.total_questions}</div></div>
+                <div className="mt-0.5 flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 text-[9px] text-slate-500"><span>{fmtDate(attempt.submitted_at)} · {attempt.mode === "exam" ? "Exam mode" : "Practice mode"} · {attempt.status === "timed_out" ? "Timed out" : "Submitted"}</span><span>{attempt.correct_count}C · {attempt.wrong_count}W · {attempt.skipped_count}S</span></div>
               </div>)}
             </div>}
           </Panel>
