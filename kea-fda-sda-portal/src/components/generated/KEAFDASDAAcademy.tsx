@@ -38,6 +38,29 @@ const nav = [{
   icon: "＋"
 }];
 const cls = (...a: (string | false | undefined)[]) => a.filter(Boolean).join(" ");
+function splitLabeledStatements(value?: string): string[] {
+  const text = (value || "").trim();
+  if (!text) return [];
+  const regex = /\([a-d]\)/gi;
+  const matches: Array<{ index: number; marker: string }> = [];
+  let match: RegExpExecArray | null;
+  while ((match = regex.exec(text)) !== null) {
+    matches.push({ index: match.index, marker: match[0] });
+  }
+  if (matches.length < 2) return [text];
+
+  const lines: string[] = [];
+  if (matches[0].index > 0) {
+    const intro = text.slice(0, matches[0].index).trim();
+    if (intro) lines.push(intro);
+  }
+  matches.forEach((item, index) => {
+    const end = index + 1 < matches.length ? matches[index + 1].index : text.length;
+    const line = text.slice(item.index, end).trim();
+    if (line) lines.push(line);
+  });
+  return lines;
+}
 function Btn({
   children,
   onClick,
@@ -622,8 +645,8 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
             </div>
 
             <div className="mb-3 space-y-1.5">
-              {lang !== "ಕನ್ನಡ" && <h2 className="text-[15px] font-extrabold leading-6 text-[#111827] sm:text-base sm:leading-7">{question.question_text.en}</h2>}
-              {lang !== "English" && <p className="text-[15px] font-extrabold leading-7 text-[#111827] sm:text-base sm:leading-8">{question.question_text.kn}</p>}
+              {lang !== "ಕನ್ನಡ" && <div className="space-y-2 text-[15px] font-extrabold leading-6 text-[#111827] sm:text-base sm:leading-7">{splitLabeledStatements(question.question_text.en).map((line, lineIndex) => <p key={lineIndex}>{line}</p>)}</div>}
+              {lang !== "English" && <div className="space-y-2 text-[15px] font-extrabold leading-7 text-[#111827] sm:text-base sm:leading-8">{splitLabeledStatements(question.question_text.kn).map((line, lineIndex) => <p key={lineIndex}>{line}</p>)}</div>}
             </div>
 
             <div className="space-y-1.5">
@@ -834,8 +857,8 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
               </div>
               <div className={cls("mb-4 text-lg font-extrabold", isWrong ? "text-[#B93832]" : isSkipped ? "text-slate-600" : "text-emerald-700")}>{statusLabel(item.status)}</div>
               <div className="mb-5 space-y-2">
-                {lang !== "ಕನ್ನಡ" && <h3 className="text-base font-bold leading-7 text-[#101B33] sm:text-lg">{item.q.question_text.en}</h3>}
-                {lang !== "English" && <p className="text-base font-bold leading-8 text-[#101B33] sm:text-lg">{item.q.question_text.kn}</p>}
+                {lang !== "ಕನ್ನಡ" && <div className="space-y-2 text-base font-bold leading-7 text-[#101B33] sm:text-lg">{splitLabeledStatements(item.q.question_text.en).map((line, lineIndex) => <p key={lineIndex}>{line}</p>)}</div>}
+                {lang !== "English" && <div className="space-y-2 text-base font-bold leading-8 text-[#101B33] sm:text-lg">{splitLabeledStatements(item.q.question_text.kn).map((line, lineIndex) => <p key={lineIndex}>{line}</p>)}</div>}
               </div>
               <div className="space-y-2.5">
                 {item.q.options.map((option, optionIndex) => {
