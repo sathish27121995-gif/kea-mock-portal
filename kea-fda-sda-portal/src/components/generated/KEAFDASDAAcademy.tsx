@@ -326,14 +326,14 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
       ? items.filter(id => id !== question.id)
       : [...items, question.id]);
 
-    return <div className="min-h-[80vh] space-y-5 rounded-2xl bg-[#F3F5F9] p-3 pb-8 sm:p-5">
-      <section className="space-y-4 px-1 pt-1">
-        <div className="text-[12px] font-bold uppercase tracking-[0.18em] text-slate-500">
+    return <div className="min-h-0 space-y-3 rounded-2xl bg-[#F3F5F9] p-2 pb-5 sm:min-h-[80vh] sm:space-y-5 sm:p-5 sm:pb-8">
+      <section className="space-y-2.5 px-1 pt-1 sm:space-y-4">
+        <div className="text-[10px] font-bold uppercase tracking-[0.16em] text-slate-500 sm:text-[12px] sm:tracking-[0.18em]">
           {mode === "Exam" ? "MOCK TEST · TIMED" : "SUBJECT PRACTICE"}
         </div>
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="min-w-0 flex-1">
-            <h1 className="text-[25px] font-extrabold leading-[1.2] tracking-tight text-[#101B33] sm:text-3xl">
+            <h1 className="text-[19px] font-extrabold leading-[1.25] tracking-tight text-[#101B33] sm:text-3xl">
               KEA FDA-SDA · {mode === "Exam" ? "Mock Test" : "Practice"} · {title}
             </h1>
           </div>
@@ -344,43 +344,43 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
             onClick={() => setTimerEnabled(value => !value)}
             aria-pressed={timerEnabled}
             className={cls(
-              "inline-flex min-h-[48px] items-center gap-3 rounded-full border-2 px-4 py-2 text-sm font-extrabold tracking-wide transition",
+              "inline-flex min-h-[38px] items-center gap-2 rounded-full border-2 px-3 py-1.5 text-[11px] font-extrabold tracking-wide transition sm:min-h-[48px] sm:gap-3 sm:px-4 sm:py-2 sm:text-sm",
               timerEnabled
                 ? "border-emerald-600 bg-emerald-50 text-emerald-700"
                 : "border-slate-300 bg-white text-slate-500"
             )}
           >
-            <span className={cls("relative inline-flex h-7 w-12 items-center rounded-full transition", timerEnabled ? "bg-emerald-700" : "bg-slate-300")}>
-              <span className={cls("h-5 w-5 rounded-full bg-white shadow transition-transform", timerEnabled ? "translate-x-6" : "translate-x-1")} />
+            <span className={cls("relative inline-flex h-6 w-10 items-center rounded-full transition sm:h-7 sm:w-12", timerEnabled ? "bg-emerald-700" : "bg-slate-300")}>
+              <span className={cls("h-4 w-4 rounded-full bg-white shadow transition-transform sm:h-5 sm:w-5", timerEnabled ? "translate-x-5 sm:translate-x-6" : "translate-x-1")} />
             </span>
             ⏱ TIMER {timerEnabled ? "ON" : "PAUSED"}
           </button>}
-          {mode === "Exam" && <span className="rounded-xl bg-[#E8EEF8] px-4 py-3 font-mono text-[20px] font-bold tracking-wider text-[#15213A]">
+          {mode === "Exam" && <span className="rounded-lg bg-[#E8EEF8] px-3 py-2 font-mono text-[16px] font-bold tracking-wide text-[#15213A] sm:rounded-xl sm:px-4 sm:py-3 sm:text-[20px] sm:tracking-wider">
             {timerEnabled ? timer : "PAUSED"}
           </span>}
           <button type="button" onClick={() => void finish(false)} disabled={submitting}
-            className="rounded-xl px-4 py-3 text-[15px] font-extrabold text-[#214FC0] hover:bg-blue-50 disabled:opacity-50">
+            className="rounded-lg px-3 py-2 text-[13px] font-extrabold text-[#214FC0] hover:bg-blue-50 disabled:opacity-50 sm:rounded-xl sm:px-4 sm:py-3 sm:text-[15px]">
             {submitting ? "Submitting…" : "Submit"}
           </button>
         </div>
-        <div className="h-2.5 overflow-hidden rounded-full bg-[#E5ECF7]">
+        <div className="h-2 overflow-hidden rounded-full bg-[#E5ECF7] sm:h-2.5">
           <div className="h-full rounded-full bg-[#2352C8] transition-all" style={{ width: ((questionNumber / Math.max(1, n)) * 100) + "%" }} />
         </div>
-        <div className="flex justify-between text-[11px] font-semibold text-slate-500">
+        <div className="flex justify-between text-[10px] font-semibold text-slate-500 sm:text-[11px]">
           <span>{answeredCount} answered</span>
           <span>{n - answeredCount} remaining</span>
         </div>
       </section>
 
-      <Panel className="rounded-[20px] border-2 border-[#D9E1ED] bg-white p-5 shadow-none sm:p-7">
-        <div className="mb-4 text-[19px] font-extrabold text-[#214FC0] sm:text-[21px]">
+      <Panel className="rounded-[16px] border border-[#D9E1ED] bg-white p-3 shadow-none sm:rounded-[20px] sm:border-2 sm:p-7">
+        <div className="mb-3 text-[16px] font-extrabold text-[#214FC0] sm:mb-4 sm:text-[21px]">
           Question {questionNumber} of {n}
         </div>
-        <div className="mb-4 inline-flex max-w-full rounded-full bg-[#E2ECFC] px-4 py-2 text-[13px] font-bold leading-5 text-[#214FC0] sm:text-[15px]">
+        <div className="mb-3 inline-flex max-w-full rounded-full bg-[#E2ECFC] px-3 py-1.5 text-[11px] font-bold leading-4 text-[#214FC0] sm:mb-4 sm:px-4 sm:py-2 sm:text-[15px] sm:leading-5">
           KEA FDA-SDA · {mode === "Exam" ? "Mock Test" : "Subject Practice"} · {title}
         </div>
-        <div className="mb-6 flex flex-wrap gap-2">
-          <span className="rounded-full bg-[#EDF1F7] px-3.5 py-2 text-[13px] font-bold text-[#59677F]">
+        <div className="mb-4 flex flex-wrap gap-1.5 sm:mb-6 sm:gap-2">
+          <span className="rounded-full bg-[#EDF1F7] px-2.5 py-1.5 text-[10px] font-bold text-[#59677F] sm:px-3.5 sm:py-2 sm:text-[13px]">
             {subject?.name.en || subject?.slug || "General Knowledge"}
           </span>
           <span className="rounded-full bg-[#EDF1F7] px-3.5 py-2 text-[13px] font-bold text-[#59677F]">
@@ -391,12 +391,12 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
           </span>
         </div>
 
-        <div className="mb-7 min-h-[90px] space-y-3">
-          {lang !== "ಕನ್ನಡ" && <h2 className="text-[20px] font-bold leading-[1.55] text-[#101B33] sm:text-[22px]">{question.question_text.en}</h2>}
-          {lang !== "English" && <p className="text-[21px] font-semibold leading-[1.75] text-[#101B33] sm:text-[23px]">{question.question_text.kn}</p>}
+        <div className="mb-4 min-h-0 space-y-2.5 sm:mb-7 sm:min-h-[90px] sm:space-y-3">
+          {lang !== "ಕನ್ನಡ" && <h2 className="text-[16px] font-semibold leading-[1.55] text-[#101B33] sm:text-[22px] sm:font-bold">{question.question_text.en}</h2>}
+          {lang !== "English" && <p className="text-[16px] font-semibold leading-[1.58] text-[#101B33] sm:text-[23px] sm:leading-[1.75]">{question.question_text.kn}</p>}
         </div>
 
-        <div className="space-y-3">
+        <div className="space-y-2 sm:space-y-3">
           {question.options.map((option, i) => {
             const isSelected = selected === i;
             const isCorrect = Boolean(answerFeedback && i === answerFeedback.correct_option);
@@ -405,16 +405,16 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
               disabled={(mode === "Practice" && Boolean(answerFeedback)) || submitting}
               onClick={() => void saveAnswer(question.id, i)}
               className={cls(
-                "flex min-h-[68px] w-full items-center gap-4 rounded-[16px] border-2 px-4 py-3 text-left transition",
+                "flex min-h-[50px] w-full items-center gap-3 rounded-xl border-2 px-3 py-2 text-left transition sm:min-h-[68px] sm:gap-4 sm:rounded-[16px] sm:px-4 sm:py-3",
                 isSelected ? "border-[#214FC0] bg-[#E3ECFC]" : "border-[#D9E1ED] bg-white hover:border-blue-300",
                 isCorrect && "border-emerald-500 bg-emerald-50",
                 isWrongChoice && "border-rose-400 bg-rose-50"
               )}>
               <span className={cls(
-                "flex h-10 w-10 shrink-0 items-center justify-center rounded-full border-[3px] text-[15px] font-extrabold",
+                "flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-2 text-[12px] font-extrabold sm:h-10 sm:w-10 sm:border-[3px] sm:text-[15px]",
                 isSelected ? "border-[#214FC0] bg-[#214FC0] text-white" : "border-[#64748B] bg-white text-[#53637D]"
               )}>{String.fromCharCode(65 + i)}</span>
-              <span className="flex-1 text-[18px] font-medium leading-[1.5] text-[#101B33]">
+              <span className="flex-1 text-[14px] font-medium leading-[1.45] text-[#101B33] sm:text-[18px] sm:leading-[1.5]">
                 {lang !== "ಕನ್ನಡ" && option.en}
                 {lang === "Bilingual" && <span className="mx-1 text-slate-400">/</span>}
                 {lang !== "English" && <span className={cls(lang === "Bilingual" && "block mt-1")}>{option.kn}</span>}
@@ -423,35 +423,35 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
           })}
         </div>
 
-        {mode === "Practice" && answerFeedback && <div className={cls("mt-6 rounded-xl border p-4", answerFeedback.is_correct ? "border-emerald-200 bg-emerald-50" : "border-rose-200 bg-rose-50")}>
+        {mode === "Practice" && answerFeedback && <div className={cls("mt-4 rounded-xl border p-3 sm:mt-6 sm:p-4", answerFeedback.is_correct ? "border-emerald-200 bg-emerald-50" : "border-rose-200 bg-rose-50")}>
           <div className="text-[13px] font-extrabold uppercase tracking-wider">{answerFeedback.is_correct ? "Correct answer" : "Review this answer"}</div>
           {lang !== "ಕನ್ನಡ" && <p className="mt-2 text-sm leading-6 text-slate-700">{answerFeedback.explanation.en || "Explanation not added yet."}</p>}
-          {lang !== "English" && <p className="mt-1 text-[15px] leading-7 text-slate-700">{answerFeedback.explanation.kn || "ವಿವರಣೆ ಇನ್ನೂ ಸೇರಿಸಲಾಗಿಲ್ಲ."}</p>}
+          {lang !== "English" && <p className="mt-1 text-[13px] leading-6 text-slate-700 sm:text-[15px] sm:leading-7">{answerFeedback.explanation.kn || "ವಿವರಣೆ ಇನ್ನೂ ಸೇರಿಸಲಾಗಿಲ್ಲ."}</p>}
         </div>}
       </Panel>
 
       {runtimeError && <p role="alert" className="rounded-lg bg-rose-50 p-3 text-xs text-rose-700">{runtimeError}</p>}
 
-      <div className="flex flex-wrap items-center gap-3 px-1">
+      <div className="grid grid-cols-2 gap-2 px-1 sm:flex sm:flex-wrap sm:items-center sm:gap-3">
         <button type="button" disabled={idx === 0 || submitting} onClick={() => setIdx(value => Math.max(0, value - 1))}
-          className="min-h-[56px] rounded-[15px] border-2 border-[#D9E1ED] bg-white px-5 py-3 text-[15px] font-bold text-slate-600 disabled:opacity-40">
+          className="col-span-2 min-h-[44px] rounded-xl border-2 border-[#D9E1ED] bg-white px-3 py-2 text-[13px] font-bold text-slate-600 disabled:opacity-40 sm:col-span-1 sm:min-h-[56px] sm:rounded-[15px] sm:px-5 sm:py-3 sm:text-[15px]">
           Previous question
         </button>
-        <div className="flex flex-1 flex-wrap items-center justify-end gap-3">
+        <div className="contents sm:flex sm:flex-1 sm:flex-wrap sm:items-center sm:justify-end sm:gap-3">
           <button type="button" disabled={submitting} onClick={toggleReview}
-            className={cls("min-h-[56px] rounded-[15px] border-2 px-5 py-3 text-[15px] font-bold", marked.includes(question.id) ? "border-amber-500 bg-amber-50 text-amber-800" : "border-[#D9E1ED] bg-white text-[#101B33]")}>
+            className={cls("min-h-[44px] rounded-xl border-2 px-2 py-2 text-[12px] font-bold sm:min-h-[56px] sm:rounded-[15px] sm:px-5 sm:py-3 sm:text-[15px]", marked.includes(question.id) ? "border-amber-500 bg-amber-50 text-amber-800" : "border-[#D9E1ED] bg-white text-[#101B33]")}>
             {marked.includes(question.id) ? "Marked for review ✓" : "Mark for review"}
           </button>
           <button type="button" disabled={idx >= n - 1 || submitting} onClick={nextQuestion}
-            className="min-h-[56px] rounded-[15px] bg-[#214FC0] px-6 py-3 text-[15px] font-extrabold text-white disabled:opacity-40">
+            className="min-h-[44px] rounded-xl bg-[#214FC0] px-2 py-2 text-[12px] font-extrabold text-white disabled:opacity-40 sm:min-h-[56px] sm:rounded-[15px] sm:px-6 sm:py-3 sm:text-[15px]">
             Save & next
           </button>
         </div>
       </div>
 
-      <Panel className="rounded-[20px] border-2 border-[#D9E1ED] bg-white p-5 shadow-none sm:p-7">
-        <div className="mb-5 text-[20px] font-extrabold text-[#101B33]">Question palette</div>
-        <div className="grid grid-cols-7 gap-2 sm:grid-cols-8 md:grid-cols-10">
+      <Panel className="rounded-[16px] border border-[#D9E1ED] bg-white p-3 shadow-none sm:rounded-[20px] sm:border-2 sm:p-7">
+        <div className="mb-3 text-[16px] font-extrabold text-[#101B33] sm:mb-5 sm:text-[20px]">Question palette</div>
+        <div className="grid grid-cols-7 gap-x-1.5 gap-y-2 sm:grid-cols-8 sm:gap-2 md:grid-cols-10">
           {activeQuestions.map((q, i) => {
             const isCurrent = i === idx;
             const isAnswered = answers[q.id] !== undefined;
@@ -459,7 +459,7 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
             return <button key={q.id} type="button" onClick={() => setIdx(i)}
               aria-label={"Go to question " + (i + 1)}
               className={cls(
-                "aspect-square w-full max-w-[58px] justify-self-center rounded-full border-[3px] text-[14px] font-bold transition",
+                "aspect-square w-full max-w-[42px] justify-self-center rounded-full border-2 text-[12px] font-bold transition sm:max-w-[58px] sm:border-[3px] sm:text-[14px]",
                 isCurrent ? "border-[#101B33] bg-[#214FC0] text-white ring-2 ring-[#214FC0] ring-offset-2"
                   : isMarked ? "border-amber-500 bg-amber-50 text-amber-800"
                   : isAnswered ? "border-[#214FC0] bg-[#214FC0] text-white"
@@ -469,15 +469,15 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
             </button>;
           })}
         </div>
-        <div className="mt-5 flex flex-wrap gap-x-5 gap-y-2 border-t border-slate-100 pt-4 text-xs font-semibold text-slate-500">
+        <div className="mt-4 flex flex-wrap gap-x-3 gap-y-2 border-t border-slate-100 pt-3 text-[10px] font-semibold text-slate-500 sm:mt-5 sm:gap-x-5 sm:pt-4 sm:text-xs">
           <span><i className="mr-2 inline-block h-3 w-3 rounded-full bg-[#214FC0]" />Answered</span>
           <span><i className="mr-2 inline-block h-3 w-3 rounded-full border-2 border-amber-500 bg-amber-50" />Marked for review</span>
           <span><i className="mr-2 inline-block h-3 w-3 rounded-full border-2 border-[#D9E1ED] bg-white" />Not answered</span>
         </div>
-        <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
-          <div className="text-sm font-bold text-slate-600">{answeredCount} of {n} answered</div>
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-2 sm:mt-5 sm:gap-3">
+          <div className="text-xs font-bold text-slate-600 sm:text-sm">{answeredCount} of {n} answered</div>
           <button type="button" onClick={() => void finish(false)} disabled={submitting}
-            className="rounded-xl bg-[#214FC0] px-6 py-3 text-sm font-extrabold text-white disabled:opacity-50">
+            className="rounded-lg bg-[#214FC0] px-4 py-2.5 text-xs font-extrabold text-white disabled:opacity-50 sm:rounded-xl sm:px-6 sm:py-3 sm:text-sm">
             {submitting ? "Submitting…" : "Submit test"}
           </button>
         </div>
