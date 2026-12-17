@@ -1178,12 +1178,13 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
               aria-haspopup="listbox"
               aria-expanded={mockSeriesPickerOpen}
               onClick={() => setMockSeriesPickerOpen(open => !open)}
-              className="flex min-h-9 w-full items-center justify-between gap-2 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-left text-sm font-bold text-slate-800 hover:border-blue-300"
+              style={{ border: "2px solid " + (mockSeriesPickerOpen ? "#2856A5" : "#94A3B8"), borderRadius: "10px", boxSizing: "border-box" }}
+              className="flex min-h-9 w-full items-center justify-between gap-2 rounded-lg border-2 border-solid bg-white px-3 py-1.5 text-left text-sm font-bold text-slate-800 hover:border-blue-300"
             >
               <span className="min-w-0 truncate">{selectedMockSeries ? (lang === "ಕನ್ನಡ" ? (selectedMockSeries.title.kn || selectedMockSeries.title.en || "Vijaya Mock") : (selectedMockSeries.title.en || selectedMockSeries.title.kn || "Vijaya Mock")) : "Select a paper"}</span>
               <span className="shrink-0 text-slate-400">{mockSeriesPickerOpen ? "▴" : "▾"}</span>
             </button>
-            {mockSeriesPickerOpen && <div role="listbox" aria-labelledby="vijaya-mock-series" className="absolute left-0 right-0 top-full z-50 mt-1 max-h-64 overflow-y-auto rounded-lg border border-slate-200 bg-white p-1 shadow-xl">
+            {mockSeriesPickerOpen && <div role="listbox" aria-labelledby="vijaya-mock-series" style={{ border: "2px solid #64748B", borderRadius: "10px", boxSizing: "border-box" }} className="absolute left-0 right-0 top-full z-50 mt-1 max-h-64 overflow-y-auto rounded-lg border-2 border-solid bg-white p-1 shadow-xl">
               {publishedMockSeriesTests.map(test => {
                 const progress = mockSeriesProgress[test.id];
                 const percent = progress ? Math.max(0, Math.min(100, Number(progress.progress_percent) || 0)) : 0;
@@ -1206,8 +1207,8 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
                     setSelectedMockSeriesId(test.id);
                     setMockSeriesPickerOpen(false);
                   }}
-                  style={{ backgroundImage: "linear-gradient(90deg, " + (completed ? "rgba(16,185,129,0.18)" : "rgba(43,89,165,0.16)") + " 0%, " + (completed ? "rgba(16,185,129,0.18)" : "rgba(43,89,165,0.16)") + " " + percent + "%, #FFFFFF " + percent + "%, #FFFFFF 100%)" }}
-                  className={cls("mb-0.5 block w-full rounded-md border px-2.5 py-1.5 text-left transition last:mb-0", selectedMockSeriesId === test.id ? "border-[#2856A5] ring-1 ring-[#2856A5]/20" : "border-transparent hover:border-slate-200")}
+                  style={{ border: "2px solid " + (selectedMockSeriesId === test.id ? "#2856A5" : "#CBD5E1"), borderRadius: "8px", boxSizing: "border-box", backgroundImage: "linear-gradient(90deg, " + (completed ? "rgba(16,185,129,0.18)" : "rgba(43,89,165,0.16)") + " 0%, " + (completed ? "rgba(16,185,129,0.18)" : "rgba(43,89,165,0.16)") + " " + percent + "%, #FFFFFF " + percent + "%, #FFFFFF 100%)" }}
+                  className={cls("mb-1 block w-full rounded-md border-2 border-solid px-2.5 py-1.5 text-left transition last:mb-0", selectedMockSeriesId === test.id ? "border-[#2856A5] ring-1 ring-[#2856A5]/20" : "border-[#CBD5E1] hover:border-[#64748B]")}
                 >
                   <div className="flex items-center justify-between gap-2">
                     <span className="min-w-0 truncate text-sm font-bold leading-5 text-slate-800">{title}</span>
