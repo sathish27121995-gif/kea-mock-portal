@@ -758,7 +758,10 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
         "ಪ್ರಚಲಿತ ವಿದ್ಯಮಾನಗಳು": "ಪ್ರಚಲಿತ"
       };
       subject = shortSubjects[subject] || subject;
-      return subject + " · " + paperTag;
+      const setNumber = (test.title.en || "").match(/Sectional(?:\\s+Test)?\\s*(\\d+)/i)?.[1]
+        || (test.title.kn || "").match(/ವಿಷಯವಾರು ಅಭ್ಯಾಸ\\s*(\\d+)/)?.[1]
+        || "";
+      return subject + (setNumber ? " · " + (isKannada ? "ಸೆಟ್ " : "Set ") + setNumber : "") + " · " + paperTag;
     }
 
     if (isKannada) {
