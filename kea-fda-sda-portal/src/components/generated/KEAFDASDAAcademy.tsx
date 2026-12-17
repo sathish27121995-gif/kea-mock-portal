@@ -738,7 +738,11 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
       const subject = bankSubjects.find(s => s.id === q.subject_id);
       const topic = q.topic_id ? bankTopics.find(t => t.id === q.topic_id) : undefined;
       const topicName = topic?.name.en || topic?.name.kn || subject?.name.en || subject?.slug || "Uncategorised";
-      return { q, i, row, selectedOption, correctOption, status, subject, topic, topicName };
+      const subjectLabels = [subject?.name.en, subject?.name.kn, subject?.slug]
+        .filter((label): label is string => Boolean(label))
+        .map(label => label.trim().toLocaleLowerCase());
+      const showTopicBadge = Boolean(topic) && !subjectLabels.includes(topicName.trim().toLocaleLowerCase());
+      return { q, i, row, selectedOption, correctOption, status, subject, topic, topicName, showTopicBadge };
     });
     const reviewCounts = {
       all: reviewItems.length,
@@ -853,7 +857,7 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
                 <span className="mr-0.5 font-mono text-sm font-extrabold text-[#214FC0]">{String(item.i + 1).padStart(2, "0")}</span>
                 <span className="rounded-full bg-[#E2ECFC] px-2 py-1 text-[10px] font-bold text-[#214FC0]">{activeTestLabel}</span>
                 <span className="rounded-full bg-[#EDF1F7] px-2 py-1 text-[10px] font-bold text-[#59677F]">{item.subject?.name.en || item.subject?.slug || "Subject"}</span>
-                <span className="rounded-full bg-[#EDF1F7] px-2 py-1 text-[10px] font-bold text-[#59677F]">{item.topicName}</span>
+                {item.showTopicBadge && <span className="rounded-full bg-[#EDF1F7] px-2 py-1 text-[10px] font-bold text-[#59677F]">{item.topicName}</span>}
               </div>
               <div className={cls("mb-1.5 text-sm font-extrabold", isWrong ? "text-[#B93832]" : isSkipped ? "text-slate-600" : "text-emerald-700")}>{statusLabel(item.status)}</div>
               <div className="mb-2 space-y-1">
