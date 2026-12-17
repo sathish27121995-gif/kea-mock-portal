@@ -183,8 +183,10 @@ type AttemptReviewRow = {
   correct_option: number;
   answer_note: { en?: string; kn?: string };
 };
+type PerformanceProfile = { id: string; display_name: string; role: string };
 type PerformanceAttempt = {
   id: string;
+  user_id: string;
   paper: string;
   mode: string;
   started_at: string;
@@ -248,6 +250,10 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
   const [bankError, setBankError] = useState("");
   const [performanceLoading, setPerformanceLoading] = useState(false);
   const [performanceError, setPerformanceError] = useState("");
+  const [performanceProfileError, setPerformanceProfileError] = useState("");
+  const [performanceProfiles, setPerformanceProfiles] = useState<PerformanceProfile[]>([]);
+  const [performanceProfilesLoaded, setPerformanceProfilesLoaded] = useState(false);
+  const [selectedPerformanceUserId, setSelectedPerformanceUserId] = useState("");
   const [performanceAttempts, setPerformanceAttempts] = useState<PerformanceAttempt[]>([]);
   const [performanceAnswers, setPerformanceAnswers] = useState<PerformanceAnswer[]>([]);
   const [performanceQuestions, setPerformanceQuestions] = useState<PerformanceQuestionMeta[]>([]);
@@ -340,7 +346,40 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
   }, [supabaseClient]);
 
   useEffect(() => {
+    if (page !== "performance" || userRole !== "admin") return;
+    let cancelled = false;
+    const loadPerformanceProfiles = async () => {
+      setPerformanceProfilesLoaded(false);
+      setPerformanceProfileError("");
+      setPerformanceLoading(true);
+      const { data, error } = await supabaseClient
+        .from("profiles")
+        .select("id, display_name, role")
+        .eq("role", "student")
+        .order("display_name", { ascending: true });
+      if (cancelled) return;
+      if (error) {
+        setPerformanceProfileError(error.message);
+        setPerformanceProfiles([]);
+        setPerformanceProfilesLoaded(true);
+        setPerformanceLoading(false);
+        return;
+      }
+      const profiles = (data || []) as PerformanceProfile[];
+      setPerformanceProfiles(profiles);
+      setSelectedPerformanceUserId(current =>
+        profiles.some(profile => profile.id === current) ? current : (profiles[0]?.id || "")
+      );
+      setPerformanceProfilesLoaded(true);
+      if (!profiles.length) setPerformanceLoading(false);
+    };
+    void loadPerformanceProfiles();
+    return () => { cancelled = true; };
+  }, [page, userRole, supabaseClient]);
+
+  useEffect(() => {
     if (page !== "performance") return;
+    if (userRole === "admin" && (!performanceProfilesLoaded || performanceProfileError)) return;
     let cancelled = false;
     const loadPerformance = async () => {
       setPerformanceLoading(true);
@@ -353,10 +392,20 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
         }
         return;
       }
+      const targetUserId = userRole === "admin" ? selectedPerformanceUserId : authData.user.id;
+      if (!targetUserId) {
+        if (!cancelled) {
+          setPerformanceAttempts([]);
+          setPerformanceAnswers([]);
+          setPerformanceQuestions([]);
+          setPerformanceLoading(false);
+        }
+        return;
+      }
       const { data: attempts, error: attemptError } = await supabaseClient
         .from("test_attempts")
-        .select("id, paper, mode, status, started_at, submitted_at, total_questions, correct_count, wrong_count, skipped_count, score")
-        .eq("user_id", authData.user.id)
+        .select("id, user_id, paper, mode, status, started_at, submitted_at, total_questions, correct_count, wrong_count, skipped_count, score")
+        .eq("user_id", targetUserId)
         .in("status", ["submitted", "timed_out"])
         .order("submitted_at", { ascending: false })
         .limit(100);
@@ -415,7 +464,7 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
     };
     void loadPerformance();
     return () => { cancelled = true; };
-  }, [page, supabaseClient]);
+  }, [page, supabaseClient, userRole, selectedPerformanceUserId, performanceProfilesLoaded, performanceProfileError]);
   const paperCode = paper.startsWith("Paper 1") ? "paper1" : "paper2";
   const subjectsForPaper = bankSubjects.filter(s => s.paper === paperCode);
   const selectedQuestionRows = bankQuestions.filter(q => {
@@ -1530,10 +1579,17 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
     const fmtDate = (value: string) => new Date(value).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
     return <div className="space-y-3 sm:space-y-4">
       <div className="flex flex-wrap items-end justify-between gap-2">
-        <div><h2 className="text-lg font-black text-slate-900 sm:text-xl">Performance Analytics</h2><p className="mt-0.5 text-xs text-slate-500 sm:text-sm">Calculated from submitted and timed-out tests and saved responses.</p></div>
-        <button type="button" onClick={() => setPage("mock")} className="rounded-lg border border-[#DCE3EE] bg-white px-3 py-2 text-xs font-bold text-[#2856A5] hover:border-blue-300">Take a test →</button>
+        <div><h2 className="text-lg font-black text-slate-900 sm:text-xl">Performance Analytics</h2><p className="mt-0.5 text-xs text-slate-500 sm:text-sm">{userRole === "admin" ? "View a student's saved test results, accuracy and weak topics." : "Calculated from submitted and timed-out tests and saved responses."}</p></div>
+        <div className="flex flex-wrap items-end gap-2">
+          {userRole === "admin" && <label className="block text-[10px] font-bold text-slate-500">STUDENT REPORT
+            <select value={selectedPerformanceUserId} onChange={event => setSelectedPerformanceUserId(event.target.value)} disabled={!performanceProfiles.length || performanceLoading} className="mt-1 block min-w-[190px] rounded-lg border border-[#DCE3EE] bg-white px-3 py-2 text-xs font-bold text-slate-700 disabled:opacity-60">
+              {performanceProfiles.length === 0 ? <option value="">No student accounts</option> : performanceProfiles.map(profile => <option key={profile.id} value={profile.id}>{profile.display_name || "Student"}</option>)}
+            </select>
+          </label>}
+          <button type="button" onClick={() => setPage("mock")} className="rounded-lg border border-[#DCE3EE] bg-white px-3 py-2 text-xs font-bold text-[#2856A5] hover:border-blue-300">Take a test →</button>
+        </div>
       </div>
-      {performanceError && <div className="rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs text-rose-700">{performanceError}</div>}
+      {(performanceProfileError || performanceError) && <div className="rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs text-rose-700">{performanceProfileError || performanceError}</div>}
       {performanceLoading ? <Panel className="p-5 text-sm text-slate-500">Loading your saved performance…</Panel> : <>
         <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
           {[
