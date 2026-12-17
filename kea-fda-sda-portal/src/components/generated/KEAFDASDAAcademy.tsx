@@ -1752,7 +1752,7 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
       if (!value) return "";
       if (lang === "English") return value.en || value.kn || "";
       if (lang === "ಕನ್ನಡ") return value.kn || value.en || "";
-      return [value.en, value.kn].filter(Boolean).join("\\n");
+      return [value.en, value.kn].filter(Boolean).join("\n");
     };
     const pendingCount = mistakeItems.length;
     const selectedMistakeProfile = mistakeProfiles.find(profile => profile.id === selectedMistakeUserId);
