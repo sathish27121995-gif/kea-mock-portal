@@ -204,7 +204,7 @@ type PerformanceAnswer = {
   selected_option: number | null;
   is_correct: boolean | null;
 };
-type PerformanceQuestionMeta = { id: string; subject_id: string; topic_id: string | null };
+type PerformanceQuestionMeta = { id: string; paper: string; subject_id: string; topic_id: string | null };
 type AttemptResult = {
   attempt_id: string;
   score: number;
@@ -257,6 +257,7 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
   const [performanceAttempts, setPerformanceAttempts] = useState<PerformanceAttempt[]>([]);
   const [performanceAnswers, setPerformanceAnswers] = useState<PerformanceAnswer[]>([]);
   const [performanceQuestions, setPerformanceQuestions] = useState<PerformanceQuestionMeta[]>([]);
+  const [heatmapPaper, setHeatmapPaper] = useState<"paper1" | "paper2">("paper1");
   const [importBusy, setImportBusy] = useState(false);
   const fetchAllBankQuestions = async () => {
     const rows: BankQuestion[] = [];
@@ -444,7 +445,7 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
       if (questionIds.length) {
         const { data: questionData, error: questionError } = await supabaseClient
           .from("questions")
-          .select("id, subject_id, topic_id")
+          .select("id, paper, subject_id, topic_id")
           .in("id", questionIds);
         if (questionError) {
           if (!cancelled) {
@@ -1548,8 +1549,13 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
       : 0;
     const bestAttempt = [...performanceAttempts].sort((a, b) => Number(b.score) - Number(a.score))[0];
     const questionMeta = new Map(performanceQuestions.map(question => [question.id, question]));
+    const heatmapAnswers = performanceAnswers.filter(answer => questionMeta.get(answer.question_id)?.paper === heatmapPaper);
+    const heatmapAnsweredRows = heatmapAnswers.filter(answer => answer.selected_option !== null);
+    const heatmapCorrect = heatmapAnsweredRows.filter(answer => answer.is_correct === true).length;
+    const heatmapWrong = heatmapAnsweredRows.filter(answer => answer.is_correct === false).length;
+    const heatmapSkipped = heatmapAnswers.filter(answer => answer.selected_option === null).length;
     const groupMap = new Map<string, { key: string; name: string; subjectName: string; total: number; correct: number; wrong: number; skipped: number }>();
-    performanceAnswers.forEach(answer => {
+    heatmapAnswers.forEach(answer => {
       const meta = questionMeta.get(answer.question_id);
       const subject = bankSubjects.find(item => item.id === meta?.subject_id);
       const topic = bankTopics.find(item => item.id === meta?.topic_id);
@@ -1608,9 +1614,15 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
           <Panel className="p-3 sm:p-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div><h3 className="text-sm font-extrabold text-slate-900">Topic accuracy heatmap</h3><p className="text-[11px] text-slate-500">Weakest areas first · skipped shown separately.</p></div>
-              <span className="rounded-full bg-blue-50 px-2.5 py-1 text-[10px] font-bold text-[#2856A5]">{topicRows.length} subjects / topics</span>
+              <div className="flex flex-wrap items-center gap-1.5">
+                <div className="inline-flex rounded-lg border border-[#DCE3EE] bg-slate-50 p-0.5">
+                  <button type="button" onClick={() => setHeatmapPaper("paper1")} aria-pressed={heatmapPaper === "paper1"} className={cls("rounded-md px-2.5 py-1 text-[10px] font-extrabold transition", heatmapPaper === "paper1" ? "bg-[#2856A5] text-white shadow-sm" : "text-slate-600 hover:bg-white")}>Paper 1</button>
+                  <button type="button" onClick={() => setHeatmapPaper("paper2")} aria-pressed={heatmapPaper === "paper2"} className={cls("rounded-md px-2.5 py-1 text-[10px] font-extrabold transition", heatmapPaper === "paper2" ? "bg-[#2856A5] text-white shadow-sm" : "text-slate-600 hover:bg-white")}>Paper 2</button>
+                </div>
+                <span className="rounded-full bg-blue-50 px-2.5 py-1 text-[10px] font-bold text-[#2856A5]">{topicRows.length} subjects / topics</span>
+              </div>
             </div>
-            {topicRows.length === 0 ? <div className="mt-2 rounded-lg border border-dashed border-[#DCE3EE] bg-slate-50 p-3 text-center text-[11px] text-slate-500">Your topic breakdown will appear after you submit a test.</div> : <div className="mt-2 max-h-[320px] space-y-1.5 overflow-y-auto pr-1">
+            {topicRows.length === 0 ? <div className="mt-2 rounded-lg border border-dashed border-[#DCE3EE] bg-slate-50 p-3 text-center text-[11px] text-slate-500">{heatmapPaper === "paper1" ? "No Paper 1 performance yet. Results will appear after you submit a Paper 1 test." : "No Paper 2 performance yet. Results will appear after you submit a Paper 2 test."}</div> : <div className="mt-2 max-h-[320px] space-y-1.5 overflow-y-auto pr-1">
               {topicRows.map(item => {
                 const attempted = item.correct + item.wrong;
                 const itemAccuracy = attempted ? item.correct / attempted * 100 : 0;
@@ -1624,7 +1636,7 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
               })}
             </div>}
             <div className="mt-2 flex flex-wrap gap-x-2.5 gap-y-1 border-t border-slate-100 pt-1.5 text-[10px] font-medium text-slate-600">
-              <span>{answeredRows.length} attempted</span><span>{totalCorrect} correct</span><span>{totalWrong} wrong</span><span>{totalSkipped} skipped</span>
+              <span>{heatmapAnsweredRows.length} attempted</span><span>{heatmapCorrect} correct</span><span>{heatmapWrong} wrong</span><span>{heatmapSkipped} skipped</span>
             </div>
           </Panel>
 
