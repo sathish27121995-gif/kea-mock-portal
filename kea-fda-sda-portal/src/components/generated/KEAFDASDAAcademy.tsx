@@ -227,6 +227,10 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
   const [bankTopics, setBankTopics] = useState<BankTopic[]>([]);
   const [bankQuestions, setBankQuestions] = useState<BankQuestion[]>([]);
   const [previousPapers, setPreviousPapers] = useState<PreviousPaper[]>([]);
+  const [publishedPYQTests, setPublishedPYQTests] = useState<PublishedMockTest[]>([]);
+  const [pyqImportFile, setPyqImportFile] = useState<File | null>(null);
+  const [pyqImportBusy, setPyqImportBusy] = useState(false);
+  const [pyqImportMessage, setPyqImportMessage] = useState("");
   const [previousPaperFiles, setPreviousPaperFiles] = useState<File[]>([]);
   const [previousPaperFilter, setPreviousPaperFilter] = useState<"ALL" | "FDA" | "SDA" | "BOTH">("ALL");
   const [previousPaperTypeFilter, setPreviousPaperTypeFilter] = useState<"ALL" | "paper1" | "paper2">("ALL");
@@ -245,20 +249,22 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
   const loadBank = async () => {
     setBankLoading(true);
     setBankError("");
-    const [subjectResult, topicResult, questionResult, mockTestResult, papersResult] = await Promise.all([
+    const [subjectResult, topicResult, questionResult, mockTestResult, papersResult, pyqTestResult] = await Promise.all([
       supabaseClient.from("subjects").select("id, paper, slug, name, sort_order, active").eq("active", true).order("sort_order", { ascending: true }),
       supabaseClient.from("topics").select("id, subject_id, slug, name, sort_order, active").eq("active", true).order("sort_order", { ascending: true }),
-      supabaseClient.from("questions").select("id, topic_id, exam, paper, subject_id, question_text, options, question_type, difficulty, source_type, source_year, source_exam, source_paper, status, created_at").order("created_at", { ascending: false }).limit(1000),
+      supabaseClient.from("questions").select("id, topic_id, exam, paper, subject_id, question_text, options, question_type, difficulty, source_type, source_year, source_exam, source_paper, status, created_at").order("created_at", { ascending: false }).limit(2000),
       supabaseClient.from("mock_tests").select("id, title, exam, paper, duration_minutes, total_questions, negative_mark").eq("published", true).eq("test_type", "full_mock").eq("paper", "paper1").order("created_at", { ascending: false }),
-      supabaseClient.from("study_materials").select("id, title, description, exam, paper, file_url, material_type, created_at").eq("published", true).eq("material_type", "pdf").order("created_at", { ascending: false })
+      supabaseClient.from("study_materials").select("id, title, description, exam, paper, file_url, material_type, created_at").eq("published", true).eq("material_type", "pdf").order("created_at", { ascending: false }),
+      supabaseClient.from("mock_tests").select("id, title, exam, paper, duration_minutes, total_questions, negative_mark").eq("published", true).eq("test_type", "pyq").order("created_at", { ascending: false })
     ]);
-    if (subjectResult.error || questionResult.error || mockTestResult.error) {
-      setBankError(subjectResult.error?.message || questionResult.error?.message || mockTestResult.error?.message || "Could not load the question bank.");
+    if (subjectResult.error || questionResult.error || mockTestResult.error || pyqTestResult.error) {
+      setBankError(subjectResult.error?.message || questionResult.error?.message || mockTestResult.error?.message || pyqTestResult.error?.message || "Could not load the question bank.");
     } else {
       const subjects = (subjectResult.data || []) as BankSubject[];
       const topics = (topicResult.data || []) as BankTopic[];
       const questions = (questionResult.data || []) as BankQuestion[];
       const mockTests = (mockTestResult.data || []) as PublishedMockTest[];
+      const pyqTests = (pyqTestResult.data || []) as PublishedMockTest[];
       setBankSubjects(subjects);
       setBankTopics(topics);
       setBankQuestions(questions);
@@ -269,6 +275,7 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
         return { ...material, signed_url: signedData?.signedUrl };
       }));
       setPreviousPapers(signedMaterials);
+      setPublishedPYQTests(pyqTests);
       setPublishedMockTests(mockTests);
       setSelectedFullMockId(current => current || mockTests[0]?.id || "");
       setPicked(current => current.length ? current : subjects.filter(s => s.paper === "paper1").map(s => s.slug));
@@ -450,6 +457,41 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
     setPaperUploadBusy(false);
   };
 
+  const importInteractivePYQBundle = async () => {
+    if (userRole !== "admin" || pyqImportBusy || !pyqImportFile) return;
+    setPyqImportBusy(true);
+    setPyqImportMessage("");
+    try {
+      const bundle = JSON.parse(await pyqImportFile.text()) as {
+        schema?: string;
+        papers?: Array<Record<string, unknown>>;
+      };
+      if (bundle.schema !== "kea_interactive_pyq_bundle_v1" || !Array.isArray(bundle.papers) || bundle.papers.length === 0) {
+        throw new Error("This is not a recognised KEA interactive PYQ bundle.");
+      }
+      const results: string[] = [];
+      let added = 0;
+      let alreadyPresent = 0;
+      for (const paperPayload of bundle.papers) {
+        const { data, error } = await supabaseClient.rpc("admin_import_pyq_paper", { p_payload: paperPayload });
+        if (error) {
+          results.push("Failed: " + String((paperPayload.title as { en?: string } | undefined)?.en || "Paper") + " — " + error.message);
+          continue;
+        }
+        const result = data as { imported?: number; existing?: boolean; title?: string };
+        if (result.existing) alreadyPresent += 1;
+        else added += Number(result.imported || 0);
+        results.push((result.existing ? "Already added" : "Imported " + Number(result.imported || 0) + " questions") + ": " + (result.title || "Paper"));
+      }
+      setPyqImportMessage(results.join(" · ") + " · New questions imported: " + added + "; existing papers skipped: " + alreadyPresent + ".");
+      await loadBank();
+    } catch (error) {
+      setPyqImportMessage("Import failed: " + (error instanceof Error ? error.message : "Check the selected JSON bundle."));
+    } finally {
+      setPyqImportBusy(false);
+    }
+  };
+
   const pyqQuestions = bankQuestions.filter(q => q.status === "published" && q.source_type === "official_pyq");
   const question = activeQuestions[idx];
   const n = activeQuestions.length;
@@ -568,6 +610,61 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
     setRunning(true);
     setPage("mock");
     setStarting(false);
+  };
+
+  const startPublishedPYQTest = async (test: PublishedMockTest) => {
+    if (starting || bankLoading) return;
+    setStarting(true);
+    setRuntimeError("");
+    setNote("");
+    try {
+      const { data: linkRows, error: linkError } = await supabaseClient
+        .from("mock_test_questions")
+        .select("question_id, question_order")
+        .eq("mock_test_id", test.id)
+        .order("question_order", { ascending: true });
+      if (linkError) throw new Error("Could not load this paper's question order: " + linkError.message);
+      const questionById = new Map(bankQuestions.map(item => [item.id, item]));
+      const chosen = (linkRows || [])
+        .map(row => questionById.get(row.question_id))
+        .filter((item): item is BankQuestion => Boolean(item));
+      if (chosen.length !== test.total_questions) {
+        throw new Error("This paper is incomplete: found " + chosen.length + " of " + test.total_questions + " questions. Refresh the page and try again.");
+      }
+      const languageValue = lang === "English" ? "en" : lang === "ಕನ್ನಡ" ? "kn" : "both";
+      const { data, error } = await supabaseClient.rpc("start_academy_attempt", {
+        p_exam: test.exam,
+        p_paper: test.paper,
+        p_mode: "exam",
+        p_language: languageValue,
+        p_question_ids: chosen.map(item => item.id)
+      });
+      if (error || !data) throw new Error(error?.message || "Could not start this previous paper.");
+      setPaper(test.paper === "paper2" ? "Paper 2 · Languages & Computer" : "Paper 1 · General Knowledge");
+      setMode("Exam");
+      setCount(chosen.length);
+      setActiveTestLabel(test.title.en || test.title.kn || "Previous year paper");
+      setAttemptId(String(data));
+      setReviewFilter("all");
+      setActiveQuestions(chosen);
+      setAnswers({});
+      setMarked([]);
+      setReviewRows({});
+      setAttemptResult(null);
+      setIdx(0);
+      setDone(false);
+      setShowReview(false);
+      setConfirmSubmit(false);
+      setSubmitting(false);
+      setTime(test.duration_minutes * 60);
+      setTimerEnabled(true);
+      setRunning(true);
+      setPage("mock");
+    } catch (error) {
+      setRuntimeError(error instanceof Error ? error.message : "Could not start this previous paper.");
+    } finally {
+      setStarting(false);
+    }
   };
 
   const finish = async (timedOut = false) => {
@@ -1149,6 +1246,23 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
         {paperUploadMessage && <p className="mt-2 rounded-lg bg-emerald-50 p-2.5 text-xs font-semibold text-emerald-800">{paperUploadMessage}</p>}
       </Panel>}
 
+      {userRole === "admin" && <Panel className="border-[#DCE3EE] bg-white p-3 sm:p-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div><h3 className="text-sm font-extrabold text-slate-900">Import interactive question papers</h3><p className="mt-0.5 text-[11px] text-slate-500">Choose the prepared KEA PYQ JSON bundle. Each paper is added as a separate timed test.</p></div>
+          <span className="rounded-full bg-[#EAF0FB] px-2.5 py-1 text-[10px] font-bold text-[#2856A5]">Admin only</span>
+        </div>
+        <label className="mt-3 flex min-h-11 cursor-pointer items-center justify-between gap-2 rounded-lg border border-[#DCE3EE] bg-[#F8FAFD] px-3 py-2">
+          <span className="min-w-0 truncate text-xs font-bold text-slate-700">{pyqImportFile ? pyqImportFile.name : "Select KEA_Interactive_PYQ_2026_Bundle.json"}</span>
+          <span className="shrink-0 rounded-md bg-[#EAF0FB] px-3 py-1.5 text-[11px] font-extrabold text-[#2856A5]">Browse JSON</span>
+          <input type="file" accept=".json,application/json" className="sr-only" onChange={event => setPyqImportFile(event.target.files?.[0] || null)} />
+        </label>
+        <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
+          <p className="text-[10px] leading-4 text-slate-500">Includes six searchable 2026 papers. Already imported papers are detected and not duplicated.</p>
+          <Btn disabled={pyqImportBusy || !pyqImportFile} onClick={() => void importInteractivePYQBundle()}>{pyqImportBusy ? "Importing papers…" : "Import interactive papers →"}</Btn>
+        </div>
+        {pyqImportMessage && <p className="mt-2 rounded-lg bg-emerald-50 p-2.5 text-[11px] font-semibold leading-5 text-emerald-800">{pyqImportMessage}</p>}
+      </Panel>}
+
       <Panel className="p-3 sm:p-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap gap-1.5">
@@ -1159,6 +1273,33 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
           </div>
         </div>
       </Panel>
+
+      {bankLoading ? <Panel className="p-5 text-sm text-slate-500">Loading interactive papers…</Panel> : <Panel className="overflow-hidden">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 bg-slate-50 px-4 py-3">
+          <div><h3 className="text-sm font-extrabold text-slate-900">Solve previous-year papers</h3><p className="mt-0.5 text-[10px] text-slate-500">Timed exam · fixed question order · submit for score and explanations</p></div>
+          <span className="rounded-full bg-white px-2.5 py-1 text-[10px] font-bold text-slate-500">{publishedPYQTests.length} interactive tests</span>
+        </div>
+        {publishedPYQTests.filter(test =>
+          (previousPaperFilter === "ALL" || test.exam === previousPaperFilter) &&
+          (previousPaperTypeFilter === "ALL" || test.paper === previousPaperTypeFilter)
+        ).length === 0 ? <div className="p-4 text-xs text-slate-500">No interactive papers match these filters. An admin can import the prepared JSON bundle above.</div> :
+        <div className="grid gap-2 p-3 sm:grid-cols-2">
+          {publishedPYQTests.filter(test =>
+            (previousPaperFilter === "ALL" || test.exam === previousPaperFilter) &&
+            (previousPaperTypeFilter === "ALL" || test.paper === previousPaperTypeFilter)
+          ).map(test => <div key={test.id} className="flex min-w-0 flex-col justify-between gap-2 rounded-xl border border-[#DCE3EE] bg-white p-3">
+            <div>
+              <div className="mb-1.5 flex flex-wrap gap-1.5">
+                <span className="rounded-full bg-[#E2ECFC] px-2 py-1 text-[10px] font-extrabold text-[#214FC0]">{test.exam}</span>
+                <span className="rounded-full bg-[#EDF1F7] px-2 py-1 text-[10px] font-bold text-[#59677F]">{test.paper === "paper1" ? "Paper 1 · General Knowledge" : "Paper 2 · Kannada, English & Computer"}</span>
+              </div>
+              <h4 className="text-sm font-extrabold leading-5 text-slate-900">{test.title.en || test.title.kn || "Previous year paper"}</h4>
+              <p className="mt-1 text-[10px] text-slate-500">{test.total_questions} questions · {test.duration_minutes} minutes · +1 / −{test.negative_mark}</p>
+            </div>
+            <button type="button" disabled={starting} onClick={() => void startPublishedPYQTest(test)} className="mt-1 rounded-lg bg-[#2856A5] px-3 py-2 text-xs font-extrabold text-white hover:bg-[#204887] disabled:opacity-50">{starting ? "Starting…" : "Solve this paper →"}</button>
+          </div>)}
+        </div>}
+      </Panel>}
 
       {bankLoading ? <Panel className="p-5 text-sm text-slate-500">Loading paper library…</Panel> : <div className="grid gap-2.5 md:grid-cols-2">
         {filteredPapers.map(item => <Panel key={item.id} className="flex min-w-0 flex-col gap-2.5 border-[#DCE3EE] p-3 sm:p-3.5">
