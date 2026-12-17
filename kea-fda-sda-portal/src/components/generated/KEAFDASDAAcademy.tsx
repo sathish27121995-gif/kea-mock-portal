@@ -1,88 +1,5 @@
 import { useEffect, useState, type ReactNode } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
-type Q = {
-  subject: string;
-  en: string;
-  kn: string;
-  options: string[];
-  optionsKn: string[];
-  answer: number;
-  why: string;
-  whyKn: string;
-};
-const qs: Q[] = [{
-  subject: "Indian Polity",
-  en: "Which Article guarantees the Right to Life and Personal Liberty?",
-  kn: "ಜೀವಿಸುವ ಹಕ್ಕು ಮತ್ತು ವೈಯಕ್ತಿಕ ಸ್ವಾತಂತ್ರ್ಯವನ್ನು ಯಾವ ವಿಧಿಯು ಖಾತರಿಪಡಿಸುತ್ತದೆ?",
-  options: ["Article 14", "Article 19", "Article 21", "Article 32"],
-  optionsKn: ["ವಿಧಿ 14", "ವಿಧಿ 19", "ವಿಧಿ 21", "ವಿಧಿ 32"],
-  answer: 2,
-  why: "Article 21 protects life and personal liberty.",
-  whyKn: "ವಿಧಿ 21 ಜೀವ ಮತ್ತು ವೈಯಕ್ತಿಕ ಸ್ವಾತಂತ್ರ್ಯವನ್ನು ರಕ್ಷಿಸುತ್ತದೆ."
-}, {
-  subject: "Karnataka GK",
-  en: "Who is popularly known as Rashtrakavi in Karnataka?",
-  kn: "ಕರ್ನಾಟಕದಲ್ಲಿ ರಾಷ್ಟ್ರಕವಿ ಎಂದು ಪ್ರಸಿದ್ಧರಾದವರು ಯಾರು?",
-  options: ["D. R. Bendre", "Kuvempu", "Masti", "G. S. Shivarudrappa"],
-  optionsKn: ["ಡಿ. ಆರ್. ಬೇಂದ್ರೆ", "ಕುವೆಂಪು", "ಮಾಸ್ತಿ", "ಜಿ. ಎಸ್. ಶಿವರುದ್ರಪ್ಪ"],
-  answer: 1,
-  why: "Kuvempu (K. V. Puttappa) was honoured with the title Rashtrakavi.",
-  whyKn: "ಕುವೆಂಪು ಅವರಿಗೆ ರಾಷ್ಟ್ರಕವಿ ಎಂಬ ಬಿರುದು ನೀಡಲಾಗಿದೆ."
-}, {
-  subject: "Indian History",
-  en: "The Dandi March of 1930 was associated with which movement?",
-  kn: "1930ರ ದಂಡಿ ಯಾತ್ರೆಯು ಯಾವ ಚಳವಳಿಗೆ ಸಂಬಂಧಿಸಿದೆ?",
-  options: ["Quit India", "Non-Cooperation", "Civil Disobedience", "Swadeshi"],
-  optionsKn: ["ಭಾರತ ಬಿಟ್ಟು ತೊಲಗಿ", "ಅಸಹಕಾರ", "ನಾಗರಿಕ ಅವಿಧೇಯತೆ", "ಸ್ವದೇಶಿ"],
-  answer: 2,
-  why: "The Salt March launched the Civil Disobedience Movement.",
-  whyKn: "ಉಪ್ಪಿನ ಸತ್ಯಾಗ್ರಹವು ನಾಗರಿಕ ಅವಿಧೇಯತಾ ಚಳವಳಿಗೆ ಚಾಲನೆ ನೀಡಿತು."
-}, {
-  subject: "Geography",
-  en: "Which major Indian river flows westward into the Arabian Sea?",
-  kn: "ಪಶ್ಚಿಮಕ್ಕೆ ಹರಿದು ಅರಬ್ಬಿ ಸಮುದ್ರ ಸೇರುವ ಪ್ರಮುಖ ನದಿ ಯಾವುದು?",
-  options: ["Godavari", "Krishna", "Narmada", "Mahanadi"],
-  optionsKn: ["ಗೋದಾವರಿ", "ಕೃಷ್ಣಾ", "ನರ್ಮದಾ", "ಮಹಾನದಿ"],
-  answer: 2,
-  why: "The Narmada flows west through a rift valley.",
-  whyKn: "ನರ್ಮದಾ ನದಿಯು ಬಿರುಕು ಕಣಿವೆಯ ಮೂಲಕ ಪಶ್ಚಿಮಕ್ಕೆ ಹರಿಯುತ್ತದೆ."
-}, {
-  subject: "Computer Knowledge",
-  en: "What is the full form of CPU?",
-  kn: "CPU ಯ ಪೂರ್ಣ ರೂಪ ಯಾವುದು?",
-  options: ["Central Processing Unit", "Computer Primary Unit", "Central Program Utility", "Control Processing User"],
-  optionsKn: ["ಸೆಂಟ್ರಲ್ ಪ್ರೊಸೆಸಿಂಗ್ ಯುನಿಟ್", "ಕಂಪ್ಯೂಟರ್ ಪ್ರೈಮರಿ ಯುನಿಟ್", "ಸೆಂಟ್ರಲ್ ಪ್ರೋಗ್ರಾಂ ಯುಟಿಲಿಟಿ", "ಕಂಟ್ರೋಲ್ ಪ್ರೊಸೆಸಿಂಗ್ ಯೂಸರ್"],
-  answer: 0,
-  why: "CPU stands for Central Processing Unit.",
-  whyKn: "CPU ಎಂದರೆ Central Processing Unit."
-}, {
-  subject: "Karnataka GK",
-  en: "What is the capital of Karnataka?",
-  kn: "ಕರ್ನಾಟಕದ ರಾಜಧಾನಿ ಯಾವುದು?",
-  options: ["Mysuru", "Belagavi", "Bengaluru", "Kalaburagi"],
-  optionsKn: ["ಮೈಸೂರು", "ಬೆಳಗಾವಿ", "ಬೆಂಗಳೂರು", "ಕಲಬುರಗಿ"],
-  answer: 2,
-  why: "Bengaluru is the capital city of Karnataka.",
-  whyKn: "ಬೆಂಗಳೂರು ಕರ್ನಾಟಕದ ರಾಜಧಾನಿಯಾಗಿದೆ."
-}, {
-  subject: "Indian Polity",
-  en: "Which institution is regarded as the guardian of the Constitution?",
-  kn: "ಸಂವಿಧಾನದ ರಕ್ಷಕ ಎಂದು ಯಾವ ಸಂಸ್ಥೆಯನ್ನು ಕರೆಯಲಾಗುತ್ತದೆ?",
-  options: ["Parliament", "Supreme Court", "Election Commission", "NITI Aayog"],
-  optionsKn: ["ಸಂಸತ್ತು", "ಸುಪ್ರೀಂ ಕೋರ್ಟ್", "ಚುನಾವಣಾ ಆಯೋಗ", "ನೀತಿ ಆಯೋಗ"],
-  answer: 1,
-  why: "The Supreme Court safeguards the Constitution through judicial review.",
-  whyKn: "ನ್ಯಾಯಾಂಗ ಪರಿಶೀಲನೆಯ ಮೂಲಕ ಸುಪ್ರೀಂ ಕೋರ್ಟ್ ಸಂವಿಧಾನವನ್ನು ರಕ್ಷಿಸುತ್ತದೆ."
-}, {
-  subject: "English",
-  en: "Choose the correctly spelt word.",
-  kn: "ಸರಿಯಾದ ಕಾಗುಣಿತ ಹೊಂದಿರುವ ಇಂಗ್ಲಿಷ್ ಪದವನ್ನು ಆಯ್ಕೆಮಾಡಿ.",
-  options: ["Accomodation", "Acommodation", "Accommodation", "Accommadation"],
-  optionsKn: ["Accomodation", "Acommodation", "Accommodation", "Accommadation"],
-  answer: 2,
-  why: "Accommodation is spelt with double c and double m.",
-  whyKn: "Accommodation ಪದದಲ್ಲಿ ಎರಡು c ಮತ್ತು ಎರಡು m ಅಕ್ಷರಗಳಿವೆ."
-}];
 const papers = {
   "Paper 1 · General Knowledge": ["Indian History", "Geography", "Indian Polity", "Indian Economy", "General Science", "Karnataka GK", "Current Affairs"],
   "Paper 2 · Languages & Computer": ["General Kannada", "English", "Computer Knowledge"],
@@ -153,12 +70,35 @@ type BankQuestion = {
   subject_id: string;
   question_text: { en?: string; kn?: string };
   options: Array<{ en?: string; kn?: string }>;
+  question_type: string;
+  difficulty: string;
   source_type: string;
   source_year: number | null;
   source_exam: string | null;
   source_paper: string | null;
   status: string;
   created_at: string;
+};
+type AttemptFeedback = {
+  correct_option: number;
+  is_correct: boolean;
+  explanation: { en?: string; kn?: string };
+};
+type AttemptReviewRow = {
+  question_id: string;
+  selected_option: number | null;
+  correct_option: number;
+  answer_note: { en?: string; kn?: string };
+};
+type AttemptResult = {
+  attempt_id: string;
+  score: number;
+  total_marks: number;
+  correct_count: number;
+  wrong_count: number;
+  skipped_count: number;
+  accuracy: number;
+  status: string;
 };
 type AcademyProps = { userRole: "admin" | "student"; displayName?: string; onSignOut?: () => void | Promise<unknown>; supabaseClient: SupabaseClient };
 export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut, supabaseClient }: AcademyProps) => {
@@ -174,7 +114,7 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
     setBankError("");
     const [subjectResult, questionResult] = await Promise.all([
       supabaseClient.from("subjects").select("id, paper, slug, name, sort_order, active").eq("active", true).order("sort_order", { ascending: true }),
-      supabaseClient.from("questions").select("id, exam, paper, subject_id, question_text, options, source_type, source_year, source_exam, source_paper, status, created_at").order("created_at", { ascending: false }).limit(1000)
+      supabaseClient.from("questions").select("id, exam, paper, subject_id, question_text, options, question_type, difficulty, source_type, source_year, source_exam, source_paper, status, created_at").order("created_at", { ascending: false }).limit(1000)
     ]);
     if (subjectResult.error || questionResult.error) {
       setBankError(subjectResult.error?.message || questionResult.error?.message || "Could not load the question bank.");
@@ -183,7 +123,7 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
       const questions = (questionResult.data || []) as BankQuestion[];
       setBankSubjects(subjects);
       setBankQuestions(questions);
-      setPicked(current => current.length ? current : subjects.filter(s => s.paper === "paper1").slice(0, 4).map(s => s.slug));
+      setPicked(current => current.length ? current : subjects.filter(s => s.paper === "paper1").map(s => s.slug));
     }
     setBankLoading(false);
   };
@@ -195,10 +135,18 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
   const [running, setRunning] = useState(false);
   const [done, setDone] = useState(false);
   const [idx, setIdx] = useState(0);
-  const [answers, setAnswers] = useState<Record<number, number>>({});
-  const [marked, setMarked] = useState<number[]>([]);
-  const [time, setTime] = useState(90 * 60);
-  const [showExplain, setShowExplain] = useState(false);
+  const [activeQuestions, setActiveQuestions] = useState<BankQuestion[]>([]);
+  const [attemptId, setAttemptId] = useState("");
+  const [answers, setAnswers] = useState<Record<string, number>>({});
+  const [marked, setMarked] = useState<string[]>([]);
+  const [feedback, setFeedback] = useState<Record<string, AttemptFeedback>>({});
+  const [reviewRows, setReviewRows] = useState<Record<string, AttemptReviewRow>>({});
+  const [attemptResult, setAttemptResult] = useState<AttemptResult | null>(null);
+  const [time, setTime] = useState(0);
+  const [showReview, setShowReview] = useState(false);
+  const [starting, setStarting] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [runtimeError, setRuntimeError] = useState("");
   const [resolved, setResolved] = useState<number[]>([]);
   const [note, setNote] = useState("");
   const [json, setJson] = useState('[\n  {\n    "exam": "FDA",\n    "paper": "paper1",\n    "subject_slug": "polity",\n    "question_text": { "en": "Which Article guarantees the Right to Life and Personal Liberty?", "kn": "ಜೀವಿಸುವ ಹಕ್ಕು ಮತ್ತು ವೈಯಕ್ತಿಕ ಸ್ವಾತಂತ್ರ್ಯವನ್ನು ಯಾವ ವಿಧಿಯು ಖಾತರಿಪಡಿಸುತ್ತದೆ?" },\n    "options": [\n      { "en": "Article 14", "kn": "ವಿಧಿ 14" },\n      { "en": "Article 19", "kn": "ವಿಧಿ 19" },\n      { "en": "Article 21", "kn": "ವಿಧಿ 21" },\n      { "en": "Article 32", "kn": "ವಿಧಿ 32" }\n    ],\n    "correct_option": 2,\n    "difficulty": "moderate",\n    "source_type": "mock",\n    "source_year": null,\n    "source_exam": "KEA",\n    "source_paper": "FDA Paper 1",\n    "source_reference": "",\n    "explanation": { "en": "Article 21 protects life and personal liberty.", "kn": "ವಿಧಿ 21 ಜೀವ ಮತ್ತು ವೈಯಕ್ತಿಕ ಸ್ವಾತಂತ್ರ್ಯವನ್ನು ರಕ್ಷಿಸುತ್ತದೆ." },\n    "status": "draft"\n  }\n]');
@@ -208,42 +156,142 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
   }, [supabaseClient]);
   const paperCode = paper.startsWith("Paper 1") ? "paper1" : paper.startsWith("Paper 2") ? "paper2" : "kannada_qualifying";
   const subjectsForPaper = bankSubjects.filter(s => s.paper === paperCode);
-  const selectedSubjects = subjectsForPaper.filter(s => picked.includes(s.slug));
-  const selectedQuestionCount = bankQuestions.filter(q => q.paper === paperCode && picked.includes(bankSubjects.find(s => s.id === q.subject_id)?.slug || "")).length;
+  const selectedQuestionRows = bankQuestions.filter(q => {
+    const subject = bankSubjects.find(s => s.id === q.subject_id);
+    return q.status === "published"
+      && q.paper === paperCode
+      && Boolean(subject && picked.includes(subject.slug))
+      && q.question_type === "single_choice";
+  });
+  const selectedQuestionCount = selectedQuestionRows.length;
   const publishedQuestionCount = bankQuestions.filter(q => q.status === "published").length;
   const draftQuestionCount = bankQuestions.filter(q => q.status === "draft").length;
-  const pyqQuestions = bankQuestions.filter(q => q.source_type === "official_pyq");
-  const question = qs[idx % qs.length];
-  const n = Math.min(count, qs.length);
-  const correct = Object.keys(answers).filter(k => answers[Number(k)] === qs[Number(k) % qs.length].answer).length;
-  const wrong = Object.keys(answers).length - correct;
-  const skipped = Math.max(0, n - Object.keys(answers).length);
-  const score = correct - wrong * .25;
-  const accuracy = Math.round(Math.max(0, score) / n * 100);
-  useEffect(() => {
-    if (!running || done || mode !== "Exam") return;
-    const id = window.setInterval(() => setTime(t => {
-      if (t <= 1) {
-        window.clearInterval(id);
-        setRunning(false);
-        setDone(true);
-        return 0;
-      }
-      return t - 1;
-    }), 1000);
-    return () => window.clearInterval(id);
-  }, [running, done, mode]);
+  const pyqQuestions = bankQuestions.filter(q => q.status === "published" && q.source_type === "official_pyq");
+  const question = activeQuestions[idx];
+  const n = activeQuestions.length;
+  const answeredCount = Object.keys(answers).length;
+  const correct = attemptResult?.correct_count ?? 0;
+  const wrong = attemptResult?.wrong_count ?? 0;
+  const skipped = attemptResult?.skipped_count ?? Math.max(0, n - answeredCount);
+  const score = attemptResult?.score ?? 0;
+  const accuracy = attemptResult?.accuracy ?? 0;
   const timer = String(Math.floor(time / 60)).padStart(2, "0") + ":" + String(time % 60).padStart(2, "0");
-  const start = () => {
+
+  const shuffled = <T,>(items: T[]): T[] => {
+    const copy = [...items];
+    for (let i = copy.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+    return copy;
+  };
+
+  const start = async () => {
+    if (starting || bankLoading || selectedQuestionCount < 1) return;
+    if (paperCode === "kannada_qualifying") {
+      setRuntimeError("The separate Kannada qualifying test is not connected in this step.");
+      return;
+    }
+    setStarting(true);
+    setRuntimeError("");
+    setNote("");
+    const chosen = shuffled(selectedQuestionRows).slice(0, Math.min(count, selectedQuestionRows.length));
+    const languageValue = lang === "English" ? "en" : lang === "ಕನ್ನಡ" ? "kn" : "both";
+    const { data, error } = await supabaseClient.rpc("start_academy_attempt", {
+      p_exam: "BOTH",
+      p_paper: paperCode,
+      p_mode: mode === "Exam" ? "exam" : "practice",
+      p_language: languageValue,
+      p_question_ids: chosen.map(q => q.id)
+    });
+    if (error || !data) {
+      setRuntimeError(error?.message || "Could not start this attempt. Please refresh and try again.");
+      setStarting(false);
+      return;
+    }
+    setAttemptId(String(data));
+    setActiveQuestions(chosen);
     setAnswers({});
     setMarked([]);
+    setFeedback({});
+    setReviewRows({});
+    setAttemptResult(null);
     setIdx(0);
     setDone(false);
-    setShowExplain(false);
-    setTime(mode === "Exam" ? Math.max(count, 15) * 54 : 90 * 60);
+    setShowReview(false);
+    setSubmitting(false);
+    setTime(mode === "Exam" ? chosen.length * 72 : 0);
     setRunning(true);
     setPage("mock");
+    setStarting(false);
   };
+
+  const finish = async (timedOut = false) => {
+    if (!attemptId || submitting || done) return;
+    setSubmitting(true);
+    setRuntimeError("");
+    const { data, error } = await supabaseClient.rpc("finish_academy_attempt", {
+      p_attempt_id: attemptId,
+      p_timed_out: timedOut
+    });
+    if (error || !data) {
+      setRuntimeError(error?.message || "Could not submit your attempt. Please try again.");
+      setSubmitting(false);
+      return;
+    }
+    setAttemptResult(data as AttemptResult);
+    const { data: reviewData, error: reviewError } = await supabaseClient.rpc("get_academy_attempt_review", {
+      p_attempt_id: attemptId
+    });
+    if (reviewError) {
+      setRuntimeError("Your score was saved, but answer review could not be loaded: " + reviewError.message);
+    } else {
+      const reviewMap: Record<string, AttemptReviewRow> = {};
+      (reviewData || []).forEach((row: AttemptReviewRow) => {
+        reviewMap[row.question_id] = row;
+      });
+      setReviewRows(reviewMap);
+    }
+    setRunning(false);
+    setDone(true);
+    setSubmitting(false);
+    setShowReview(false);
+  };
+
+  const saveAnswer = async (questionId: string, optionIndex: number) => {
+    if (!attemptId || submitting || done) return;
+    if (mode === "Practice" && feedback[questionId]) return;
+    const { data, error } = await supabaseClient.rpc("save_academy_answer", {
+      p_attempt_id: attemptId,
+      p_question_id: questionId,
+      p_selected_option: optionIndex
+    });
+    if (error || !data?.saved) {
+      setRuntimeError(error?.message || "Your answer was not saved. Please try again.");
+      return;
+    }
+    setRuntimeError("");
+    setAnswers(current => ({ ...current, [questionId]: optionIndex }));
+    if (mode === "Practice" && data.feedback) {
+      setFeedback(current => ({ ...current, [questionId]: data.feedback as AttemptFeedback }));
+    }
+  };
+
+  useEffect(() => {
+    if (!running || done || mode !== "Exam") return;
+    const id = window.setInterval(() => {
+      setTime(secondsLeft => {
+        if (secondsLeft <= 1) {
+          window.clearInterval(id);
+          void finish(true);
+          return 0;
+        }
+        return secondsLeft - 1;
+      });
+    }, 1000);
+    return () => window.clearInterval(id);
+  }, [running, done, mode, attemptId]);
+
   const toggle = (s: string) => setPicked(v => v.includes(s) ? v.filter(x => x !== s) : [...v, s]);
   const setup = () => <Panel className="p-5 md:p-6">
   <div className="mb-5 flex flex-wrap items-center justify-between gap-3"><div><h3 className="text-lg font-extrabold text-slate-900">Configure your test</h3><p className="mt-1 text-sm text-slate-500">Select paper, language, questions and mode.</p></div><span className="rounded-full bg-blue-50 px-3 py-1.5 text-xs font-bold text-[#2856A5]">FDA priority · SDA foundation</span></div>
@@ -251,7 +299,7 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
    <div><label className="mb-2 block text-[11px] font-extrabold uppercase tracking-wider text-slate-500">01 · Select paper</label><div className="space-y-2">{Object.keys(papers).map(p => <button key={p} onClick={() => {
             setPaper(p as keyof typeof papers);
             const nextPaper = p.startsWith("Paper 1") ? "paper1" : p.startsWith("Paper 2") ? "paper2" : "kannada_qualifying";
-            setPicked(bankSubjects.filter(s => s.paper === nextPaper).slice(0, 4).map(s => s.slug));
+            setPicked(bankSubjects.filter(s => s.paper === nextPaper).map(s => s.slug));
           }} className={cls("w-full rounded-xl border px-3 py-3 text-left text-sm font-bold", paper === p ? "border-[#2856A5] bg-blue-50 text-[#2856A5]" : "border-slate-200 text-slate-600")}>{paper === p ? "◉" : "○"}　{p}</button>)}</div></div>
    <div className="space-y-5">
     <div><label className="mb-2 block text-[11px] font-extrabold uppercase tracking-wider text-slate-500">02 · Language</label><div className="grid grid-cols-3 gap-1 rounded-xl bg-slate-100 p-1">{["English", "ಕನ್ನಡ", "Bilingual"].map(x => <button key={x} onClick={() => setLang(x)} className={cls("rounded-lg px-2 py-2.5 text-xs font-bold", lang === x ? "bg-white text-[#2856A5] shadow-sm" : "text-slate-500")}>{x}</button>)}</div></div>
@@ -262,65 +310,116 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
   <div className="mt-5 border-t border-slate-100 pt-5"><div className="mb-3 flex justify-between"><label className="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">05 · Select subjects</label><button onClick={() => setPicked(subjectsForPaper.map(s => s.slug))} className="text-xs font-bold text-[#2856A5]">Select all</button></div><div className="flex flex-wrap gap-2">{subjectsForPaper.map(s => { const label = lang === "ಕನ್ನಡ" ? (s.name.kn || s.slug) : lang === "Bilingual" ? (s.name.en || s.slug) + " · " + (s.name.kn || "") : (s.name.en || s.slug); return <button key={s.id} onClick={() => toggle(s.slug)} className={cls("rounded-lg border px-3 py-2 text-xs font-bold", picked.includes(s.slug) ? "border-[#2856A5] bg-[#2B59A5] text-white" : "border-slate-200 text-slate-600")}>{picked.includes(s.slug) ? "✓ " : "＋ "}{label}</button>; })}</div>
   <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-slate-50 px-4 py-3 text-xs text-slate-600"><div className="flex flex-wrap gap-x-5 gap-y-2"><span><b className="text-slate-900">QUESTIONS</b> · {selectedQuestionCount} available</span><span><b className="text-slate-900">MARKING</b> · +1 / −0.25</span><span><b className="text-slate-900">SKIPPED</b> · 0</span></div><span className="text-slate-400">{bankLoading ? "Loading bank…" : "Live Supabase bank"}</span></div>
   {bankError && <p className="mt-3 rounded-lg bg-rose-50 p-3 text-xs text-rose-700">{bankError}</p>}
-  <div className="mt-4 rounded-xl border border-amber-100 bg-amber-50 p-4 text-xs leading-5 text-amber-800">{selectedQuestionCount === 0 ? "No questions are available for these selected subjects yet. Admin can add bilingual questions from Question Import." : selectedQuestionCount + " questions are in the bank. The timed/practice engine will be connected in the next step."}</div>
-  <div className="mt-4 flex justify-end"><Btn disabled>Practice engine · next step</Btn></div></div>
+  <div className="mt-4 rounded-xl border border-amber-100 bg-amber-50 p-4 text-xs leading-5 text-amber-800">{paperCode === "kannada_qualifying" ? "The separate Kannada qualifying test will be connected after Paper 1 and Paper 2." : selectedQuestionCount === 0 ? "No published single-choice questions are available for the selected subjects. Choose another subject or ask the admin to publish questions." : selectedQuestionCount + " published questions are ready. Your test will use up to " + Math.min(count, selectedQuestionCount) + " questions."}</div>
+  <div className="mt-4 flex justify-end"><Btn disabled={starting || bankLoading || selectedQuestionCount === 0 || paperCode === "kannada_qualifying"} onClick={start}>{starting ? "Preparing questions…" : mode === "Exam" ? "Start timed exam →" : "Start practice →"}</Btn></div>{runtimeError && <p role="alert" className="mt-3 rounded-lg bg-rose-50 p-3 text-xs text-rose-700">{runtimeError}</p>}</div>
  </Panel>;
-  const test = () => <div className="space-y-4">
-  <div className="flex flex-wrap items-center justify-between gap-3"><div><div className="text-xs font-extrabold uppercase tracking-wider text-[#2856A5]">{mode} · {paper}</div><h2 className="mt-1 text-xl font-extrabold text-slate-900">General Knowledge Practice Set</h2></div><div className="rounded-xl bg-amber-50 px-4 py-2 text-sm font-extrabold text-amber-700">◷ {mode === "Exam" ? timer : "Untimed"}</div></div>
-  <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_280px]">
-   <Panel className="p-5 md:p-7"><div className="mb-5 flex items-center justify-between border-b border-slate-100 pb-4"><span className="text-xs font-extrabold text-slate-500">QUESTION {idx + 1} / {n}</span><button onClick={() => setMarked(v => v.includes(idx) ? v.filter(i => i !== idx) : [...v, idx])} className="rounded-lg border border-slate-200 px-3 py-2 text-xs font-bold text-slate-500">{marked.includes(idx) ? "★ Marked" : "☆ Mark for review"}</button></div>
-    <span className="rounded-full bg-blue-50 px-2.5 py-1 text-[11px] font-extrabold text-[#2856A5]">{question.subject}</span>
-    {lang !== "ಕನ್ನಡ" && <h3 className="mt-4 text-lg font-extrabold leading-7 text-slate-900">{question.en}</h3>}
-    {lang !== "English" && <p className="mt-2 text-base font-semibold leading-7 text-slate-700">{question.kn}</p>}
-    <div className="mt-6 space-y-3">{question.options.map((o, i) => <button key={o} disabled={mode === "Practice" && showExplain} onClick={() => {
-            setAnswers(a => ({
-              ...a,
-              [idx]: i
-            }));
-            if (mode === "Practice") setShowExplain(true);
-          }} className={cls("flex w-full items-start gap-3 rounded-xl border p-4 text-left", answers[idx] === i ? "border-[#2856A5] bg-blue-50" : "border-slate-200 hover:border-blue-300", showExplain && i === question.answer && "border-emerald-300 bg-emerald-50", showExplain && answers[idx] === i && i !== question.answer && "border-rose-300 bg-rose-50")}><span className={cls("flex h-7 w-7 shrink-0 items-center justify-center rounded-full border text-xs font-extrabold", answers[idx] === i ? "border-[#2856A5] bg-[#2856A5] text-white" : "border-slate-300 text-slate-500")}>{String.fromCharCode(65 + i)}</span><span className="flex-1 text-sm font-semibold leading-6 text-slate-700">{lang !== "ಕನ್ನಡ" && o}{lang === "Bilingual" ? " / " : ""}{lang !== "English" && question.optionsKn[i]}</span></button>)}</div>
-    {showExplain && mode === "Practice" && <div className="mt-5 rounded-xl border border-emerald-100 bg-emerald-50 p-4"><div className="text-xs font-extrabold uppercase tracking-wider text-emerald-800">Explanation</div>{lang !== "ಕನ್ನಡ" && <p className="mt-2 text-sm text-slate-700">{question.why}</p>}{lang !== "English" && <p className="mt-1 text-sm text-slate-700">{question.whyKn}</p>}</div>}
-    <div className="mt-7 flex items-center justify-between border-t border-slate-100 pt-5"><Btn kind="line" disabled={idx === 0} onClick={() => {
-            setIdx(v => Math.max(0, v - 1));
-            setShowExplain(false);
-          }}>← Previous</Btn><div className="flex gap-2"><Btn kind="light" onClick={() => {
-              setIdx(v => Math.min(n - 1, v + 1));
-              setShowExplain(false);
-            }}>Next →</Btn><Btn onClick={() => {
-              setRunning(false);
-              setDone(true);
-            }}>Submit test</Btn></div></div>
-    <p className="mt-3 text-center text-[10px] text-slate-400">Demo includes 8 sample questions. Full PYQ content must be imported before live exam use.</p>
-   </Panel>
-   <Panel className="h-fit p-4"><div className="flex items-center justify-between"><h3 className="font-extrabold text-slate-900">Question palette</h3><span className="text-xs text-slate-400">{Object.keys(answers).length}/{n}</span></div><div className="mt-4 grid grid-cols-5 gap-2">{Array.from({
-            length: n
-          }, (_, i) => <button key={i} onClick={() => {
-            setIdx(i);
-            setShowExplain(false);
-          }} className={cls("h-9 rounded-lg text-xs font-extrabold", i === idx ? "bg-[#2856A5] text-white ring-2 ring-blue-200" : answers[i] !== undefined ? "bg-emerald-100 text-emerald-800" : marked.includes(i) ? "bg-amber-100 text-amber-800" : "bg-slate-100 text-slate-600")}>{i + 1}</button>)}</div><div className="mt-5 space-y-2 border-t border-slate-100 pt-4 text-xs text-slate-500"><div>🟩 Answered</div><div>🟨 Marked for review</div><div>⬜ Not answered</div></div><div className="mt-5 rounded-xl bg-slate-50 p-3"><div className="text-xs text-slate-500">Progress</div><div className="mt-1 text-xl font-extrabold text-slate-900">{Object.keys(answers).length} <span className="text-xs text-slate-400">of {n}</span></div><div className="mt-2 h-1.5 rounded-full bg-slate-200"><div className="h-1.5 rounded-full bg-emerald-500" style={{
-              width: Object.keys(answers).length / n * 100 + "%"
-            }} /></div></div></Panel>
-  </div>
- </div>;
-  const results = () => <div className="space-y-5"><Panel className="overflow-hidden"><div className="bg-gradient-to-r from-[#173B76] to-[#2B59A5] p-7 text-white"><div className="text-xs font-extrabold uppercase tracking-widest text-blue-100">Test completed</div><h2 className="mt-2 text-2xl font-extrabold">Your practice report</h2><div className="mt-6 flex items-end gap-8"><div><div className="text-4xl font-black">{score.toFixed(2)}<span className="text-lg text-blue-100"> / {n}</span></div><div className="mt-1 text-xs text-blue-100">Score · +1 / −0.25</div></div><div><div className="text-2xl font-extrabold">{accuracy}%</div><div className="text-xs text-blue-100">Accuracy</div></div></div></div><div className="grid grid-cols-3 divide-x divide-slate-100"><div className="p-4 text-center"><div className="text-2xl font-extrabold text-emerald-600">{correct}</div><div className="text-xs text-slate-500">Correct</div></div><div className="p-4 text-center"><div className="text-2xl font-extrabold text-rose-600">{wrong}</div><div className="text-xs text-slate-500">Wrong</div></div><div className="p-4 text-center"><div className="text-2xl font-extrabold text-slate-600">{skipped}</div><div className="text-xs text-slate-500">Skipped</div></div></div></Panel><div className="grid gap-3 md:grid-cols-2"><Panel className="p-5"><h3 className="font-extrabold">Recommended next step</h3><p className="mt-2 text-sm leading-6 text-slate-500">Review incorrect answers, revise the concepts and retry in Practice Mode.</p><div className="mt-4 flex flex-wrap gap-2"><Btn onClick={() => {
-            setDone(false);
-            setRunning(true);
-            setIdx(0);
-          }}>Review answers</Btn><Btn kind="line" onClick={() => {
-            setDone(false);
-            setPage("mistakes");
-          }}>Mistakes notebook</Btn></div></Panel><Panel className="p-5"><h3 className="font-extrabold">Your target: 180+ / 200</h3><p className="mt-2 text-sm leading-6 text-slate-500">This report is based only on the 8 sample questions in this interactive preview.</p><div className="mt-4 h-2 rounded-full bg-slate-100"><div className="h-2 rounded-full bg-[#2B59A5]" style={{
-            width: accuracy + "%"
-          }} /></div></Panel></div><Btn kind="light" onClick={() => {
-      setDone(false);
-      setPage("dashboard");
-    }}>Back to dashboard</Btn></div>;
+  const test = () => {
+    if (!question) return <Panel className="p-6 text-sm text-slate-500">No question is loaded for this attempt.</Panel>;
+    const selected = answers[question.id];
+    const answerFeedback = feedback[question.id];
+    const subject = bankSubjects.find(s => s.id === question.subject_id);
+    const questionNumber = idx + 1;
+    return <div className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <div className="text-xs font-extrabold uppercase tracking-wider text-[#2856A5]">{mode} · {paper}</div>
+          <h2 className="mt-1 text-xl font-extrabold text-slate-900">{subject?.name.en || "General Knowledge"} · Question Set</h2>
+          <p className="mt-1 text-xs text-slate-500">{questionNumber} of {n} questions · {mode === "Exam" ? "Answer key hidden until submission" : "Instant practice explanations"}</p>
+        </div>
+        <div className="rounded-xl bg-amber-50 px-4 py-2 text-sm font-extrabold text-amber-700">◷ {mode === "Exam" ? timer : "Untimed"}</div>
+      </div>
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_280px]">
+        <Panel className="p-5 md:p-7">
+          <div className="mb-5 flex items-center justify-between border-b border-slate-100 pb-4">
+            <span className="text-xs font-extrabold text-slate-500">QUESTION {questionNumber} / {n} · {question.difficulty.toUpperCase()}</span>
+            <button onClick={() => setMarked(v => v.includes(question.id) ? v.filter(i => i !== question.id) : [...v, question.id])} className="rounded-lg border border-slate-200 px-3 py-2 text-xs font-bold text-slate-500">{marked.includes(question.id) ? "★ Marked" : "☆ Mark for review"}</button>
+          </div>
+          <span className="rounded-full bg-blue-50 px-2.5 py-1 text-[11px] font-extrabold text-[#2856A5]">{subject?.name.en || subject?.slug || "Subject"}</span>
+          {lang !== "ಕನ್ನಡ" && <h3 className="mt-4 text-lg font-extrabold leading-7 text-slate-900">{question.question_text.en}</h3>}
+          {lang !== "English" && <p className="mt-2 text-base font-semibold leading-7 text-slate-700">{question.question_text.kn}</p>}
+          <div className="mt-6 space-y-3">
+            {question.options.map((option, i) => {
+              const isCorrect = Boolean(answerFeedback && i === answerFeedback.correct_option);
+              const isWrongChoice = Boolean(answerFeedback && selected === i && !answerFeedback.is_correct);
+              return <button key={i} disabled={(mode === "Practice" && Boolean(answerFeedback)) || submitting} onClick={() => void saveAnswer(question.id, i)} className={cls("flex w-full items-start gap-3 rounded-xl border p-4 text-left", selected === i ? "border-[#2856A5] bg-blue-50" : "border-slate-200 hover:border-blue-300", isCorrect && "border-emerald-300 bg-emerald-50", isWrongChoice && "border-rose-300 bg-rose-50")}>
+                <span className={cls("flex h-7 w-7 shrink-0 items-center justify-center rounded-full border text-xs font-extrabold", selected === i ? "border-[#2856A5] bg-[#2856A5] text-white" : "border-slate-300 text-slate-500")}>{String.fromCharCode(65 + i)}</span>
+                <span className="flex-1 text-sm font-semibold leading-6 text-slate-700">
+                  {lang !== "ಕನ್ನಡ" && option.en}
+                  {lang === "Bilingual" && <span className="mx-1 text-slate-400">/</span>}
+                  {lang !== "English" && <span className={cls(lang === "Bilingual" && "block mt-1")}>{option.kn}</span>}
+                </span>
+              </button>;
+            })}
+          </div>
+          {mode === "Practice" && answerFeedback && <div className={cls("mt-5 rounded-xl border p-4", answerFeedback.is_correct ? "border-emerald-100 bg-emerald-50" : "border-rose-100 bg-rose-50")}>
+            <div className="text-xs font-extrabold uppercase tracking-wider">{answerFeedback.is_correct ? "Correct answer" : "Review this answer"}</div>
+            {lang !== "ಕನ್ನಡ" && <p className="mt-2 text-sm text-slate-700">{answerFeedback.explanation.en || "Explanation not added yet."}</p>}
+            {lang !== "English" && <p className="mt-1 text-sm leading-6 text-slate-700">{answerFeedback.explanation.kn || "ವಿವರಣೆ ಇನ್ನೂ ಸೇರಿಸಲಾಗಿಲ್ಲ."}</p>}
+          </div>}
+          {runtimeError && <p role="alert" className="mt-4 rounded-lg bg-rose-50 p-3 text-xs text-rose-700">{runtimeError}</p>}
+          <div className="mt-7 flex items-center justify-between border-t border-slate-100 pt-5">
+            <Btn kind="line" disabled={idx === 0 || submitting} onClick={() => setIdx(v => Math.max(0, v - 1))}>← Previous</Btn>
+            <div className="flex gap-2">
+              <Btn kind="light" disabled={idx >= n - 1 || submitting} onClick={() => setIdx(v => Math.min(n - 1, v + 1))}>Next →</Btn>
+              <Btn disabled={submitting} onClick={() => void finish(false)}>{submitting ? "Submitting…" : "Submit test"}</Btn>
+            </div>
+          </div>
+        </Panel>
+        <Panel className="h-fit p-4">
+          <div className="flex items-center justify-between"><h3 className="font-extrabold text-slate-900">Question palette</h3><span className="text-xs text-slate-400">{answeredCount}/{n}</span></div>
+          <div className="mt-4 grid grid-cols-5 gap-2">{activeQuestions.map((q, i) => <button key={q.id} onClick={() => setIdx(i)} className={cls("h-9 rounded-lg text-xs font-extrabold", i === idx ? "bg-[#2856A5] text-white ring-2 ring-blue-200" : answers[q.id] !== undefined ? "bg-emerald-100 text-emerald-800" : marked.includes(q.id) ? "bg-amber-100 text-amber-800" : "bg-slate-100 text-slate-600")}>{i + 1}</button>)}</div>
+          <div className="mt-5 space-y-2 border-t border-slate-100 pt-4 text-xs text-slate-500"><div>🟩 Answered</div><div>🟨 Marked for review</div><div>⬜ Not answered</div></div>
+          <div className="mt-5 rounded-xl bg-slate-50 p-3"><div className="text-xs text-slate-500">Progress</div><div className="mt-1 text-xl font-extrabold text-slate-900">{answeredCount} <span className="text-xs text-slate-400">of {n}</span></div><div className="mt-2 h-1.5 rounded-full bg-slate-200"><div className="h-1.5 rounded-full bg-emerald-500" style={{ width: answeredCount / Math.max(1, n) * 100 + "%" }} /></div></div>
+          {mode === "Exam" && <p className="mt-4 text-xs leading-5 text-amber-700">Correct answers and explanations remain hidden until you submit the exam.</p>}
+          <Btn disabled={submitting} onClick={() => void finish(false)}>{submitting ? "Submitting…" : "Submit test"}</Btn>
+        </Panel>
+      </div>
+    </div>;
+  };
+
+  const results = () => <div className="space-y-5">
+    <Panel className="overflow-hidden">
+      <div className="bg-gradient-to-r from-[#173B76] to-[#2B59A5] p-7 text-white">
+        <div className="text-xs font-extrabold uppercase tracking-widest text-blue-100">Test completed · {attemptResult?.status === "timed_out" ? "Time expired" : mode}</div>
+        <h2 className="mt-2 text-2xl font-extrabold">Your question-bank report</h2>
+        <div className="mt-6 flex items-end gap-8">
+          <div><div className="text-4xl font-black">{score.toFixed(2)}<span className="text-lg text-blue-100"> / {attemptResult?.total_marks ?? n}</span></div><div className="mt-1 text-xs text-blue-100">Score · +1 / −0.25</div></div>
+          <div><div className="text-2xl font-extrabold">{accuracy.toFixed(1)}%</div><div className="text-xs text-blue-100">Accuracy</div></div>
+        </div>
+      </div>
+      <div className="grid grid-cols-3 divide-x divide-slate-100">
+        <div className="p-4 text-center"><div className="text-2xl font-extrabold text-emerald-600">{correct}</div><div className="text-xs text-slate-500">Correct</div></div>
+        <div className="p-4 text-center"><div className="text-2xl font-extrabold text-rose-600">{wrong}</div><div className="text-xs text-slate-500">Wrong</div></div>
+        <div className="p-4 text-center"><div className="text-2xl font-extrabold text-slate-600">{skipped}</div><div className="text-xs text-slate-500">Skipped</div></div>
+      </div>
+    </Panel>
+    <Panel className="p-5">
+      <div className="flex flex-wrap items-center justify-between gap-3"><div><h3 className="font-extrabold">Answer review</h3><p className="mt-1 text-xs text-slate-500">Correct answers and bilingual explanations are available after submission.</p></div><Btn kind="line" onClick={() => setShowReview(v => !v)}>{showReview ? "Hide review" : "Review answers"}</Btn></div>
+      {showReview && <div className="mt-4 space-y-4">{activeQuestions.map((q, i) => {
+        const row = reviewRows[q.id];
+        const subject = bankSubjects.find(s => s.id === q.subject_id);
+        const explanation = row?.answer_note || {};
+        return <article key={q.id} className="border-t border-slate-100 pt-4">
+          <div className="text-xs font-extrabold text-[#2856A5]">Q{i + 1} · {subject?.name.en || "Subject"}</div>
+          {lang !== "ಕನ್ನಡ" && <p className="mt-2 text-sm font-bold text-slate-800">{q.question_text.en}</p>}
+          {lang !== "English" && <p className="mt-1 text-sm leading-6 text-slate-700">{q.question_text.kn}</p>}
+          <p className="mt-2 text-xs text-slate-500">Your answer: {row?.selected_option == null ? "Not answered" : String.fromCharCode(65 + row.selected_option)} · Correct answer: {String.fromCharCode(65 + (row?.correct_option ?? 0))}</p>
+          {row && lang !== "ಕನ್ನಡ" && <p className="mt-2 text-sm text-slate-600">{explanation.en || "Explanation not added yet."}</p>}
+          {row && lang !== "English" && <p className="mt-1 text-sm leading-6 text-slate-600">{explanation.kn || "ವಿವರಣೆ ಇನ್ನೂ ಸೇರಿಸಲಾಗಿಲ್ಲ."}</p>}
+        </article>;
+      })}</div>}
+    </Panel>
+    <div className="flex flex-wrap gap-2">
+      <Btn onClick={() => { setDone(false); setRunning(false); setPage("practice"); }}>Back to practice setup</Btn>
+      <Btn kind="light" onClick={() => { setDone(false); setRunning(false); setPage("dashboard"); }}>Back to dashboard</Btn>
+    </div>
+  </div>;
   const dash = () => <div className="space-y-6">
   <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#173B76] via-[#24509A] to-[#2B59A5] p-7 text-white"><div className="relative z-10 max-w-2xl"><span className="rounded-full border border-white/20 bg-white/10 px-3 py-1 text-[10px] font-extrabold tracking-widest">KEA FDA + SDA · PREPARATION HUB</span><h2 className="mt-4 text-3xl font-black leading-tight">Your 180+ journey starts here.</h2><p className="mt-2 max-w-xl text-sm leading-6 text-blue-100">Previous papers, topic practice, mock tests and bilingual revision — in one focused workspace. FDA-level practice first, with SDA concepts for a strong foundation.</p><div className="mt-5 flex flex-wrap gap-2"><Btn onClick={() => setPage("mock")}>Start a mock test →</Btn><Btn kind="light" onClick={() => setPage("practice")}>Practice by subject</Btn></div></div><div className="absolute -right-16 -top-20 h-72 w-72 rounded-full border-[34px] border-white/5" /></div>
   <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">{[{
-        n: "8",
-        t: "Demo questions",
-        s: "Sample bank",
+        n: String(publishedQuestionCount),
+        t: "Live questions",
+        s: "Published bank",
         ic: "▤"
       }, {
         n: "02",
@@ -525,5 +624,5 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
               setPage(x.id);
               setRunning(false);
               setDone(false);
-            }} className={cls("shrink-0 rounded-lg px-3 py-2 text-xs font-bold", page === x.id ? "bg-blue-50 text-[#2856A5]" : "text-slate-500")}>{x.label}</button>)}</div></div><div className="mx-auto max-w-[1280px] px-4 py-6 md:px-7 md:py-8">{!running && !done && <div className="mb-5 flex flex-wrap items-center justify-between gap-2"><div><div className="text-[11px] font-bold text-slate-400">YOUR STUDY WORKSPACE</div><h1 className="mt-1 text-2xl font-black tracking-tight">{page === "dashboard" ? `Good afternoon, ${displayName}` : title}</h1><p className="mt-1 text-sm text-slate-500">{page === "dashboard" ? "Let’s make today’s study session count." : "Build your confidence, one topic at a time."}</p></div>{page !== "dashboard" && <Btn kind="line" onClick={() => setPage("dashboard")}>⌂ Dashboard</Btn>}</div>}{note && <div className="mb-4 flex justify-between gap-3 rounded-xl border border-blue-100 bg-blue-50 px-4 py-3 text-sm text-blue-800"><span>{note}</span><button onClick={() => setNote("")}>×</button></div>}{body()}<footer className="mt-10 border-t border-slate-200 pt-5 text-center text-[10px] leading-5 text-slate-400">KEA Academy · Question bank and bilingual subject data are connected to Supabase. Timed tests and saved attempts are the next integration step.</footer></div></main></div></div>;
+            }} className={cls("shrink-0 rounded-lg px-3 py-2 text-xs font-bold", page === x.id ? "bg-blue-50 text-[#2856A5]" : "text-slate-500")}>{x.label}</button>)}</div></div><div className="mx-auto max-w-[1280px] px-4 py-6 md:px-7 md:py-8">{!running && !done && <div className="mb-5 flex flex-wrap items-center justify-between gap-2"><div><div className="text-[11px] font-bold text-slate-400">YOUR STUDY WORKSPACE</div><h1 className="mt-1 text-2xl font-black tracking-tight">{page === "dashboard" ? `Good afternoon, ${displayName}` : title}</h1><p className="mt-1 text-sm text-slate-500">{page === "dashboard" ? "Let’s make today’s study session count." : "Build your confidence, one topic at a time."}</p></div>{page !== "dashboard" && <Btn kind="line" onClick={() => setPage("dashboard")}>⌂ Dashboard</Btn>}</div>}{note && <div className="mb-4 flex justify-between gap-3 rounded-xl border border-blue-100 bg-blue-50 px-4 py-3 text-sm text-blue-800"><span>{note}</span><button onClick={() => setNote("")}>×</button></div>}{body()}<footer className="mt-10 border-t border-slate-200 pt-5 text-center text-[10px] leading-5 text-slate-400">KEA Academy · Published bilingual questions, saved attempts and secure exam review are connected to Supabase.</footer></div></main></div></div>;
 };
