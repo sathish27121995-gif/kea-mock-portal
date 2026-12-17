@@ -1274,9 +1274,22 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
       </div>
     </div>;
   };
-  const dash = () => <div className="space-y-3 sm:space-y-4">
-  <div className="relative overflow-hidden rounded-2xl border border-[#284E8A] bg-gradient-to-r from-[#173B76] via-[#24509A] to-[#2B59A5] p-4 text-white sm:p-5"><div className="relative z-10 max-w-2xl"><span className="rounded-full border border-white/20 bg-white/10 px-3 py-1 text-[10px] font-extrabold tracking-widest">KEA FDA + SDA · PREPARATION HUB</span><h2 className="mt-2 text-2xl font-black leading-tight sm:text-3xl">Your 180+ journey starts here.</h2><p className="mt-2 max-w-xl text-sm leading-6 text-blue-100">Previous papers, topic practice, mock tests and bilingual revision — in one focused workspace. FDA-level practice first, with SDA concepts for a strong foundation.</p><div className="mt-3 flex flex-wrap gap-2"><Btn onClick={() => setPage("mock")}>Start a mock test →</Btn><Btn kind="light" onClick={() => setPage("practice")}>Practice by subject</Btn></div></div><div className="absolute -right-16 -top-20 h-72 w-72 rounded-full border-[34px] border-white/5" /></div>
-  <div className="grid grid-cols-4 gap-1.5 sm:gap-2">{[{
+  const dash = () => <div className="space-y-2.5">
+    <Panel className="relative overflow-hidden border-[#284E8A] bg-gradient-to-r from-[#173B76] via-[#24509A] to-[#2B59A5] p-3 text-white sm:p-4">
+      <div className="relative z-10 max-w-3xl">
+        <span className="rounded-full border border-white/20 bg-white/10 px-2.5 py-0.5 text-[9px] font-extrabold tracking-widest">KEA FDA + SDA · PREPARATION HUB</span>
+        <h2 className="mt-1.5 text-xl font-black leading-tight sm:text-2xl">Your 180+ journey starts here.</h2>
+        <p className="mt-1 max-w-2xl text-xs leading-5 text-blue-100 sm:text-sm">Previous papers, topic practice, mock tests and bilingual revision — in one focused workspace. FDA-level practice first, with SDA concepts for a strong foundation.</p>
+        <div className="mt-2.5 flex flex-wrap gap-1.5">
+          <Btn onClick={() => setPage("mock")}>Start a mock test →</Btn>
+          <Btn kind="light" onClick={() => setPage("practice")}>Practice by subject</Btn>
+        </div>
+      </div>
+      <div className="absolute -right-14 -top-20 h-56 w-56 rounded-full border-[28px] border-white/5" />
+    </Panel>
+
+    <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-4 sm:gap-2">
+      {[{
         n: String(publishedQuestionCount),
         t: "Live questions",
         s: "Published bank",
@@ -1296,56 +1309,42 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
         t: "Target score",
         s: "Out of 200",
         ic: "↗"
-      }].map(x => <Panel key={x.t} className="p-3"><div className="flex justify-between text-xs font-bold text-slate-500"><span>{x.t}</span><span className="text-lg text-[#2856A5]">{x.ic}</span></div><div className="mt-1 text-xl font-black text-slate-900">{x.n}</div><div className="mt-1 text-[11px] text-slate-400">{x.s}</div></Panel>)}</div>
-  <div className="grid gap-3 xl:grid-cols-[1.35fr_.9fr]"><div className="space-y-3"><div><h3 className="mb-2 text-sm font-extrabold">Continue your preparation</h3><div className="grid gap-3 md:grid-cols-2">{[{
-              t: "Indian Polity",
-              d: "Constitution · Rights · Parliament",
-              tag: "FDA priority"
-            }, {
-              t: "Karnataka General Knowledge",
-              d: "History · Geography · Culture",
-              tag: "High yield"
-            }].map(x => <Panel key={x.t} className="p-3"><span className="rounded-full bg-blue-50 px-2 py-0.5 text-[9px] font-bold text-[#2856A5]">{x.tag}</span><h4 className="mt-2 text-sm font-extrabold text-slate-900">{x.t}</h4><p className="mt-1 text-xs text-slate-500">{x.d}</p><button onClick={() => setPage("practice")} className="mt-2 text-[11px] font-extrabold text-[#2856A5]">Start practice →</button></Panel>)}</div></div><div><h3 className="mb-2 text-sm font-extrabold">Quick access</h3><div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">{[{
-              p: "pyq",
-              t: "Previous papers",
-              d: "Year-wise archive"
-            }, {
-              p: "notes",
-              t: "Study notes",
-              d: "Bilingual revision"
-            }, {
-              p: "mistakes",
-              t: "Mistake notebook",
-              d: "Revise weak areas"
-            }, {
-              p: "performance",
-              t: "My performance report",
-              d: "Scores, accuracy & weak topics"
-            }].map(x => <button key={x.p} onClick={() => setPage(x.p)} className="rounded-xl border border-[#DCE3EE] bg-white p-3 text-left transition hover:border-blue-300 hover:shadow-sm"><div className="text-sm font-extrabold text-slate-900">{x.t}</div><div className="mt-1 text-xs text-slate-500">{x.d}</div></button>)}</div></div></div>
-  <Panel className="p-2.5 sm:p-3"><h3 className="text-sm font-extrabold">Today's study plan</h3><p className="mt-1 text-xs text-slate-500">A suggested 90-minute routine.</p><div className="mt-3 space-y-3">{[{
-            t: "General Knowledge",
-            d: "Polity and Karnataka GK",
-            m: "30 min",
-            v: "100%"
-          }, {
-            t: "Kannada & English",
-            d: "Grammar and comprehension",
-            m: "25 min",
-            v: "0%"
-          }, {
-            t: "Computer Knowledge",
-            d: "Basics and applications",
-            m: "20 min",
-            v: "0%"
-          }, {
-            t: "Quick revision",
-            d: "Revisit incorrect answers",
-            m: "15 min",
-            v: "0%"
-          }].map((x, i) => <div key={x.t} className="flex gap-3"><div className={cls("flex h-7 w-7 items-center justify-center rounded-full text-[10px] font-extrabold", i === 0 ? "bg-emerald-100 text-emerald-700" : "bg-slate-100 text-slate-500")}>{i === 0 ? "✓" : i + 1}</div><div className="flex-1"><div className="flex justify-between gap-2 text-sm font-bold text-slate-800"><span>{x.t}</span><span className="text-xs text-slate-400">{x.m}</span></div><p className="mt-0.5 text-[10px] text-slate-500">{x.d}</p><div className="mt-1 h-1 rounded-full bg-slate-100"><div className="h-1.5 rounded-full bg-emerald-500" style={{
-                  width: x.v
-                }} /></div></div></div>)}</div></Panel></div>
- </div>;
+      }].map(x => <Panel key={x.t} className="min-w-0 p-2.5 sm:p-3">
+        <div className="flex items-center justify-between gap-1 text-[11px] font-bold text-slate-500 sm:text-xs"><span className="truncate">{x.t}</span><span className="shrink-0 text-base font-bold text-[#2856A5]">{x.ic}</span></div>
+        <div className="mt-0.5 text-lg font-black leading-tight text-slate-900 sm:text-xl">{x.n}</div>
+        <div className="mt-0.5 text-[10px] text-slate-400 sm:text-[11px]">{x.s}</div>
+      </Panel>)}
+    </div>
+
+    <section>
+      <div className="mb-1.5 flex items-center justify-between">
+        <h3 className="text-sm font-extrabold text-slate-900">Quick access</h3>
+      </div>
+      <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-4 sm:gap-2">
+        {[{
+          p: "pyq",
+          t: "Previous papers",
+          d: "Year-wise archive"
+        }, {
+          p: "notes",
+          t: "Study notes",
+          d: "Bilingual revision"
+        }, {
+          p: "mistakes",
+          t: "Mistake notebook",
+          d: "Revise weak areas"
+        }, {
+          p: "performance",
+          t: "My performance report",
+          d: "Scores, accuracy & weak topics"
+        }].map(x => <button key={x.p} onClick={() => setPage(x.p)} className="rounded-xl border border-[#DCE3EE] bg-white p-2.5 text-left transition hover:border-blue-300 hover:shadow-sm sm:p-3">
+          <div className="text-xs font-extrabold text-slate-900 sm:text-sm">{x.t}</div>
+          <div className="mt-0.5 text-[10px] text-slate-500 sm:text-xs">{x.d}</div>
+        </button>)}
+      </div>
+    </section>
+  </div>;
+
   const pyq = () => {
     const filteredPapers = previousPapers.filter(item =>
       (previousPaperFilter === "ALL" || item.exam === previousPaperFilter) &&
