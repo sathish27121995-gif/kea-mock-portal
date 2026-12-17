@@ -1019,7 +1019,7 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
         delete next[questionId];
         return next;
       });
-      setNote("Great work! This mistake is cleared after two consecutive correct answers.");
+      setNote("Correct! This mistake has been cleared from the pending notebook.");
     } else {
       setMistakeFeedback(current => ({ ...current, [questionId]: feedback }));
       setMistakeItems(items => items.map(item =>
@@ -1765,7 +1765,7 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="min-w-0">
           <h2 className="text-lg font-black text-slate-900 sm:text-xl">My Mistakes Notebook</h2>
-          <p className="mt-0.5 text-xs text-slate-600 sm:text-sm">{userRole === "admin" ? "Review a student's saved incorrect answers and learning progress." : "Revisit every question answered incorrectly. Clear a mistake with two consecutive correct answers."}</p>
+          <p className="mt-0.5 text-xs text-slate-600 sm:text-sm">{userRole === "admin" ? "Review a student's saved incorrect answers and learning progress." : "Revisit every question answered incorrectly. One correct answer clears a mistake from your pending list."}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {userRole === "admin" && <label className="text-[10px] font-extrabold text-slate-500">STUDENT REPORT
@@ -1781,7 +1781,7 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
       <div className="grid grid-cols-3 gap-2">
         <Panel className="p-2.5"><div className="text-lg font-black text-[#173B76]">{pendingCount}</div><div className="text-[10px] font-bold text-slate-600">To revise</div></Panel>
         <Panel className="p-2.5"><div className="text-lg font-black text-[#173B76]">{mistakeItems.reduce((sum, item) => sum + item.wrong_count, 0)}</div><div className="text-[10px] font-bold text-slate-600">Wrong attempts</div></Panel>
-        <Panel className="p-2.5"><div className="text-lg font-black text-[#173B76]">{mistakeItems.filter(item => item.correct_streak === 1).length}</div><div className="text-[10px] font-bold text-slate-600">One correct away</div></Panel>
+        <Panel className="p-2.5"><div className="text-lg font-black text-[#173B76]">1</div><div className="text-[10px] font-bold text-slate-600">Correct to clear</div></Panel>
       </div>
       {(mistakeProfileError || mistakeError) && <div role="alert" className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-700">{mistakeProfileError || mistakeError}</div>}
       {mistakeLoading ? <Panel className="p-5 text-center text-sm text-slate-600">Loading saved mistakes…</Panel>
@@ -1810,7 +1810,7 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
                 </div>
                 <div className="flex shrink-0 items-center gap-2 text-xs font-bold text-slate-600">
                   <span>{item.wrong_count} wrong</span>
-                  <span className={cls("rounded-full px-2 py-1", item.correct_streak === 1 ? "bg-amber-100 text-amber-800" : "bg-slate-200 text-slate-700")}>{item.correct_streak}/2 correct</span>
+                  <span className="rounded-full bg-amber-100 px-2 py-1 text-amber-800">Needs review</span>
                 </div>
               </div>
               <div className="p-3 sm:p-4">
@@ -1847,8 +1847,8 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
                 {feedback && <div className={cls("mt-3 rounded-lg border p-3", feedback.is_correct ? "border-emerald-200 bg-emerald-50" : "border-rose-200 bg-rose-50")}>
                   <div className={cls("text-sm font-extrabold", feedback.is_correct ? "text-emerald-800" : "text-rose-800")}>
                     {feedback.is_correct
-                      ? (feedback.resolved ? "Correct — mistake cleared!" : "Correct — one more consecutive correct answer to clear this mistake.")
-                      : "Not correct — your consecutive-correct streak has reset."}
+                      ? "Correct — mistake cleared!"
+                      : "Incorrect — this question remains in your mistake notebook. Try again."}
                   </div>
                   {!feedback.is_correct && <div className="mt-1 text-sm text-slate-800"><b>Correct answer:</b> {String.fromCharCode(65 + feedback.correct_option)}. {correctOptionText}</div>}
                   {explanation && <div className="mt-1 whitespace-normal break-words text-sm leading-6 text-slate-700">{explanation}</div>}
@@ -1878,7 +1878,7 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
             </Panel>;
           })}
         </div>}
-      <p className="text-[11px] text-slate-500">A mistake is removed only after two correct answers in a row. A later wrong answer in a new test adds it back.</p>
+      <p className="text-[11px] text-slate-500">A mistake disappears after one correct answer in this notebook. A later wrong answer in a new test adds it back.</p>
     </div>;
   };
     const performance = () => {
