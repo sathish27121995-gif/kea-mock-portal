@@ -86,6 +86,74 @@ function Panel({
 }
 type BankSubject = { id: string; paper: string; slug: string; name: { en?: string; kn?: string }; sort_order: number; active: boolean };
 type BankTopic = { id: string; subject_id: string; slug: string; name: { en?: string; kn?: string }; sort_order: number; active: boolean };
+type PreviousPaper = {
+  id: string;
+  title: { en?: string; kn?: string };
+  description: { en?: string; kn?: string };
+  exam: "FDA" | "SDA" | "BOTH";
+  paper: "paper1" | "paper2" | "kannada_qualifying";
+  file_url: string;
+  material_type: string;
+  created_at: string;
+  signed_url?: string;
+};
+type PreviousPaperMeta = {
+  exam: "FDA" | "SDA" | "BOTH";
+  paper: "paper1" | "paper2";
+  year: number;
+  title: string;
+  session: string;
+};
+const previousPaperCatalogue: Record<string, PreviousPaperMeta> = {
+  "LearnWithAnil-Karnataka-Legislative-Council-Assistant-Junior-Assistant-2025-General-Knowledge-Question-Paper.pdf": {
+    exam: "BOTH", paper: "paper1", year: 2025, session: "Karnataka Legislative Council Assistant / Junior Assistant",
+    title: "Karnataka Legislative Council Assistant / Junior Assistant 2025 · Paper 1 (General Knowledge)"
+  },
+  "LearnWithAnil-Karnataka-Legislative-Council-Assistant-Junior-Assistant-2025-Kannada-English-Computer-Question-Paper.pdf": {
+    exam: "BOTH", paper: "paper2", year: 2025, session: "Karnataka Legislative Council Assistant / Junior Assistant",
+    title: "Karnataka Legislative Council Assistant / Junior Assistant 2025 · Paper 2 (Kannada, English & Computer)"
+  },
+  "LearnWithAnil-KEA-FDA-2026-General-Knowledge-Question-Paper.pdf": {
+    exam: "FDA", paper: "paper1", year: 2026, session: "KEA FDA RPC · January 2026",
+    title: "KEA FDA 2026 · Paper 1 (General Knowledge)"
+  },
+  "LearnWithAnil-KEA-FDA-2026-Kannada-English-Computer-Question-Paper.pdf": {
+    exam: "FDA", paper: "paper2", year: 2026, session: "KEA FDA RPC · January 2026",
+    title: "KEA FDA 2026 · Paper 2 (Kannada, English & Computer)"
+  },
+  "LearnWithAnil-KEA-FDA-Kalyana-Karnataka-December-2025-General-Knowledge-Question-Paper.pdf": {
+    exam: "FDA", paper: "paper1", year: 2025, session: "Kalyana Karnataka · December 2025",
+    title: "KEA FDA Kalyana Karnataka · December 2025 · Paper 1 (General Knowledge)"
+  },
+  "LearnWithAnil-KEA-FDA-Kalyana-Karnataka-December-2025-Kannada-English-Computer-Question-Paper.pdf": {
+    exam: "FDA", paper: "paper2", year: 2025, session: "Kalyana Karnataka · December 2025",
+    title: "KEA FDA Kalyana Karnataka · December 2025 · Paper 2 (Kannada, English & Computer)"
+  },
+  "LearnWithAnil-KEA-SDA-2026-General-Knowledge-Question-Paper.pdf": {
+    exam: "SDA", paper: "paper1", year: 2026, session: "KEA SDA RPC · January 2026",
+    title: "KEA SDA 2026 · Paper 1 (General Knowledge)"
+  },
+  "LearnWithAnil-KEA-SDA-2026-Kalyana-Karnataka-General-Knowledge-Question-Paper.pdf": {
+    exam: "SDA", paper: "paper1", year: 2026, session: "Kalyana Karnataka · February 2026",
+    title: "KEA SDA Kalyana Karnataka 2026 · Paper 1 (General Knowledge)"
+  },
+  "LearnWithAnil-KEA-SDA-2026-Kalyana-Karnataka-Kannada-English-Computer-Question-Paper.pdf": {
+    exam: "SDA", paper: "paper2", year: 2026, session: "Kalyana Karnataka · February 2026",
+    title: "KEA SDA Kalyana Karnataka 2026 · Paper 2 (Kannada, English & Computer)"
+  },
+  "LearnWithAnil-KEA-SDA-2026-Kannada-English-Computer-Question-Paper.pdf": {
+    exam: "SDA", paper: "paper2", year: 2026, session: "KEA SDA RPC · January 2026",
+    title: "KEA SDA 2026 · Paper 2 (Kannada, English & Computer)"
+  },
+  "LearnWithAnil-KEA-SDA-October-2026-General-Knowledge-Question-Paper.pdf": {
+    exam: "SDA", paper: "paper1", year: 2026, session: "SDA · October 2026",
+    title: "KEA SDA October 2026 · Paper 1 (General Knowledge)"
+  },
+  "LearnWithAnil-KEA-SDA-October-2026-Kannada-English-Computer-Question-Paper.pdf": {
+    exam: "SDA", paper: "paper2", year: 2026, session: "SDA · October 2026",
+    title: "KEA SDA October 2026 · Paper 2 (Kannada, English & Computer)"
+  }
+};
 type PublishedMockTest = { id: string; title: { en?: string; kn?: string }; exam: string; paper: string; duration_minutes: number; total_questions: number; negative_mark: number };
 type BankQuestion = {
   id: string;
@@ -158,6 +226,12 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
   const [bankSubjects, setBankSubjects] = useState<BankSubject[]>([]);
   const [bankTopics, setBankTopics] = useState<BankTopic[]>([]);
   const [bankQuestions, setBankQuestions] = useState<BankQuestion[]>([]);
+  const [previousPapers, setPreviousPapers] = useState<PreviousPaper[]>([]);
+  const [previousPaperFiles, setPreviousPaperFiles] = useState<File[]>([]);
+  const [previousPaperFilter, setPreviousPaperFilter] = useState<"ALL" | "FDA" | "SDA" | "BOTH">("ALL");
+  const [previousPaperTypeFilter, setPreviousPaperTypeFilter] = useState<"ALL" | "paper1" | "paper2">("ALL");
+  const [paperUploadBusy, setPaperUploadBusy] = useState(false);
+  const [paperUploadMessage, setPaperUploadMessage] = useState("");
   const [publishedMockTests, setPublishedMockTests] = useState<PublishedMockTest[]>([]);
   const [selectedFullMockId, setSelectedFullMockId] = useState("");
   const [bankLoading, setBankLoading] = useState(true);
@@ -171,11 +245,12 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
   const loadBank = async () => {
     setBankLoading(true);
     setBankError("");
-    const [subjectResult, topicResult, questionResult, mockTestResult] = await Promise.all([
+    const [subjectResult, topicResult, questionResult, mockTestResult, papersResult] = await Promise.all([
       supabaseClient.from("subjects").select("id, paper, slug, name, sort_order, active").eq("active", true).order("sort_order", { ascending: true }),
       supabaseClient.from("topics").select("id, subject_id, slug, name, sort_order, active").eq("active", true).order("sort_order", { ascending: true }),
       supabaseClient.from("questions").select("id, topic_id, exam, paper, subject_id, question_text, options, question_type, difficulty, source_type, source_year, source_exam, source_paper, status, created_at").order("created_at", { ascending: false }).limit(1000),
-      supabaseClient.from("mock_tests").select("id, title, exam, paper, duration_minutes, total_questions, negative_mark").eq("published", true).eq("test_type", "full_mock").eq("paper", "paper1").order("created_at", { ascending: false })
+      supabaseClient.from("mock_tests").select("id, title, exam, paper, duration_minutes, total_questions, negative_mark").eq("published", true).eq("test_type", "full_mock").eq("paper", "paper1").order("created_at", { ascending: false }),
+      supabaseClient.from("study_materials").select("id, title, description, exam, paper, file_url, material_type, created_at").eq("published", true).eq("material_type", "pdf").order("created_at", { ascending: false })
     ]);
     if (subjectResult.error || questionResult.error || mockTestResult.error) {
       setBankError(subjectResult.error?.message || questionResult.error?.message || mockTestResult.error?.message || "Could not load the question bank.");
@@ -187,6 +262,13 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
       setBankSubjects(subjects);
       setBankTopics(topics);
       setBankQuestions(questions);
+      const materials = (papersResult.data || []) as PreviousPaper[];
+      const signedMaterials = await Promise.all(materials.map(async material => {
+        if (!material.file_url) return material;
+        const { data: signedData } = await supabaseClient.storage.from("previous-papers").createSignedUrl(material.file_url, 60 * 60);
+        return { ...material, signed_url: signedData?.signedUrl };
+      }));
+      setPreviousPapers(signedMaterials);
       setPublishedMockTests(mockTests);
       setSelectedFullMockId(current => current || mockTests[0]?.id || "");
       setPicked(current => current.length ? current : subjects.filter(s => s.paper === "paper1").map(s => s.slug));
@@ -314,6 +396,60 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
   const selectedFullMock = publishedMockTests.find(test => test.id === selectedFullMockId);
   const publishedQuestionCount = bankQuestions.filter(q => q.status === "published").length;
   const draftQuestionCount = bankQuestions.filter(q => q.status === "draft").length;
+  const uploadPreviousPapers = async () => {
+    if (userRole !== "admin" || paperUploadBusy || previousPaperFiles.length === 0) return;
+    setPaperUploadBusy(true);
+    setPaperUploadMessage("");
+    let uploaded = 0;
+    const failures: string[] = [];
+    for (const file of previousPaperFiles) {
+      if (!file.name.toLowerCase().endsWith(".pdf") || (file.type && file.type !== "application/pdf")) {
+        failures.push(file.name + ": only PDF files are accepted");
+        continue;
+      }
+      const meta = previousPaperCatalogue[file.name];
+      if (!meta) {
+        failures.push(file.name + ": filename is not in the recognised 12-paper list");
+        continue;
+      }
+      const safeName = file.name.replace(/[^A-Za-z0-9._-]/g, "-");
+      const objectPath = meta.exam.toLowerCase() + "/" + meta.year + "/" + Date.now() + "-" + uploaded + "-" + safeName;
+      const { error: storageError } = await supabaseClient.storage.from("previous-papers").upload(objectPath, file, {
+        contentType: "application/pdf",
+        upsert: false
+      });
+      if (storageError) {
+        failures.push(file.name + ": " + storageError.message);
+        continue;
+      }
+      const description = {
+        en: meta.session + " · " + (meta.paper === "paper1" ? "Paper 1: General Knowledge" : "Paper 2: Kannada, English & Computer") + " · Question paper PDF"
+      };
+      const { error: rowError } = await supabaseClient.from("study_materials").insert({
+        title: { en: meta.title },
+        description,
+        exam: meta.exam,
+        paper: meta.paper,
+        file_url: objectPath,
+        material_type: "pdf",
+        published: true
+      });
+      if (rowError) {
+        await supabaseClient.storage.from("previous-papers").remove([objectPath]);
+        failures.push(file.name + ": " + rowError.message);
+        continue;
+      }
+      uploaded += 1;
+    }
+    setPaperUploadMessage(
+      uploaded + " of " + previousPaperFiles.length + " PDFs added to Previous Papers." +
+      (failures.length ? " Issues: " + failures.join(" · ") : "")
+    );
+    setPreviousPaperFiles([]);
+    await loadBank();
+    setPaperUploadBusy(false);
+  };
+
   const pyqQuestions = bankQuestions.filter(q => q.status === "published" && q.source_type === "official_pyq");
   const question = activeQuestions[idx];
   const n = activeQuestions.length;
@@ -976,15 +1112,84 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
                 }} /></div></div></div>)}</div></Panel></div>
  </div>;
   const pyq = () => {
+    const filteredPapers = previousPapers.filter(item =>
+      (previousPaperFilter === "ALL" || item.exam === previousPaperFilter) &&
+      (previousPaperTypeFilter === "ALL" || item.paper === previousPaperTypeFilter)
+    );
+    const examLabel = (value: string) => value === "FDA" ? "FDA" : value === "SDA" ? "SDA" : "FDA + SDA";
+    const paperLabel = (value: string) => value === "paper1" ? "Paper 1 · General Knowledge" : value === "paper2" ? "Paper 2 · Kannada, English & Computer" : "Kannada qualifying";
     const groups = Array.from(new Map(pyqQuestions.map(q => {
       const key = [q.source_exam || q.exam, q.source_paper || q.paper, q.source_year || "Year not set"].join(" · ");
       return [key, { key, count: pyqQuestions.filter(x => [x.source_exam || x.exam, x.source_paper || x.paper, x.source_year || "Year not set"].join(" · ") === key).length, status: q.status }] as const;
     })).values());
-    return <div className="space-y-5"><div><h2 className="text-xl font-black">Previous Year Question Papers</h2><p className="mt-1 text-sm text-slate-500">Only source-tagged PYQ records from the Academy question bank appear here.</p></div>
-      {bankLoading ? <Panel className="p-6 text-sm text-slate-500">Loading previous-year papers…</Panel> : bankError ? <Panel className="p-6 text-sm text-rose-700">{bankError}</Panel> : groups.length === 0 ? <Panel className="p-6"><h3 className="font-extrabold text-slate-900">No PYQ papers imported yet</h3><p className="mt-2 text-sm leading-6 text-slate-500">This page now reads from Supabase. Import verified previous-year questions with source_type set to official_pyq to populate it.</p></Panel> : <Panel className="overflow-hidden"><div className="grid grid-cols-[1fr_100px] bg-slate-50 px-5 py-3 text-[10px] font-extrabold uppercase text-slate-500"><span>Paper / source</span><span className="text-right">Questions</span></div>{groups.map(g => <div key={g.key} className="grid grid-cols-[1fr_100px] items-center gap-2 border-t border-slate-100 px-5 py-4"><div><div className="text-sm font-bold">{g.key}</div><div className="mt-1 text-xs text-slate-400">Imported source-tagged records · {g.status}</div></div><span className="text-right text-sm font-extrabold text-[#2856A5]">{g.count}</span></div>)}</Panel>}
+    return <div className="space-y-4">
+      <div className="flex flex-wrap items-end justify-between gap-2">
+        <div><h2 className="text-lg font-black text-slate-900 sm:text-xl">Previous Year Question Papers</h2><p className="mt-0.5 text-xs text-slate-500 sm:text-sm">Original paper PDFs grouped by exam, year, session and paper.</p></div>
+        <span className="rounded-full bg-blue-50 px-3 py-1.5 text-[11px] font-bold text-[#2856A5]">{previousPapers.length} papers available</span>
+      </div>
+
+      {userRole === "admin" && <Panel className="border-dashed border-[#9FB5D8] bg-[#F8FAFD] p-3 sm:p-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div><h3 className="text-sm font-extrabold text-slate-900">Add previous-year PDFs</h3><p className="mt-0.5 text-[11px] text-slate-500">Select the 12 original PDF files together. Their exam and paper details are detected from the filenames.</p></div>
+          <span className="rounded-full bg-white px-2.5 py-1 text-[10px] font-bold text-slate-500">Admin upload</span>
+        </div>
+        <label className="mt-3 flex min-h-12 cursor-pointer flex-wrap items-center justify-between gap-2 rounded-lg border border-[#DCE3EE] bg-white px-3 py-2">
+          <span className="text-xs font-bold text-slate-700">Choose PDF files</span>
+          <span className="rounded-md bg-[#EAF0FB] px-3 py-1.5 text-[11px] font-extrabold text-[#2856A5]">Browse files</span>
+          <input type="file" accept="application/pdf,.pdf" multiple className="sr-only" onChange={event => setPreviousPaperFiles(Array.from(event.target.files || []))} />
+        </label>
+        {previousPaperFiles.length > 0 && <div className="mt-2 rounded-lg border border-[#E3E8F0] bg-white p-2.5">
+          <div className="mb-1.5 flex items-center justify-between text-[11px] font-bold text-slate-700"><span>{previousPaperFiles.length} files selected</span><button type="button" onClick={() => setPreviousPaperFiles([])} className="text-[#2856A5]">Clear</button></div>
+          <div className="max-h-24 space-y-1 overflow-y-auto">{previousPaperFiles.map(file => <div key={file.name} className="flex items-center justify-between gap-2 text-[10px] text-slate-500"><span className="min-w-0 truncate">{file.name}</span><span className="shrink-0">{(file.size / 1024 / 1024).toFixed(1)} MB</span></div>)}</div>
+        </div>}
+        <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
+          <p className="text-[10px] text-slate-500">Private storage · only signed-in students and admins can read the papers.</p>
+          <Btn disabled={paperUploadBusy || previousPaperFiles.length === 0} onClick={() => void uploadPreviousPapers()}>{paperUploadBusy ? "Uploading PDFs…" : "Upload selected papers →"}</Btn>
+        </div>
+        {paperUploadMessage && <p className="mt-2 rounded-lg bg-emerald-50 p-2.5 text-xs font-semibold text-emerald-800">{paperUploadMessage}</p>}
+      </Panel>}
+
+      <Panel className="p-3 sm:p-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap gap-1.5">
+            {(["ALL", "FDA", "SDA", "BOTH"] as const).map(value => <button key={value} type="button" onClick={() => setPreviousPaperFilter(value)} className={cls("rounded-full border px-3 py-1.5 text-[11px] font-bold", previousPaperFilter === value ? "border-[#2856A5] bg-[#2856A5] text-white" : "border-[#DCE3EE] bg-white text-slate-600")}>{value === "ALL" ? "All exams" : value === "BOTH" ? "FDA + SDA" : value}</button>)}
+          </div>
+          <div className="flex flex-wrap gap-1.5">
+            {([{value:"ALL",label:"All papers"},{value:"paper1",label:"Paper 1"},{value:"paper2",label:"Paper 2"}] as const).map(option => <button key={option.value} type="button" onClick={() => setPreviousPaperTypeFilter(option.value)} className={cls("rounded-full border px-3 py-1.5 text-[11px] font-bold", previousPaperTypeFilter === option.value ? "border-[#2856A5] bg-[#EAF0FB] text-[#214FC0]" : "border-[#DCE3EE] bg-white text-slate-600")}>{option.label}</button>)}
+          </div>
+        </div>
+      </Panel>
+
+      {bankLoading ? <Panel className="p-5 text-sm text-slate-500">Loading paper library…</Panel> : <div className="grid gap-2.5 md:grid-cols-2">
+        {filteredPapers.map(item => <Panel key={item.id} className="flex min-w-0 flex-col gap-2.5 border-[#DCE3EE] p-3 sm:p-3.5">
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span className="rounded-full bg-[#E2ECFC] px-2.5 py-1 text-[10px] font-extrabold text-[#214FC0]">{examLabel(item.exam)}</span>
+            <span className="rounded-full bg-[#EDF1F7] px-2.5 py-1 text-[10px] font-bold text-[#59677F]">{paperLabel(item.paper)}</span>
+          </div>
+          <div className="min-w-0 flex-1">
+            <h3 className="text-sm font-extrabold leading-5 text-slate-900">{item.title.en || item.title.kn || "Previous year question paper"}</h3>
+            <p className="mt-1 text-[11px] leading-4 text-slate-500">{item.description.en || "Previous-year question paper PDF"}</p>
+          </div>
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-2">
+            <span className="text-[10px] text-slate-400">PDF · {new Date(item.created_at).toLocaleDateString("en-IN")}</span>
+            {item.signed_url
+              ? <a href={item.signed_url} target="_blank" rel="noreferrer" className="rounded-lg bg-[#2856A5] px-3 py-1.5 text-[11px] font-extrabold text-white hover:bg-[#204887]">Open paper ↗</a>
+              : <span className="text-[10px] font-semibold text-rose-600">Link unavailable · refresh</span>}
+          </div>
+        </Panel>)}
+        {filteredPapers.length === 0 && <Panel className="col-span-full p-5">
+          <h3 className="text-sm font-extrabold text-slate-900">No PDFs uploaded yet</h3>
+          <p className="mt-1 text-xs leading-5 text-slate-500">{userRole === "admin" ? "Use the upload panel above to add the 12 papers. Once uploaded, they will appear here for students." : "The admin has not uploaded the previous-year paper PDFs yet."}</p>
+        </Panel>}
+      </div>}
+
+      {groups.length > 0 && <Panel className="overflow-hidden">
+        <div className="border-b border-slate-100 bg-slate-50 px-4 py-2.5"><h3 className="text-xs font-extrabold text-slate-800">Interactive PYQ question bank</h3><p className="mt-0.5 text-[10px] text-slate-500">Structured questions imported separately from paper PDFs.</p></div>
+        {groups.map(g => <div key={g.key} className="grid grid-cols-[minmax(0,1fr)_70px] items-center gap-2 border-t border-slate-100 px-4 py-2.5 first:border-t-0"><div className="text-xs font-bold text-slate-700">{g.key}</div><span className="text-right text-xs font-extrabold text-[#2856A5]">{g.count} Qs</span></div>)}
+      </Panel>}
     </div>;
   };
-  const notes = () => <div className="space-y-5"><div><h2 className="text-xl font-black">Study Notes & Revision</h2><p className="mt-1 text-sm text-slate-500">{lang === "ಕನ್ನಡ" ? "ಪತ್ರಿಕೆ ಮತ್ತು ವಿಷಯದ ಪ್ರಕಾರ ಪುನರಾವರ್ತನೆ ಮಾಡಿ." : lang === "Bilingual" ? "Organise revision by paper and subject. · ಪತ್ರಿಕೆ ಮತ್ತು ವಿಷಯದ ಪ್ರಕಾರ ಪುನರಾವರ್ತನೆ ಮಾಡಿ." : "Organise revision by paper and subject."}</p></div><div className="grid gap-3 md:grid-cols-2">{[{
+    const notes = () => <div className="space-y-5"><div><h2 className="text-xl font-black">Study Notes & Revision</h2><p className="mt-1 text-sm text-slate-500">{lang === "ಕನ್ನಡ" ? "ಪತ್ರಿಕೆ ಮತ್ತು ವಿಷಯದ ಪ್ರಕಾರ ಪುನರಾವರ್ತನೆ ಮಾಡಿ." : lang === "Bilingual" ? "Organise revision by paper and subject. · ಪತ್ರಿಕೆ ಮತ್ತು ವಿಷಯದ ಪ್ರಕಾರ ಪುನರಾವರ್ತನೆ ಮಾಡಿ." : "Organise revision by paper and subject."}</p></div><div className="grid gap-3 md:grid-cols-2">{[{
         t: "Indian Constitution",
         tk: "ಭಾರತದ ಸಂವಿಧಾನ",
         d: "Preamble · Fundamental Rights · DPSP · Duties",
