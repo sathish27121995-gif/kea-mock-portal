@@ -41,6 +41,48 @@ const cls = (...a: (string | false | undefined)[]) => a.filter(Boolean).join(" "
 function splitLabeledStatements(value?: string): string[] {
   const text = (value || "").trim();
   if (!text) return [];
+
+  // Format imported matching questions with a./b./c./d. and i./ii./iii./iv.
+  // markers as separate lines instead of displaying the entire list as a paragraph.
+  const dottedMarkerRegex = /(^|[\s—–,:;])((?:iv|iii|ii|i)|[a-d])\.\s*/gi;
+  const dottedMatches: Array<{ index: number; marker: string }> = [];
+  let dottedMatch: RegExpExecArray | null;
+  while ((dottedMatch = dottedMarkerRegex.exec(text)) !== null) {
+    dottedMatches.push({
+      index: dottedMatch.index + dottedMatch[1].length,
+      marker: dottedMatch[2]
+    });
+  }
+
+  const alphabeticCount = dottedMatches.filter(item => /^[a-d]$/i.test(item.marker)).length;
+  const romanCount = dottedMatches.filter(item => /^(?:i|ii|iii|iv)$/i.test(item.marker)).length;
+
+  if (alphabeticCount >= 2 && romanCount >= 2) {
+    const lines: string[] = [];
+    const intro = text.slice(0, dottedMatches[0].index).trim();
+    if (intro) lines.push(intro);
+
+    dottedMatches.forEach((item, index) => {
+      const end = index + 1 < dottedMatches.length ? dottedMatches[index + 1].index : text.length;
+      let line = text.slice(item.index, end).trim();
+      line = line.replace(/\s*[—–]\s*$/, "").trim();
+
+      if (index === dottedMatches.length - 1) {
+        const instructionMatch = /\bChoose the correct answer from the options given below\s*:/i.exec(line);
+        if (instructionMatch && instructionMatch.index > 0) {
+          const listPart = line.slice(0, instructionMatch.index).replace(/\s*[—–]\s*$/, "").trim();
+          const instruction = line.slice(instructionMatch.index).trim();
+          if (listPart) lines.push(listPart);
+          if (instruction) lines.push(instruction);
+          return;
+        }
+      }
+      if (line) lines.push(line);
+    });
+    return lines;
+  }
+
+  // Keep the existing parenthesized (a), (b), (c), (d) behaviour.
   const regex = /\([a-d]\)/gi;
   const matches: Array<{ index: number; marker: string }> = [];
   let match: RegExpExecArray | null;
