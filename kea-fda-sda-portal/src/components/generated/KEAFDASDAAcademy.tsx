@@ -228,6 +228,11 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
   const [bankQuestions, setBankQuestions] = useState<BankQuestion[]>([]);
   const [previousPapers, setPreviousPapers] = useState<PreviousPaper[]>([]);
   const [publishedPYQTests, setPublishedPYQTests] = useState<PublishedMockTest[]>([]);
+  const [publishedMockSeriesTests, setPublishedMockSeriesTests] = useState<PublishedMockTest[]>([]);
+  const [selectedMockSeriesId, setSelectedMockSeriesId] = useState("");
+  const [mockSeriesImportFile, setMockSeriesImportFile] = useState<File | null>(null);
+  const [mockSeriesImportBusy, setMockSeriesImportBusy] = useState(false);
+  const [mockSeriesImportMessage, setMockSeriesImportMessage] = useState("");
   const [pyqImportFile, setPyqImportFile] = useState<File | null>(null);
   const [pyqImportBusy, setPyqImportBusy] = useState(false);
   const [pyqImportMessage, setPyqImportMessage] = useState("");
@@ -246,25 +251,43 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
   const [performanceAnswers, setPerformanceAnswers] = useState<PerformanceAnswer[]>([]);
   const [performanceQuestions, setPerformanceQuestions] = useState<PerformanceQuestionMeta[]>([]);
   const [importBusy, setImportBusy] = useState(false);
+  const fetchAllBankQuestions = async () => {
+    const rows: BankQuestion[] = [];
+    const pageSize = 1000;
+    for (let from = 0; from < 20000; from += pageSize) {
+      const { data, error } = await supabaseClient
+        .from("questions")
+        .select("id, topic_id, exam, paper, subject_id, question_text, options, question_type, difficulty, source_type, source_year, source_exam, source_paper, status, created_at")
+        .order("created_at", { ascending: false })
+        .range(from, from + pageSize - 1);
+      if (error) return { data: null as BankQuestion[] | null, error };
+      const batch = (data || []) as BankQuestion[];
+      rows.push(...batch);
+      if (batch.length < pageSize) break;
+    }
+    return { data: rows, error: null };
+  };
   const loadBank = async () => {
     setBankLoading(true);
     setBankError("");
-    const [subjectResult, topicResult, questionResult, mockTestResult, papersResult, pyqTestResult] = await Promise.all([
+    const [subjectResult, topicResult, mockTestResult, papersResult, pyqTestResult, mockSeriesTestResult] = await Promise.all([
       supabaseClient.from("subjects").select("id, paper, slug, name, sort_order, active").eq("active", true).order("sort_order", { ascending: true }),
       supabaseClient.from("topics").select("id, subject_id, slug, name, sort_order, active").eq("active", true).order("sort_order", { ascending: true }),
-      supabaseClient.from("questions").select("id, topic_id, exam, paper, subject_id, question_text, options, question_type, difficulty, source_type, source_year, source_exam, source_paper, status, created_at").order("created_at", { ascending: false }).limit(2000),
       supabaseClient.from("mock_tests").select("id, title, exam, paper, duration_minutes, total_questions, negative_mark").eq("published", true).eq("test_type", "full_mock").eq("paper", "paper1").order("created_at", { ascending: false }),
       supabaseClient.from("study_materials").select("id, title, description, exam, paper, file_url, material_type, created_at").eq("published", true).eq("material_type", "pdf").order("created_at", { ascending: false }),
-      supabaseClient.from("mock_tests").select("id, title, exam, paper, duration_minutes, total_questions, negative_mark").eq("published", true).eq("test_type", "pyq").order("created_at", { ascending: false })
+      supabaseClient.from("mock_tests").select("id, title, exam, paper, duration_minutes, total_questions, negative_mark").eq("published", true).eq("test_type", "pyq").order("created_at", { ascending: false }),
+      supabaseClient.from("mock_tests").select("id, title, exam, paper, duration_minutes, total_questions, negative_mark").eq("published", true).eq("test_type", "mock_series").order("created_at", { ascending: true })
     ]);
-    if (subjectResult.error || questionResult.error || mockTestResult.error || pyqTestResult.error) {
-      setBankError(subjectResult.error?.message || questionResult.error?.message || mockTestResult.error?.message || pyqTestResult.error?.message || "Could not load the question bank.");
+    const questionResult = await fetchAllBankQuestions();
+    if (subjectResult.error || questionResult.error || mockTestResult.error || pyqTestResult.error || mockSeriesTestResult.error) {
+      setBankError(subjectResult.error?.message || questionResult.error?.message || mockTestResult.error?.message || pyqTestResult.error?.message || mockSeriesTestResult.error?.message || "Could not load the question bank.");
     } else {
       const subjects = (subjectResult.data || []) as BankSubject[];
       const topics = (topicResult.data || []) as BankTopic[];
       const questions = (questionResult.data || []) as BankQuestion[];
       const mockTests = (mockTestResult.data || []) as PublishedMockTest[];
       const pyqTests = (pyqTestResult.data || []) as PublishedMockTest[];
+      const mockSeriesTests = (mockSeriesTestResult.data || []) as PublishedMockTest[];
       setBankSubjects(subjects);
       setBankTopics(topics);
       setBankQuestions(questions);
@@ -276,6 +299,8 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
       }));
       setPreviousPapers(signedMaterials);
       setPublishedPYQTests(pyqTests);
+      setPublishedMockSeriesTests(mockSeriesTests);
+      setSelectedMockSeriesId(current => current || mockSeriesTests[0]?.id || "");
       setPublishedMockTests(mockTests);
       setSelectedFullMockId(current => current || mockTests[0]?.id || "");
       setPicked(current => current.length ? current : subjects.filter(s => s.paper === "paper1").map(s => s.slug));
@@ -401,6 +426,7 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
   });
   const selectedQuestionCount = selectedQuestionRows.length;
   const selectedFullMock = publishedMockTests.find(test => test.id === selectedFullMockId);
+  const selectedMockSeries = publishedMockSeriesTests.find(test => test.id === selectedMockSeriesId);
   const publishedQuestionCount = bankQuestions.filter(q => q.status === "published").length;
   const draftQuestionCount = bankQuestions.filter(q => q.status === "draft").length;
   const uploadPreviousPapers = async () => {
@@ -489,6 +515,48 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
       setPyqImportMessage("Import failed: " + (error instanceof Error ? error.message : "Check the selected JSON bundle."));
     } finally {
       setPyqImportBusy(false);
+    }
+  };
+
+  const importInteractiveMockSeriesBundle = async () => {
+    if (userRole !== "admin" || mockSeriesImportBusy || !mockSeriesImportFile) return;
+    setMockSeriesImportBusy(true);
+    setMockSeriesImportMessage("");
+    try {
+      const bundle = JSON.parse(await mockSeriesImportFile.text()) as {
+        schema?: string;
+        papers?: Array<Record<string, unknown>>;
+      };
+      if (bundle.schema !== "vijaya_mock_series_bundle_v1" || !Array.isArray(bundle.papers) || bundle.papers.length === 0) {
+        throw new Error("This is not a recognised Vijaya mock-series bundle.");
+      }
+      const results: string[] = [];
+      let addedPapers = 0;
+      let addedQuestions = 0;
+      let alreadyPresent = 0;
+      for (const paperPayload of bundle.papers) {
+        const { data, error } = await supabaseClient.rpc("admin_import_mock_series_paper", { p_payload: paperPayload });
+        const title = String((paperPayload.title as { en?: string } | undefined)?.en || "Vijaya paper");
+        if (error) {
+          results.push("Failed: " + title + " — " + error.message);
+          continue;
+        }
+        const result = data as { imported?: number; existing?: boolean; title?: string };
+        if (result.existing) alreadyPresent += 1;
+        else {
+          addedPapers += 1;
+          addedQuestions += Number(result.imported || 0);
+        }
+        results.push((result.existing ? "Already added" : "Imported " + Number(result.imported || 0) + " questions") + ": " + (result.title || title));
+      }
+      setMockSeriesImportMessage(
+        results.join(" · ") + " · New papers: " + addedPapers + "; new questions: " + addedQuestions + "; existing papers skipped: " + alreadyPresent + "."
+      );
+      await loadBank();
+    } catch (error) {
+      setMockSeriesImportMessage("Import failed: " + (error instanceof Error ? error.message : "Check the selected JSON bundle."));
+    } finally {
+      setMockSeriesImportBusy(false);
     }
   };
 
@@ -804,6 +872,21 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
       {selectedFullMock && <div className="mt-2 flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 pt-2">
         <div className="text-[10px] leading-4 text-slate-600 sm:text-xs">{selectedFullMock.total_questions} questions · {selectedFullMock.duration_minutes} minutes · +1 / −{selectedFullMock.negative_mark} · Fixed exam order</div>
         <Btn disabled={starting || bankLoading} onClick={() => void startPublishedFullMock()}>{starting ? "Preparing…" : "Start Full Mock →"}</Btn>
+      </div>}
+    </div>}
+
+    {page === "mock" && <div className="mt-2 rounded-lg border border-[#D9E1ED] bg-white p-3">
+      <div className="grid gap-2 sm:grid-cols-[minmax(180px,1fr)_minmax(0,2fr)] sm:items-end">
+        <div><div className="text-xs font-extrabold text-slate-900">Vijaya FDA-SDA Mock Series</div><label className="mt-0.5 block text-[10px] text-slate-500" htmlFor="vijaya-mock-series">Choose Mock 1–10 · Paper 1 or Paper 2</label></div>
+        {publishedMockSeriesTests.length === 0
+          ? <p className="text-xs text-slate-500">No Vijaya mock-series papers imported yet.</p>
+          : <select id="vijaya-mock-series" value={selectedMockSeriesId} onChange={event => setSelectedMockSeriesId(event.target.value)} className="min-w-0 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-800 sm:text-sm">
+            {publishedMockSeriesTests.map(test => <option key={test.id} value={test.id}>{lang === "ಕನ್ನಡ" ? (test.title.kn || test.title.en || "Vijaya Mock") : (test.title.en || test.title.kn || "Vijaya Mock")}</option>)}
+          </select>}
+      </div>
+      {selectedMockSeries && <div className="mt-2 flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 pt-2">
+        <div className="text-[10px] leading-4 text-slate-600 sm:text-xs">{selectedMockSeries.total_questions} questions · {selectedMockSeries.duration_minutes} minutes · +1 / −{selectedMockSeries.negative_mark} · Fixed paper order</div>
+        <Btn disabled={starting || bankLoading} onClick={() => void startPublishedPYQTest(selectedMockSeries)}>{starting ? "Preparing…" : "Start Vijaya Mock →"}</Btn>
       </div>}
     </div>}
 
@@ -1261,6 +1344,23 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
           <Btn disabled={pyqImportBusy || !pyqImportFile} onClick={() => void importInteractivePYQBundle()}>{pyqImportBusy ? "Importing papers…" : "Import interactive papers →"}</Btn>
         </div>
         {pyqImportMessage && <p className="mt-2 rounded-lg bg-emerald-50 p-2.5 text-[11px] font-semibold leading-5 text-emerald-800">{pyqImportMessage}</p>}
+      </Panel>}
+
+      {userRole === "admin" && <Panel className="border-[#DCE3EE] bg-white p-3 sm:p-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div><h3 className="text-sm font-extrabold text-slate-900">Import Vijaya Mock Series 1–10</h3><p className="mt-0.5 text-[11px] text-slate-500">Load the 19 uploaded mock papers as individual interactive tests.</p></div>
+          <span className="rounded-full bg-[#EAF0FB] px-2.5 py-1 text-[10px] font-bold text-[#2856A5]">Admin only</span>
+        </div>
+        <label className="mt-3 flex min-h-11 cursor-pointer items-center justify-between gap-2 rounded-lg border border-[#DCE3EE] bg-[#F8FAFD] px-3 py-2">
+          <span className="min-w-0 truncate text-xs font-bold text-slate-700">{mockSeriesImportFile ? mockSeriesImportFile.name : "Select Vijaya_FDA_SDA_Mock_Series_Interactive_Bundle_2026.json"}</span>
+          <span className="shrink-0 rounded-md bg-[#EAF0FB] px-3 py-1.5 text-[11px] font-extrabold text-[#2856A5]">Browse JSON</span>
+          <input type="file" accept=".json,application/json" className="sr-only" onChange={event => setMockSeriesImportFile(event.target.files?.[0] || null)} />
+        </label>
+        <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
+          <p className="text-[10px] leading-4 text-slate-500">19 papers · 1,900 questions · Duplicate Mock 1 Paper 2 removed.</p>
+          <Btn disabled={mockSeriesImportBusy || !mockSeriesImportFile} onClick={() => void importInteractiveMockSeriesBundle()}>{mockSeriesImportBusy ? "Importing mock series…" : "Import Vijaya mocks →"}</Btn>
+        </div>
+        {mockSeriesImportMessage && <p className="mt-2 rounded-lg bg-emerald-50 p-2.5 text-[11px] font-semibold leading-5 text-emerald-800">{mockSeriesImportMessage}</p>}
       </Panel>}
 
       <Panel className="p-3 sm:p-4">
