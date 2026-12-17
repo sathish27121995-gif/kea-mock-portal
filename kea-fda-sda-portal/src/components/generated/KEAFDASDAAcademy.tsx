@@ -182,7 +182,6 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
   const [attemptId, setAttemptId] = useState("");
   const [answers, setAnswers] = useState<Record<string, number>>({});
   const [marked, setMarked] = useState<string[]>([]);
-  const [feedback, setFeedback] = useState<Record<string, AttemptFeedback>>({});
   const [reviewRows, setReviewRows] = useState<Record<string, AttemptReviewRow>>({});
   const [attemptResult, setAttemptResult] = useState<AttemptResult | null>(null);
   const [time, setTime] = useState(0);
@@ -337,7 +336,6 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
     setActiveQuestions(chosen);
     setAnswers({});
     setMarked([]);
-    setFeedback({});
     setReviewRows({});
     setAttemptResult(null);
     setIdx(0);
@@ -399,7 +397,6 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
     setActiveQuestions(chosen);
     setAnswers({});
     setMarked([]);
-    setFeedback({});
     setReviewRows({});
     setAttemptResult(null);
     setIdx(0);
@@ -450,7 +447,6 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
 
   const saveAnswer = async (questionId: string, optionIndex: number) => {
     if (!attemptId || submitting || done) return;
-    if (mode === "Practice" && feedback[questionId]) return;
     const { data, error } = await supabaseClient.rpc("save_academy_answer", {
       p_attempt_id: attemptId,
       p_question_id: questionId,
@@ -462,9 +458,6 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
     }
     setRuntimeError("");
     setAnswers(current => ({ ...current, [questionId]: optionIndex }));
-    if (mode === "Practice" && data.feedback) {
-      setFeedback(current => ({ ...current, [questionId]: data.feedback as AttemptFeedback }));
-    }
   };
 
   useEffect(() => {
@@ -525,7 +518,7 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
       <div className="grid grid-cols-2 gap-1">
         {["Practice", "Exam"].map(x => <button key={x} onClick={() => setMode(x)} className={cls("min-h-10 rounded-lg border px-2 py-1.5 text-center transition", mode === x ? "border-[#2856A5] bg-[#EEF4FF] text-[#214D91] shadow-sm" : "border-[#DCE3EE] bg-white text-slate-700 hover:border-blue-300")}>
           <div className="text-[11px] font-extrabold sm:text-xs">{x === "Exam" ? "◷ Exam" : "✎ Practice"}</div>
-          <div className="mt-0.5 text-[9px] font-medium text-slate-500">{x === "Exam" ? "Timed · answers at end" : "Learn with explanations"}</div>
+          <div className="mt-0.5 text-[9px] font-medium text-slate-500">{x === "Exam" ? "Timed · answers at end" : "Review after submission"}</div>
         </button>)}
       </div>
     </div>
@@ -573,7 +566,6 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
   const test = () => {
     if (!question) return <Panel className="p-4 text-sm text-slate-500">No question is loaded for this attempt.</Panel>;
     const selected = answers[question.id];
-    const answerFeedback = feedback[question.id];
     const subject = bankSubjects.find(s => s.id === question.subject_id);
     const questionNumber = idx + 1;
     const title = paper.startsWith("Paper 1")
@@ -637,16 +629,12 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
             <div className="space-y-1.5">
               {question.options.map((option, i) => {
                 const isSelected = selected === i;
-                const isCorrect = Boolean(answerFeedback && i === answerFeedback.correct_option);
-                const isWrongChoice = Boolean(answerFeedback && isSelected && !answerFeedback.is_correct);
                 return <button key={i}
-                  disabled={(mode === "Practice" && Boolean(answerFeedback)) || submitting}
+                  disabled={submitting}
                   onClick={() => void saveAnswer(question.id, i)}
                   className={cls(
                     "flex min-h-[42px] w-full items-center gap-2.5 rounded-lg border px-3 py-2 text-left transition sm:min-h-[46px]",
                     isSelected ? "border-[#214FC0] bg-[#E3ECFC]" : "border-[#CBD5E1] bg-white hover:border-blue-400",
-                    isCorrect && "border-emerald-500 bg-emerald-50",
-                    isWrongChoice && "border-rose-400 bg-rose-50"
                   )}>
                   <span className={cls(
                     "flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2 text-[11px] font-extrabold",
@@ -657,16 +645,10 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
                     {lang === "Bilingual" && <span className="mx-1 text-slate-400">/</span>}
                     {lang !== "English" && <span className={cls(lang === "Bilingual" && "block mt-1")}>{option.kn}</span>}
                   </span>
-                  {answerFeedback && isCorrect && <span className="shrink-0 text-[10px] font-bold text-emerald-700">Correct answer</span>}
                 </button>;
               })}
             </div>
 
-            {mode === "Practice" && answerFeedback && <div className={cls("mt-3 rounded-lg border p-3", answerFeedback.is_correct ? "border-emerald-200 bg-emerald-50" : "border-rose-200 bg-rose-50")}>
-              <div className="text-[11px] font-extrabold uppercase tracking-wider">{answerFeedback.is_correct ? "Correct answer" : "Review this answer"}</div>
-              {lang !== "ಕನ್ನಡ" && <p className="mt-1.5 text-xs leading-5 text-slate-700">{answerFeedback.explanation.en || "Explanation not added yet."}</p>}
-              {lang !== "English" && <p className="mt-1 text-xs leading-6 text-slate-700">{answerFeedback.explanation.kn || "ವಿವರಣೆ ಇನ್ನೂ ಸೇರಿಸಲಾಗಿಲ್ಲ."}</p>}
-            </div>}
           </Panel>
 
           {runtimeError && <p role="alert" className="rounded-lg border border-rose-200 bg-rose-50 p-2.5 text-xs text-rose-700">{runtimeError}</p>}
@@ -826,7 +808,7 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
       <Panel className="overflow-hidden">
         <div className="flex flex-col gap-4 px-5 pb-4 pt-5 sm:px-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2 className="text-xl font-black text-slate-900">Review answers</h2>
+            <div><h2 className="text-xl font-black text-slate-900">Review answers</h2><p className="mt-0.5 text-xs text-slate-500">Your selected answer, the correct answer and explanation for each question.</p></div>
             <button type="button" onClick={() => setShowReview(value => !value)} className="text-sm font-bold text-[#2856A5]">{showReview ? "Hide answers" : "Show answers"}</button>
           </div>
           {showReview && <div className="flex flex-wrap gap-2">
