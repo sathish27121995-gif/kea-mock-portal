@@ -155,6 +155,7 @@ const previousPaperCatalogue: Record<string, PreviousPaperMeta> = {
   }
 };
 type PublishedMockTest = { id: string; title: { en?: string; kn?: string }; exam: string; paper: string; duration_minutes: number; total_questions: number; negative_mark: number };
+type MockSeriesProgress = { mock_test_id: string; answered_count: number; total_questions: number; status: string; progress_percent: number };
 type BankQuestion = {
   id: string;
   topic_id: string | null;
@@ -233,6 +234,9 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
   const [publishedPYQTests, setPublishedPYQTests] = useState<PublishedMockTest[]>([]);
   const [publishedMockSeriesTests, setPublishedMockSeriesTests] = useState<PublishedMockTest[]>([]);
   const [selectedMockSeriesId, setSelectedMockSeriesId] = useState("");
+  const [mockSeriesPickerOpen, setMockSeriesPickerOpen] = useState(false);
+  const [mockSeriesProgress, setMockSeriesProgress] = useState<Record<string, MockSeriesProgress>>({});
+  const [mockSeriesProgressError, setMockSeriesProgressError] = useState("");
   const [mockSeriesImportFile, setMockSeriesImportFile] = useState<File | null>(null);
   const [mockSeriesImportBusy, setMockSeriesImportBusy] = useState(false);
   const [mockSeriesImportMessage, setMockSeriesImportMessage] = useState("");
@@ -345,6 +349,27 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
   useEffect(() => {
     void loadBank();
   }, [supabaseClient]);
+
+  useEffect(() => {
+    if (page !== "mock" || running || publishedMockSeriesTests.length === 0) return;
+    let cancelled = false;
+    const loadMockSeriesProgress = async () => {
+      setMockSeriesProgressError("");
+      const { data, error } = await supabaseClient.rpc("get_my_mock_series_progress");
+      if (cancelled) return;
+      if (error) {
+        setMockSeriesProgressError(error.message);
+        return;
+      }
+      const progressMap: Record<string, MockSeriesProgress> = {};
+      ((data || []) as MockSeriesProgress[]).forEach(row => {
+        progressMap[row.mock_test_id] = row;
+      });
+      setMockSeriesProgress(progressMap);
+    };
+    void loadMockSeriesProgress();
+    return () => { cancelled = true; };
+  }, [page, running, done, publishedMockSeriesTests, supabaseClient]);
 
   useEffect(() => {
     if (page !== "performance" || userRole !== "admin") return;
@@ -695,12 +720,9 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
       return;
     }
     const languageValue = lang === "English" ? "en" : lang === "ಕನ್ನಡ" ? "kn" : "both";
-    const { data, error } = await supabaseClient.rpc("start_academy_attempt", {
-      p_exam: selectedFullMock.exam,
-      p_paper: selectedFullMock.paper,
-      p_mode: "exam",
-      p_language: languageValue,
-      p_question_ids: chosen.map(item => item.id)
+    const { data, error } = await supabaseClient.rpc("start_published_mock_test", {
+      p_mock_test_id: selectedFullMock.id,
+      p_language: languageValue
     });
     if (error || !data) {
       setRuntimeError(error?.message || "Could not start this full mock. Please refresh and try again.");
@@ -751,12 +773,9 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
         throw new Error("This paper is incomplete: found " + chosen.length + " of " + test.total_questions + " questions. Refresh the page and try again.");
       }
       const languageValue = lang === "English" ? "en" : lang === "ಕನ್ನಡ" ? "kn" : "both";
-      const { data, error } = await supabaseClient.rpc("start_academy_attempt", {
-        p_exam: test.exam,
-        p_paper: test.paper,
-        p_mode: "exam",
-        p_language: languageValue,
-        p_question_ids: chosen.map(item => item.id)
+      const { data, error } = await supabaseClient.rpc("start_published_mock_test", {
+        p_mock_test_id: test.id,
+        p_language: languageValue
       });
       if (error || !data) throw new Error(error?.message || "Could not start this previous paper.");
       setPaper(test.paper === "paper2" ? "Paper 2 · Languages & Computer" : "Paper 1 · General Knowledge");
@@ -931,9 +950,57 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
         <div><div className="text-xs font-extrabold text-slate-900">Vijaya FDA-SDA Mock Series</div><label className="mt-0.5 block text-[10px] text-slate-500" htmlFor="vijaya-mock-series">Choose Mock 1–10 · Paper 1 or Paper 2</label></div>
         {publishedMockSeriesTests.length === 0
           ? <p className="text-xs text-slate-500">No Vijaya mock-series papers imported yet.</p>
-          : <select id="vijaya-mock-series" value={selectedMockSeriesId} onChange={event => setSelectedMockSeriesId(event.target.value)} className="min-w-0 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-800 sm:text-sm">
-            {publishedMockSeriesTests.map(test => <option key={test.id} value={test.id}>{lang === "ಕನ್ನಡ" ? (test.title.kn || test.title.en || "Vijaya Mock") : (test.title.en || test.title.kn || "Vijaya Mock")}</option>)}
-          </select>}
+          : <div className="relative min-w-0">
+            <button
+              id="vijaya-mock-series"
+              type="button"
+              aria-haspopup="listbox"
+              aria-expanded={mockSeriesPickerOpen}
+              onClick={() => setMockSeriesPickerOpen(open => !open)}
+              className="flex min-h-10 w-full items-center justify-between gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-left text-xs font-semibold text-slate-800 hover:border-blue-300 sm:text-sm"
+            >
+              <span className="min-w-0 truncate">{selectedMockSeries ? (lang === "ಕನ್ನಡ" ? (selectedMockSeries.title.kn || selectedMockSeries.title.en || "Vijaya Mock") : (selectedMockSeries.title.en || selectedMockSeries.title.kn || "Vijaya Mock")) : "Select a paper"}</span>
+              <span className="shrink-0 text-slate-400">{mockSeriesPickerOpen ? "▴" : "▾"}</span>
+            </button>
+            {mockSeriesPickerOpen && <div role="listbox" aria-labelledby="vijaya-mock-series" className="absolute left-0 right-0 top-full z-50 mt-1 max-h-64 overflow-y-auto rounded-lg border border-slate-200 bg-white p-1 shadow-xl">
+              {publishedMockSeriesTests.map(test => {
+                const progress = mockSeriesProgress[test.id];
+                const percent = progress ? Math.max(0, Math.min(100, Number(progress.progress_percent) || 0)) : 0;
+                const completed = progress?.status === "submitted" || progress?.status === "timed_out";
+                const title = lang === "ಕನ್ನಡ" ? (test.title.kn || test.title.en || "Vijaya Mock") : (test.title.en || test.title.kn || "Vijaya Mock");
+                const progressText = !progress
+                  ? "Not started"
+                  : completed
+                    ? (progress.status === "timed_out" ? "Timed out · completed" : "Completed")
+                    : percent > 0
+                      ? progress.answered_count + " / " + progress.total_questions + " answered"
+                      : "Started";
+                return <button
+                  key={test.id}
+                  type="button"
+                  role="option"
+                  aria-selected={selectedMockSeriesId === test.id}
+                  title={title}
+                  onClick={() => {
+                    setSelectedMockSeriesId(test.id);
+                    setMockSeriesPickerOpen(false);
+                  }}
+                  style={{ backgroundImage: "linear-gradient(90deg, " + (completed ? "rgba(16,185,129,0.18)" : "rgba(43,89,165,0.16)") + " 0%, " + (completed ? "rgba(16,185,129,0.18)" : "rgba(43,89,165,0.16)") + " " + percent + "%, #FFFFFF " + percent + "%, #FFFFFF 100%)" }}
+                  className={cls("mb-0.5 block w-full rounded-md border px-2.5 py-2 text-left transition last:mb-0", selectedMockSeriesId === test.id ? "border-[#2856A5] ring-1 ring-[#2856A5]/20" : "border-transparent hover:border-slate-200")}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="min-w-0 truncate text-[11px] font-bold text-slate-800 sm:text-xs">{title}</span>
+                    <span className={cls("shrink-0 text-[10px] font-extrabold", completed ? "text-emerald-700" : progress ? "text-[#2856A5]" : "text-slate-400")}>{progress ? percent + "%" : "New"}</span>
+                  </div>
+                  <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-slate-100">
+                    <div className={cls("h-full rounded-full transition-all", completed ? "bg-emerald-500" : "bg-[#2B59A5]")} style={{ width: Math.max(progress ? percent : 0, progress && percent === 0 ? 2 : 0) + "%" }} />
+                  </div>
+                  <div className="mt-0.5 text-[9px] font-medium text-slate-500">{progressText}</div>
+                </button>;
+              })}
+            </div>}
+            {mockSeriesProgressError && <p className="mt-1 text-[10px] text-rose-600">Progress unavailable: {mockSeriesProgressError}</p>}
+          </div>}
       </div>
       {selectedMockSeries && <div className="mt-2 flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 pt-2">
         <div className="text-[10px] leading-4 text-slate-600 sm:text-xs">{selectedMockSeries.total_questions} questions · {selectedMockSeries.duration_minutes} minutes · +1 / −{selectedMockSeries.negative_mark} · Fixed paper order</div>
