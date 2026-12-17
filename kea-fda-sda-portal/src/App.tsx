@@ -202,6 +202,7 @@ export default function App() {
     <KEAFDASDAAcademy
       userRole={profile.role}
       displayName={profile.display_name || session.user.email?.split("@")[0] || "Student"}
+      supabaseClient={supabase}
       onSignOut={() => supabase.auth.signOut({ scope: "local" })}
     />
   );
