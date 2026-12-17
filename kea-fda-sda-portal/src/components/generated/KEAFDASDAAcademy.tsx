@@ -1989,25 +1989,56 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
                     const isSelected = selectedOption === optionIndex;
                     const isCorrect = feedback?.correct_option === optionIndex;
                     const isWrongSelection = Boolean(feedback && !feedback.is_correct && isSelected);
+                    const optionBorder = feedback && isCorrect
+                      ? "#10B981"
+                      : isWrongSelection
+                        ? "#F87171"
+                        : isSelected
+                          ? "#2856A5"
+                          : "#94A3B8";
+                    const optionBackground = feedback && isCorrect
+                      ? "#ECFDF5"
+                      : isWrongSelection
+                        ? "#FFF1F2"
+                        : isSelected
+                          ? "#EEF4FF"
+                          : "#FFFFFF";
+                    const optionText = feedback && isCorrect
+                      ? "#065F46"
+                      : isWrongSelection
+                        ? "#9F1239"
+                        : "#111827";
+                    const letterBorder = feedback && isCorrect
+                      ? "#059669"
+                      : isWrongSelection
+                        ? "#E11D48"
+                        : isSelected
+                          ? "#2856A5"
+                          : "#64748B";
                     return <button
                       key={optionIndex}
                       type="button"
                       disabled={Boolean(feedback) || Boolean(mistakeReviewingId)}
                       onClick={() => setMistakeSelections(current => ({ ...current, [item.question_id]: optionIndex }))}
-                      className={cls(
-                        "flex w-full min-w-0 items-center gap-2.5 rounded-lg border-2 px-3 py-1.5 text-left text-sm font-medium leading-5 text-slate-950 transition",
-                        feedback && isCorrect ? "border-emerald-500 bg-emerald-50 text-emerald-900" :
-                        isWrongSelection ? "border-rose-400 bg-rose-50 text-rose-900" :
-                        isSelected ? "border-[#2856A5] bg-[#EEF4FF] text-[#214D91]" :
-                        "border-slate-400 bg-white text-slate-950 hover:border-[#2856A5] hover:bg-slate-50"
-                      )}
+                      style={{
+                        border: "2px solid " + optionBorder,
+                        borderRadius: "10px",
+                        backgroundColor: optionBackground,
+                        color: optionText,
+                        boxSizing: "border-box"
+                      }}
+                      className="flex min-h-[44px] w-full min-w-0 items-center gap-2.5 rounded-lg border-2 border-solid px-3 py-1.5 text-left text-sm font-medium leading-5 transition hover:brightness-[0.99] disabled:cursor-default"
                     >
-                      <span className={cls(
-                        "flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-2 text-xs font-extrabold",
-                        feedback && isCorrect ? "border-emerald-600 text-emerald-700" :
-                        isWrongSelection ? "border-rose-500 text-rose-700" :
-                        isSelected ? "border-[#2856A5] text-[#2856A5]" : "border-slate-500 text-slate-700"
-                      )}>{String.fromCharCode(65 + optionIndex)}</span>
+                      <span
+                        style={{
+                          border: "2px solid " + letterBorder,
+                          borderRadius: "50%",
+                          backgroundColor: "#FFFFFF",
+                          color: letterBorder,
+                          boxSizing: "border-box"
+                        }}
+                        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-2 border-solid text-xs font-extrabold"
+                      >{String.fromCharCode(65 + optionIndex)}</span>
                       <span className="min-w-0 flex-1 whitespace-normal break-words text-sm font-semibold leading-5 text-slate-950">{localized(option)}</span>
                     </button>;
                   })}
