@@ -316,6 +316,8 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
   const [paperUploadMessage, setPaperUploadMessage] = useState("");
   const [publishedMockTests, setPublishedMockTests] = useState<PublishedMockTest[]>([]);
   const [selectedFullMockId, setSelectedFullMockId] = useState("");
+  const [publishedSectionalTests, setPublishedSectionalTests] = useState<PublishedMockTest[]>([]);
+  const [selectedSectionalTestId, setSelectedSectionalTestId] = useState("");
   const [bankLoading, setBankLoading] = useState(true);
   const [bankError, setBankError] = useState("");
   const [performanceLoading, setPerformanceLoading] = useState(false);
@@ -348,17 +350,18 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
   const loadBank = async () => {
     setBankLoading(true);
     setBankError("");
-    const [subjectResult, topicResult, mockTestResult, papersResult, pyqTestResult, mockSeriesTestResult] = await Promise.all([
+    const [subjectResult, topicResult, mockTestResult, papersResult, pyqTestResult, mockSeriesTestResult, sectionalTestResult] = await Promise.all([
       supabaseClient.from("subjects").select("id, paper, slug, name, sort_order, active").eq("active", true).order("sort_order", { ascending: true }),
       supabaseClient.from("topics").select("id, subject_id, slug, name, sort_order, active").eq("active", true).order("sort_order", { ascending: true }),
       supabaseClient.from("mock_tests").select("id, title, exam, paper, duration_minutes, total_questions, negative_mark").eq("published", true).eq("test_type", "full_mock").order("created_at", { ascending: false }),
       supabaseClient.from("study_materials").select("id, title, description, exam, paper, file_url, material_type, created_at").eq("published", true).eq("material_type", "pdf").order("created_at", { ascending: false }),
       supabaseClient.from("mock_tests").select("id, title, exam, paper, duration_minutes, total_questions, negative_mark").eq("published", true).eq("test_type", "pyq").order("created_at", { ascending: false }),
-      supabaseClient.from("mock_tests").select("id, title, exam, paper, duration_minutes, total_questions, negative_mark").eq("published", true).eq("test_type", "mock_series").order("created_at", { ascending: true })
+      supabaseClient.from("mock_tests").select("id, title, exam, paper, duration_minutes, total_questions, negative_mark").eq("published", true).eq("test_type", "mock_series").order("created_at", { ascending: true }),
+      supabaseClient.from("mock_tests").select("id, title, exam, paper, duration_minutes, total_questions, negative_mark").eq("published", true).eq("test_type", "sectional").eq("paper", "paper2").order("created_at", { ascending: true })
     ]);
     const questionResult = await fetchAllBankQuestions();
-    if (subjectResult.error || questionResult.error || mockTestResult.error || pyqTestResult.error || mockSeriesTestResult.error) {
-      setBankError(subjectResult.error?.message || questionResult.error?.message || mockTestResult.error?.message || pyqTestResult.error?.message || mockSeriesTestResult.error?.message || "Could not load the question bank.");
+    if (subjectResult.error || questionResult.error || mockTestResult.error || pyqTestResult.error || mockSeriesTestResult.error || sectionalTestResult.error) {
+      setBankError(subjectResult.error?.message || questionResult.error?.message || mockTestResult.error?.message || pyqTestResult.error?.message || mockSeriesTestResult.error?.message || sectionalTestResult.error?.message || "Could not load the question bank.");
     } else {
       const subjects = (subjectResult.data || []) as BankSubject[];
       const topics = (topicResult.data || []) as BankTopic[];
@@ -366,6 +369,7 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
       const mockTests = (mockTestResult.data || []) as PublishedMockTest[];
       const pyqTests = (pyqTestResult.data || []) as PublishedMockTest[];
       const mockSeriesTests = (mockSeriesTestResult.data || []) as PublishedMockTest[];
+      const sectionalTests = (sectionalTestResult.data || []) as PublishedMockTest[];
       setBankSubjects(subjects);
       setBankTopics(topics);
       setBankQuestions(questions);
@@ -381,6 +385,8 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
       setSelectedMockSeriesId(current => current || mockSeriesTests[0]?.id || "");
       setPublishedMockTests(mockTests);
       setSelectedFullMockId(current => current || mockTests[0]?.id || "");
+      setPublishedSectionalTests(sectionalTests);
+      setSelectedSectionalTestId(current => sectionalTests.some(test => test.id === current) ? current : (sectionalTests[0]?.id || ""));
       setPicked(current => current.length ? current : subjects.filter(s => s.paper === "paper1").map(s => s.slug));
     }
     setBankLoading(false);
@@ -683,6 +689,7 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
   });
   const selectedQuestionCount = selectedQuestionRows.length;
   const selectedFullMock = publishedMockTests.find(test => test.id === selectedFullMockId);
+  const selectedSectionalTest = publishedSectionalTests.find(test => test.id === selectedSectionalTestId);
   const selectedMockSeries = publishedMockSeriesTests.find(test => test.id === selectedMockSeriesId);
   const publishedQuestionCount = bankQuestions.filter(q => q.status === "published").length;
   const draftQuestionCount = bankQuestions.filter(q => q.status === "draft").length;
@@ -1155,7 +1162,7 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
         <div><div className="text-sm font-extrabold leading-5 text-slate-900">Published full-paper tests</div><label className="text-xs text-slate-500" htmlFor="published-full-mock">Choose a complete paper</label></div>
         {publishedMockTests.length === 0
           ? <p className="text-xs text-slate-500">No published full-paper tests are available yet.</p>
-          : <select id="published-full-mock" value={selectedFullMockId} onChange={event => setSelectedFullMockId(event.target.value)} className="min-w-0 w-full rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-sm font-bold text-slate-800">
+          : <select id="published-full-mock" value={selectedFullMockId} onChange={event => setSelectedFullMockId(event.target.value)} style={{ border: "2px solid #64748B", borderRadius: "10px", boxSizing: "border-box" }} className="min-w-0 w-full rounded-lg border-2 border-solid bg-white px-3 py-1.5 text-sm font-bold text-slate-800">
             {publishedMockTests.map(test => <option key={test.id} value={test.id}>{lang === "ಕನ್ನಡ" ? (test.title.kn || test.title.en || "Full Mock") : (test.title.en || test.title.kn || "Full Mock")}</option>)}
           </select>}
       </div>
@@ -1163,6 +1170,21 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
       {selectedFullMock && <div className="mt-1.5 flex flex-wrap items-center justify-between gap-1.5 border-t border-slate-200 pt-1.5">
         <div className="text-xs leading-5 font-medium text-slate-600">{selectedFullMock.total_questions} questions · {selectedFullMock.duration_minutes} minutes · +1 / −{selectedFullMock.negative_mark} · Fixed exam order</div>
         <button type="button" disabled={starting || bankLoading} onClick={() => void startPublishedFullMock()} className="rounded-lg bg-[#2856A5] px-3 py-2 text-xs font-extrabold text-white hover:bg-[#204887] disabled:opacity-40">{starting ? "Preparing…" : "Start Full Mock →"}</button>
+      </div>}
+    </div>}
+
+    {page === "mock" && <div className="mt-1.5 rounded-lg border border-[#D9E1ED] bg-white p-2.5">
+      <div className="grid items-center gap-1.5 sm:grid-cols-[minmax(170px,.8fr)_minmax(0,2fr)]">
+        <div><div className="text-sm font-extrabold leading-5 text-slate-900">Paper 2 subject-wise tests</div><label className="text-xs text-slate-500" htmlFor="paper2-sectional-test">Choose Kannada, English or Computer practice</label></div>
+        {publishedSectionalTests.length === 0
+          ? <p className="text-xs text-slate-500">Subject-wise tests will appear here when published.</p>
+          : <select id="paper2-sectional-test" value={selectedSectionalTestId} onChange={event => setSelectedSectionalTestId(event.target.value)} style={{ border: "2px solid #64748B", borderRadius: "10px", boxSizing: "border-box" }} className="min-w-0 w-full rounded-lg border-2 border-solid bg-white px-3 py-1.5 text-sm font-bold text-slate-800">
+            {publishedSectionalTests.map(test => <option key={test.id} value={test.id}>{lang === "ಕನ್ನಡ" ? (test.title.kn || test.title.en || "Subject Test") : (test.title.en || test.title.kn || "Subject Test")}</option>)}
+          </select>}
+      </div>
+      {selectedSectionalTest && <div className="mt-1.5 flex flex-wrap items-center justify-between gap-1.5 border-t border-slate-200 pt-1.5">
+        <div className="text-xs leading-5 font-medium text-slate-600">{selectedSectionalTest.total_questions} questions · {selectedSectionalTest.duration_minutes} minutes · +1 / −{selectedSectionalTest.negative_mark} · Subject-wise practice</div>
+        <button type="button" disabled={starting || bankLoading} onClick={() => void startPublishedPYQTest(selectedSectionalTest)} className="rounded-lg bg-[#2856A5] px-3 py-2 text-xs font-extrabold text-white hover:bg-[#204887] disabled:opacity-40">{starting ? "Preparing…" : "Start Subject Test →"}</button>
       </div>}
     </div>}
 
