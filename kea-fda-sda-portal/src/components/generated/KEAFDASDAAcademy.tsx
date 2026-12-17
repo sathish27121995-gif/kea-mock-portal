@@ -695,7 +695,7 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
       case "pyq":
         return pyq();
       case "mock":
-        return <div className="space-y-5"><div><h2 className="text-xl font-black">Mock Test Centre</h2><p className="mt-1 text-sm text-slate-500">Full-paper simulations with exam-style navigation.</p></div>{setup()}</div></div>;
+        return <div className="space-y-5"><div><h2 className="text-xl font-black">Mock Test Centre</h2><p className="mt-1 text-sm text-slate-500">Full-paper simulations with exam-style navigation.</p></div>{setup()}</div>;
       case "practice":
         return <div className="space-y-5"><div><h2 className="text-xl font-black">Subject-wise Practice</h2><p className="mt-1 text-sm text-slate-500">Choose a topic, question count and learning mode.</p></div>{setup()}</div>;
       case "notes":
