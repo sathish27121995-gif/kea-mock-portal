@@ -871,7 +871,7 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
   };
   const dash = () => <div className="space-y-3 sm:space-y-4">
   <div className="relative overflow-hidden rounded-2xl border border-[#284E8A] bg-gradient-to-r from-[#173B76] via-[#24509A] to-[#2B59A5] p-4 text-white sm:p-5"><div className="relative z-10 max-w-2xl"><span className="rounded-full border border-white/20 bg-white/10 px-3 py-1 text-[10px] font-extrabold tracking-widest">KEA FDA + SDA · PREPARATION HUB</span><h2 className="mt-2 text-2xl font-black leading-tight sm:text-3xl">Your 180+ journey starts here.</h2><p className="mt-2 max-w-xl text-sm leading-6 text-blue-100">Previous papers, topic practice, mock tests and bilingual revision — in one focused workspace. FDA-level practice first, with SDA concepts for a strong foundation.</p><div className="mt-3 flex flex-wrap gap-2"><Btn onClick={() => setPage("mock")}>Start a mock test →</Btn><Btn kind="light" onClick={() => setPage("practice")}>Practice by subject</Btn></div></div><div className="absolute -right-16 -top-20 h-72 w-72 rounded-full border-[34px] border-white/5" /></div>
-  <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">{[{
+  <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-4">{[{
         n: String(publishedQuestionCount),
         t: "Live questions",
         s: "Published bank",
@@ -891,8 +891,8 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
         t: "Target score",
         s: "Out of 200",
         ic: "↗"
-      }].map(x => <Panel key={x.t} className="p-4"><div className="flex justify-between text-xs font-bold text-slate-500"><span>{x.t}</span><span className="text-lg text-[#2856A5]">{x.ic}</span></div><div className="mt-2 text-2xl font-black text-slate-900">{x.n}</div><div className="mt-1 text-[11px] text-slate-400">{x.s}</div></Panel>)}</div>
-  <div className="grid gap-3 xl:grid-cols-[1.35fr_.9fr]"><div className="space-y-5"><div><h3 className="mb-3 text-lg font-extrabold">Continue your preparation</h3><div className="grid gap-3 md:grid-cols-2">{[{
+      }].map(x => <Panel key={x.t} className="p-3"><div className="flex justify-between text-xs font-bold text-slate-500"><span>{x.t}</span><span className="text-lg text-[#2856A5]">{x.ic}</span></div><div className="mt-1 text-xl font-black text-slate-900">{x.n}</div><div className="mt-1 text-[11px] text-slate-400">{x.s}</div></Panel>)}</div>
+  <div className="grid gap-3 xl:grid-cols-[1.35fr_.9fr]"><div className="space-y-3"><div><h3 className="mb-2 text-sm font-extrabold">Continue your preparation</h3><div className="grid gap-3 md:grid-cols-2">{[{
               t: "Indian Polity",
               d: "Constitution · Rights · Parliament",
               tag: "FDA priority"
@@ -900,7 +900,7 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
               t: "Karnataka General Knowledge",
               d: "History · Geography · Culture",
               tag: "High yield"
-            }].map(x => <Panel key={x.t} className="p-4"><span className="rounded-full bg-blue-50 px-2.5 py-1 text-[10px] font-bold text-[#2856A5]">{x.tag}</span><h4 className="mt-3 font-extrabold text-slate-900">{x.t}</h4><p className="mt-1 text-xs text-slate-500">{x.d}</p><button onClick={() => setPage("practice")} className="mt-4 text-xs font-extrabold text-[#2856A5]">Start practice →</button></Panel>)}</div></div><div><h3 className="mb-3 text-lg font-extrabold">Quick access</h3><div className="grid gap-3 sm:grid-cols-3">{[{
+            }].map(x => <Panel key={x.t} className="p-3"><span className="rounded-full bg-blue-50 px-2.5 py-1 text-[10px] font-bold text-[#2856A5]">{x.tag}</span><h4 className="mt-2 text-sm font-extrabold text-slate-900">{x.t}</h4><p className="mt-1 text-xs text-slate-500">{x.d}</p><button onClick={() => setPage("practice")} className="mt-2 text-[11px] font-extrabold text-[#2856A5]">Start practice →</button></Panel>)}</div></div><div><h3 className="mb-2 text-sm font-extrabold">Quick access</h3><div className="grid gap-3 sm:grid-cols-3">{[{
               p: "pyq",
               t: "Previous papers",
               d: "Year-wise archive"
@@ -912,8 +912,8 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
               p: "mistakes",
               t: "Mistake notebook",
               d: "Revise weak areas"
-            }].map(x => <button key={x.p} onClick={() => setPage(x.p)} className="rounded-2xl border border-slate-200 bg-white p-4 text-left transition hover:border-blue-300 hover:shadow-md"><div className="text-sm font-extrabold text-slate-900">{x.t}</div><div className="mt-1 text-xs text-slate-500">{x.d}</div></button>)}</div></div></div>
-  <Panel className="p-5"><h3 className="text-lg font-extrabold">Today's study plan</h3><p className="mt-1 text-xs text-slate-500">A suggested 90-minute routine.</p><div className="mt-5 space-y-5">{[{
+            }].map(x => <button key={x.p} onClick={() => setPage(x.p)} className="rounded-xl border border-[#DCE3EE] bg-white p-3 text-left transition hover:border-blue-300 hover:shadow-sm"><div className="text-sm font-extrabold text-slate-900">{x.t}</div><div className="mt-1 text-xs text-slate-500">{x.d}</div></button>)}</div></div></div>
+  <Panel className="p-3 sm:p-4"><h3 className="text-sm font-extrabold">Today's study plan</h3><p className="mt-1 text-xs text-slate-500">A suggested 90-minute routine.</p><div className="mt-3 space-y-3">{[{
             t: "General Knowledge",
             d: "Polity and Karnataka GK",
             m: "30 min",
@@ -933,7 +933,7 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
             d: "Revisit incorrect answers",
             m: "15 min",
             v: "0%"
-          }].map((x, i) => <div key={x.t} className="flex gap-3"><div className={cls("flex h-8 w-8 items-center justify-center rounded-full text-xs font-extrabold", i === 0 ? "bg-emerald-100 text-emerald-700" : "bg-slate-100 text-slate-500")}>{i === 0 ? "✓" : i + 1}</div><div className="flex-1"><div className="flex justify-between gap-2 text-sm font-bold text-slate-800"><span>{x.t}</span><span className="text-xs text-slate-400">{x.m}</span></div><p className="mt-1 text-xs text-slate-500">{x.d}</p><div className="mt-2 h-1.5 rounded-full bg-slate-100"><div className="h-1.5 rounded-full bg-emerald-500" style={{
+          }].map((x, i) => <div key={x.t} className="flex gap-3"><div className={cls("flex h-7 w-7 items-center justify-center rounded-full text-[10px] font-extrabold", i === 0 ? "bg-emerald-100 text-emerald-700" : "bg-slate-100 text-slate-500")}>{i === 0 ? "✓" : i + 1}</div><div className="flex-1"><div className="flex justify-between gap-2 text-sm font-bold text-slate-800"><span>{x.t}</span><span className="text-xs text-slate-400">{x.m}</span></div><p className="mt-0.5 text-[10px] text-slate-500">{x.d}</p><div className="mt-1 h-1 rounded-full bg-slate-100"><div className="h-1.5 rounded-full bg-emerald-500" style={{
                   width: x.v
                 }} /></div></div></div>)}</div></Panel></div>
  </div>;
@@ -1146,12 +1146,12 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
   };
   const title = visibleNav.find(x => x.id === page)?.label || "Dashboard";
   return <div className={cls("min-h-screen overflow-x-hidden text-slate-800", running ? "bg-[#F3F5F9]" : "bg-[#F4F7FC")}><div className={cls("mx-auto flex min-h-screen w-full max-w-[1920px]", running && "max-w-none")}>
-  {!running && <aside className="hidden h-screen w-[224px] shrink-0 flex-col overflow-y-auto border-r border-slate-200 bg-white px-3 py-4 lg:sticky lg:top-0 lg:flex"><div className="flex items-center gap-3 px-2"><div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#2856A5] text-lg font-black text-white">K</div><div><div className="text-sm font-black tracking-tight">KEA ACADEMY</div><div className="text-[10px] font-bold tracking-widest text-slate-400">FDA · SDA PREP</div></div></div><div className="mt-8 px-3 text-[10px] font-black uppercase tracking-widest text-slate-400">Learning menu</div><nav className="mt-3 space-y-1">{visibleNav.map(x => <button key={x.id} onClick={() => {
+  {!running && <aside className="hidden h-screen w-[224px] shrink-0 flex-col overflow-y-auto border-r border-slate-200 bg-white px-3 py-4 lg:sticky lg:top-0 lg:flex"><div className="flex items-center gap-3 px-2"><div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#2856A5] text-lg font-black text-white">K</div><div><div className="text-sm font-black tracking-tight">KEA ACADEMY</div><div className="text-[10px] font-bold tracking-widest text-slate-400">FDA · SDA PREP</div></div></div><div className="mt-5 px-3 text-[10px] font-black uppercase tracking-widest text-slate-400">Learning menu</div><nav className="mt-2 space-y-0.5">{visibleNav.map(x => <button key={x.id} onClick={() => {
             setPage(x.id);
             setRunning(false);
             setDone(false);
             setNote("");
-          }} className={cls("flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-bold", page === x.id ? "bg-blue-50 text-[#2856A5]" : "text-slate-500 hover:bg-slate-50")}><span className="w-6 text-center text-base">{x.icon}</span>{x.label}{x.id === "admin" && <span className="ml-auto text-[9px] text-slate-400">ADMIN</span>}</button>)}</nav><div className="mt-auto rounded-2xl bg-[#F3F6FC] p-4"><div className="text-xs font-extrabold">Your target</div><div className="mt-1 text-2xl font-black text-[#2856A5]">180+</div><p className="mt-1 text-[11px] leading-5 text-slate-500">Accuracy first. Revise mistakes and build speed.</p><div className="mt-3 h-1.5 rounded-full bg-slate-200"><div className="h-1.5 w-[12%] rounded-full bg-[#2B59A5]" /></div></div></aside>}
+          }} className={cls("flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-[13px] font-bold", page === x.id ? "bg-blue-50 text-[#2856A5]" : "text-slate-500 hover:bg-slate-50")}><span className="w-6 text-center text-base">{x.icon}</span>{x.label}{x.id === "admin" && <span className="ml-auto text-[9px] text-slate-400">ADMIN</span>}</button>)}</nav><div className="mt-auto rounded-xl border border-[#DCE3EE] bg-[#F3F6FC] p-3"><div className="text-xs font-extrabold">Your target</div><div className="mt-1 text-2xl font-black text-[#2856A5]">180+</div><p className="mt-1 text-[11px] leading-5 text-slate-500">Accuracy first. Revise mistakes and build speed.</p><div className="mt-3 h-1.5 rounded-full bg-slate-200"><div className="h-1.5 w-[12%] rounded-full bg-[#2B59A5]" /></div></div></aside>}
   <main className="min-w-0 flex-1">{!running && <header className="sticky top-0 z-20 flex h-14 items-center justify-between border-b border-slate-200 bg-white/95 px-3 py-2 backdrop-blur md:px-5"><div className="flex items-center gap-3 lg:hidden"><div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#2856A5] font-black text-white">K</div><b className="text-sm">KEA ACADEMY</b></div><div className="hidden lg:block"><div className="text-sm font-extrabold">{title}</div><div className="text-[11px] text-slate-400">Personal FDA & SDA preparation workspace</div></div><div className="flex items-center gap-2"><span className="hidden rounded-full bg-emerald-50 px-3 py-1.5 text-[10px] font-bold text-emerald-700 sm:inline-flex">● Supabase connected</span><div className="inline-flex items-center gap-1 rounded-full border border-[#D9E1ED] bg-white p-1">
   {([{ value: "English", label: "EN" }, { value: "ಕನ್ನಡ", label: "ಕನ್ನಡ" }] as const).map(option => <button key={option.value} type="button" onClick={() => setLang(option.value)} className={cls("rounded-full px-3 py-2 text-[11px] font-extrabold transition", lang === option.value ? "bg-[#214FC0] text-white" : "text-slate-500 hover:bg-slate-100")}>{option.label}</button>)}
 </div><button type="button" onClick={onSignOut} title="Sign out" aria-label="Sign out" className="flex h-9 w-9 items-center justify-center rounded-full bg-blue-100 text-xs font-black text-[#2856A5]">{displayName.slice(0, 1).toUpperCase()}</button></div></header>}
