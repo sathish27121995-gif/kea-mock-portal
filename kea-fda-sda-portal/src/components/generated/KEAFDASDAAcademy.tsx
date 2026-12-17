@@ -2208,8 +2208,8 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
           </Panel>)}
         </div>
 
-        <div className="grid grid-cols-1 items-start gap-2 lg:grid-cols-[minmax(0,1.15fr)_minmax(320px,.85fr)]">
-          <Panel className="p-2.5 sm:p-3">
+        <div className="grid grid-cols-1 items-stretch gap-2 lg:grid-cols-[minmax(0,1.15fr)_minmax(320px,.85fr)]">
+          <Panel className="flex h-full flex-col p-2.5 sm:p-3 lg:min-h-[440px]">
             <div className="flex flex-wrap items-center justify-between gap-1.5">
               <div><h3 className="text-base font-extrabold leading-5 text-slate-900">Topic accuracy heatmap</h3><p className="text-xs text-slate-600">Weakest areas first · skipped shown separately.</p></div>
               <div className="flex flex-wrap items-center gap-1.5">
@@ -2220,7 +2220,7 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
                 <span className="rounded-full bg-blue-50 px-2.5 py-1 text-[11px] font-bold text-[#2856A5]">{topicRows.length} subjects / topics</span>
               </div>
             </div>
-            {topicRows.length === 0 ? <div className="mt-2 rounded-lg border border-dashed border-[#DCE3EE] bg-slate-50 p-3 text-center text-[11px] text-slate-500">{heatmapPaper === "paper1" ? "No Paper 1 performance yet. Results will appear after you submit a Paper 1 test." : "No Paper 2 performance yet. Results will appear after you submit a Paper 2 test."}</div> : <div className="mt-1.5 max-h-[300px] space-y-1 overflow-y-auto pr-1">
+            {topicRows.length === 0 ? <div className="mt-2 rounded-lg border border-dashed border-[#DCE3EE] bg-slate-50 p-3 text-center text-[11px] text-slate-500">{heatmapPaper === "paper1" ? "No Paper 1 performance yet. Results will appear after you submit a Paper 1 test." : "No Paper 2 performance yet. Results will appear after you submit a Paper 2 test."}</div> : <div className="mt-1.5 min-h-[220px] flex-1 space-y-1 overflow-y-auto pr-1 lg:min-h-0">
               {topicRows.map(item => {
                 const attempted = item.correct + item.wrong;
                 const itemAccuracy = attempted ? item.correct / attempted * 100 : 0;
@@ -2233,14 +2233,14 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
                 </div>;
               })}
             </div>}
-            <div className="mt-1.5 flex flex-wrap gap-x-3 gap-y-1 border-t border-slate-100 pt-1.5 text-xs font-semibold text-slate-700">
+            <div className="mt-auto flex flex-wrap gap-x-3 gap-y-1 border-t border-slate-100 pt-1.5 text-xs font-semibold text-slate-700">
               <span>{heatmapAnsweredRows.length} attempted</span><span>{heatmapCorrect} correct</span><span>{heatmapWrong} wrong</span><span>{heatmapSkipped} skipped</span>
             </div>
           </Panel>
 
-          <Panel className="overflow-hidden">
-            <div className="border-b border-[#E6EAF1] px-3 py-2.5"><h3 className="text-sm font-extrabold text-slate-900">Recent test history</h3><p className="text-[11px] text-slate-500">Latest submitted sessions</p></div>
-            {performanceAttempts.length === 0 ? <div className="p-3 text-[11px] text-slate-500">No completed tests yet. Your results will appear here after submission.</div> : <div className="max-h-[320px] divide-y divide-slate-100 overflow-y-auto">
+          <Panel className="flex h-full flex-col overflow-hidden lg:min-h-[440px]">
+            <div className="shrink-0 border-b border-[#E6EAF1] px-3 py-2.5"><h3 className="text-sm font-extrabold text-slate-900">Recent test history</h3><p className="text-[11px] text-slate-500">Latest submitted sessions</p></div>
+            {performanceAttempts.length === 0 ? <div className="p-3 text-[11px] text-slate-500">No completed tests yet. Your results will appear here after submission.</div> : <div className="min-h-[220px] flex-1 divide-y divide-slate-100 overflow-y-auto lg:min-h-0">
               {performanceAttempts.slice(0, 6).map(attempt => <div key={attempt.id} className="px-3 py-2.5">
                 <div className="flex items-center justify-between gap-2"><div className="text-sm font-bold leading-5 text-slate-800">{attempt.paper === "paper1" ? "Paper 1 · General Knowledge" : "Paper 2 · Languages & Computer"}</div><div className="shrink-0 text-xs font-extrabold text-[#2856A5]">{Number(attempt.score).toFixed(2)} / {attempt.total_questions}</div></div>
                 <div className="mt-1 flex flex-wrap items-center justify-between gap-x-2 gap-y-1 text-[11px] text-slate-600"><span>{fmtDate(attempt.submitted_at)} · {attempt.mode === "exam" ? "Exam mode" : "Practice mode"} · {attempt.status === "timed_out" ? "Timed out" : "Submitted"}</span><span>{attempt.correct_count}C · {attempt.wrong_count}W · {attempt.skipped_count}S</span></div>
