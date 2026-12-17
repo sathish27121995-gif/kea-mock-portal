@@ -1748,11 +1748,16 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
         s: "English"
       }].map(x => <Panel key={x.t} className="p-5"><span className="rounded-full bg-blue-50 px-2.5 py-1 text-[10px] font-bold text-[#2856A5]">{x.s}</span>{lang !== "ಕನ್ನಡ" && <h3 className="mt-3 font-extrabold">{x.t}</h3>}{lang !== "English" && <h3 className={cls("mt-3 font-extrabold", lang === "Bilingual" && "text-slate-700")}>{x.tk}</h3>}{lang !== "ಕನ್ನಡ" && <p className="mt-1 text-sm text-slate-500">{x.d}</p>}{lang !== "English" && <p className="mt-1 text-sm text-slate-500">{x.dk}</p>}<button onClick={() => setNote(lang === "ಕನ್ನಡ" ? x.tk + " ವಿಷಯದ ಪುನರಾವರ್ತನೆ ಟಿಪ್ಪಣಿಗಳು ಸಿದ್ಧವಾಗುತ್ತಿವೆ." : "Revision section for " + x.t + " is ready for note content.")} className="mt-4 text-xs font-extrabold text-[#2856A5]">{lang === "ಕನ್ನಡ" ? "ಪುನರಾವರ್ತನೆ ಟಿಪ್ಪಣಿಗಳನ್ನು ತೆರೆಯಿರಿ →" : lang === "Bilingual" ? "Open revision notes · ಪುನರಾವರ್ತನೆ ಟಿಪ್ಪಣಿಗಳು →" : "Open revision notes →"}</button></Panel>)}</div></div>;
   const mistakes = () => {
+    const cleanText = (text?: string) => (text || "")
+      .replace(/\\r\\n?/g, "\\n")
+      .replace(/\\n+/g, " ")
+      .replace(/[ \\t]+/g, " ")
+      .trim();
     const localized = (value?: { en?: string; kn?: string }) => {
       if (!value) return "";
-      if (lang === "English") return value.en || value.kn || "";
-      if (lang === "ಕನ್ನಡ") return value.kn || value.en || "";
-      return [value.en, value.kn].filter(Boolean).join("\n");
+      if (lang === "English") return cleanText(value.en || value.kn);
+      if (lang === "ಕನ್ನಡ") return cleanText(value.kn || value.en);
+      return [cleanText(value.en), cleanText(value.kn)].filter(Boolean).join("  |  ");
     };
     const pendingCount = mistakeItems.length;
     const selectedMistakeProfile = mistakeProfiles.find(profile => profile.id === selectedMistakeUserId);
@@ -1810,7 +1815,7 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
               </div>
               <div className="p-3 sm:p-4">
                 <div className="text-[11px] font-extrabold uppercase tracking-wide text-slate-500">Question {itemIndex + 1}</div>
-                <div className="mt-1 whitespace-pre-line text-base font-semibold leading-7 text-slate-900 sm:text-lg">{localized(item.question_text)}</div>
+                <div className="mt-1 whitespace-normal break-words text-base font-semibold leading-7 text-slate-900 sm:text-lg">{localized(item.question_text)}</div>
                 <div className="mt-3 grid grid-cols-1 gap-2">
                   {options.map((option, optionIndex) => {
                     const isSelected = selectedOption === optionIndex;
@@ -1822,7 +1827,7 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
                       disabled={Boolean(feedback) || Boolean(mistakeReviewingId)}
                       onClick={() => setMistakeSelections(current => ({ ...current, [item.question_id]: optionIndex }))}
                       className={cls(
-                        "flex w-full items-center gap-3 rounded-xl border-2 px-3 py-2.5 text-left text-base leading-6 transition sm:px-4 sm:py-3",
+                        "flex w-full min-w-0 items-center gap-3 rounded-xl border-2 px-3 py-2 text-left text-sm leading-6 transition sm:px-4 sm:py-2.5 sm:text-base",
                         feedback && isCorrect ? "border-emerald-500 bg-emerald-50 text-emerald-900" :
                         isWrongSelection ? "border-rose-400 bg-rose-50 text-rose-900" :
                         isSelected ? "border-[#2856A5] bg-[#EEF4FF] text-[#214D91]" :
@@ -1830,12 +1835,12 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
                       )}
                     >
                       <span className={cls(
-                        "flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-2 text-sm font-extrabold sm:h-10 sm:w-10",
+                        "flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-2 text-sm font-extrabold",
                         feedback && isCorrect ? "border-emerald-600 text-emerald-700" :
                         isWrongSelection ? "border-rose-500 text-rose-700" :
                         isSelected ? "border-[#2856A5] text-[#2856A5]" : "border-slate-500 text-slate-700"
                       )}>{String.fromCharCode(65 + optionIndex)}</span>
-                      <span className="whitespace-pre-line">{localized(option)}</span>
+                      <span className="min-w-0 flex-1 whitespace-normal break-words leading-6">{localized(option)}</span>
                     </button>;
                   })}
                 </div>
@@ -1846,7 +1851,7 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
                       : "Not correct — your consecutive-correct streak has reset."}
                   </div>
                   {!feedback.is_correct && <div className="mt-1 text-sm text-slate-800"><b>Correct answer:</b> {String.fromCharCode(65 + feedback.correct_option)}. {correctOptionText}</div>}
-                  {explanation && <div className="mt-1 whitespace-pre-line text-sm leading-6 text-slate-700">{explanation}</div>}
+                  {explanation && <div className="mt-1 whitespace-normal break-words text-sm leading-6 text-slate-700">{explanation}</div>}
                   {!feedback.resolved && <button type="button" onClick={() => {
                     setMistakeFeedback(current => {
                       const next = { ...current };
