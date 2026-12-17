@@ -369,6 +369,10 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
   const [mistakeItems, setMistakeItems] = useState<MistakeItem[]>([]);
   const [mistakeLoading, setMistakeLoading] = useState(false);
   const [mistakeError, setMistakeError] = useState("");
+  const [mistakeProfiles, setMistakeProfiles] = useState<PerformanceProfile[]>([]);
+  const [mistakeProfilesLoaded, setMistakeProfilesLoaded] = useState(false);
+  const [mistakeProfileError, setMistakeProfileError] = useState("");
+  const [selectedMistakeUserId, setSelectedMistakeUserId] = useState("");
   const [mistakeSelections, setMistakeSelections] = useState<Record<string, number>>({});
   const [mistakeReviewingId, setMistakeReviewingId] = useState("");
   const [mistakeFeedback, setMistakeFeedback] = useState<Record<string, MistakeReviewFeedback>>({});
@@ -379,10 +383,27 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
     void loadBank();
   }, [supabaseClient]);
 
-  const loadMyMistakes = async () => {
+  const loadMyMistakes = async (targetUserId?: string) => {
     setMistakeLoading(true);
     setMistakeError("");
-    const { data, error } = await supabaseClient.rpc("get_my_mistakes");
+    let target = targetUserId;
+    if (userRole === "admin") {
+      target = target || selectedMistakeUserId;
+    } else {
+      const { data: authData, error: authError } = await supabaseClient.auth.getUser();
+      if (authError || !authData.user) {
+        setMistakeError(authError?.message || "Please sign in again to view your mistakes.");
+        setMistakeLoading(false);
+        return;
+      }
+      target = authData.user.id;
+    }
+    if (!target) {
+      setMistakeItems([]);
+      setMistakeLoading(false);
+      return;
+    }
+    const { data, error } = await supabaseClient.rpc("get_my_mistakes", { p_user_id: target });
     if (error) {
       setMistakeError(error.message);
       setMistakeItems([]);
@@ -395,12 +416,62 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
   };
 
   useEffect(() => {
+    if (page !== "mistakes" || userRole !== "admin") return;
+    let cancelled = false;
+    const loadStudentProfiles = async () => {
+      setMistakeProfilesLoaded(false);
+      setMistakeProfileError("");
+      const { data, error } = await supabaseClient
+        .from("profiles")
+        .select("id, display_name, role")
+        .eq("role", "student")
+        .order("display_name", { ascending: true });
+      if (cancelled) return;
+      if (error) {
+        setMistakeProfileError(error.message);
+        setMistakeProfiles([]);
+        setMistakeProfilesLoaded(true);
+        setMistakeLoading(false);
+        return;
+      }
+      const profiles = (data || []) as PerformanceProfile[];
+      setMistakeProfiles(profiles);
+      setSelectedMistakeUserId(current =>
+        profiles.some(profile => profile.id === current) ? current : (profiles[0]?.id || "")
+      );
+      setMistakeProfilesLoaded(true);
+    };
+    void loadStudentProfiles();
+    return () => { cancelled = true; };
+  }, [page, userRole, supabaseClient]);
+
+  useEffect(() => {
     if (page !== "mistakes") return;
+    if (userRole === "admin" && (!mistakeProfilesLoaded || mistakeProfileError)) return;
     let cancelled = false;
     const load = async () => {
       setMistakeLoading(true);
       setMistakeError("");
-      const { data, error } = await supabaseClient.rpc("get_my_mistakes");
+      let targetUserId = selectedMistakeUserId;
+      if (userRole !== "admin") {
+        const { data: authData, error: authError } = await supabaseClient.auth.getUser();
+        if (authError || !authData.user) {
+          if (!cancelled) {
+            setMistakeError(authError?.message || "Please sign in again to view your mistakes.");
+            setMistakeLoading(false);
+          }
+          return;
+        }
+        targetUserId = authData.user.id;
+      }
+      if (!targetUserId) {
+        if (!cancelled) {
+          setMistakeItems([]);
+          setMistakeLoading(false);
+        }
+        return;
+      }
+      const { data, error } = await supabaseClient.rpc("get_my_mistakes", { p_user_id: targetUserId });
       if (cancelled) return;
       if (error) {
         setMistakeError(error.message);
@@ -414,7 +485,7 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
     };
     void load();
     return () => { cancelled = true; };
-  }, [page, supabaseClient]);
+  }, [page, userRole, selectedMistakeUserId, mistakeProfilesLoaded, mistakeProfileError, supabaseClient]);
 
   useEffect(() => {
     if (page !== "mock" || running || publishedMockSeriesTests.length === 0) return;
@@ -927,7 +998,8 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
     setMistakeError("");
     const { data, error } = await supabaseClient.rpc("review_my_mistake", {
       p_question_id: questionId,
-      p_selected_option: selectedOption
+      p_selected_option: selectedOption,
+      p_user_id: userRole === "admin" ? selectedMistakeUserId : null
     });
     if (error || !data) {
       setMistakeError(error?.message || "Could not save this review. Please try again.");
@@ -1680,31 +1752,39 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
       if (!value) return "";
       if (lang === "English") return value.en || value.kn || "";
       if (lang === "ಕನ್ನಡ") return value.kn || value.en || "";
-      return [value.en, value.kn].filter(Boolean).join("\n");
+      return [value.en, value.kn].filter(Boolean).join("\\n");
     };
     const pendingCount = mistakeItems.length;
+    const selectedMistakeProfile = mistakeProfiles.find(profile => profile.id === selectedMistakeUserId);
     return <div className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div>
+        <div className="min-w-0">
           <h2 className="text-lg font-black text-slate-900 sm:text-xl">My Mistakes Notebook</h2>
-          <p className="mt-0.5 text-xs text-slate-500 sm:text-sm">Questions you answered incorrectly in practice and completed tests. Clear each one with two consecutive correct reviews.</p>
+          <p className="mt-0.5 text-xs text-slate-600 sm:text-sm">{userRole === "admin" ? "Review a student's saved incorrect answers and learning progress." : "Revisit every question answered incorrectly. Clear a mistake with two consecutive correct answers."}</p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          {userRole === "admin" && <label className="text-[10px] font-extrabold text-slate-500">STUDENT REPORT
+            <select value={selectedMistakeUserId} onChange={event => setSelectedMistakeUserId(event.target.value)} disabled={!mistakeProfiles.length || mistakeLoading} className="mt-1 block min-w-[175px] rounded-lg border border-[#DCE3EE] bg-white px-3 py-2 text-xs font-bold text-slate-700 disabled:opacity-60">
+              {mistakeProfiles.length === 0 ? <option value="">No student accounts</option> : mistakeProfiles.map(profile => <option key={profile.id} value={profile.id}>{profile.display_name || "Student"}</option>)}
+            </select>
+          </label>}
           <span className="rounded-lg bg-rose-50 px-3 py-2 text-xs font-extrabold text-rose-700">{pendingCount} pending</span>
-          <button type="button" onClick={() => void loadMyMistakes()} disabled={mistakeLoading} className="rounded-lg border border-[#DCE3EE] bg-white px-3 py-2 text-xs font-bold text-[#2856A5] disabled:opacity-50">{mistakeLoading ? "Refreshing…" : "↻ Refresh"}</button>
+          <button type="button" onClick={() => void loadMyMistakes()} disabled={mistakeLoading || (userRole === "admin" && !selectedMistakeUserId)} className="rounded-lg border border-[#DCE3EE] bg-white px-3 py-2 text-xs font-bold text-[#2856A5] disabled:opacity-50">{mistakeLoading ? "Refreshing…" : "↻ Refresh"}</button>
         </div>
       </div>
+      {userRole === "admin" && selectedMistakeProfile && <div className="text-xs font-semibold text-slate-500">Showing mistake report for <span className="text-slate-800">{selectedMistakeProfile.display_name}</span></div>}
       <div className="grid grid-cols-3 gap-2">
-        <Panel className="p-2.5"><div className="text-lg font-black text-[#173B76]">{pendingCount}</div><div className="text-[10px] font-bold text-slate-500">To revise</div></Panel>
-        <Panel className="p-2.5"><div className="text-lg font-black text-[#173B76]">{mistakeItems.reduce((sum, item) => sum + item.wrong_count, 0)}</div><div className="text-[10px] font-bold text-slate-500">Wrong attempts</div></Panel>
-        <Panel className="p-2.5"><div className="text-lg font-black text-[#173B76]">{mistakeItems.filter(item => item.correct_streak === 1).length}</div><div className="text-[10px] font-bold text-slate-500">One correct away</div></Panel>
+        <Panel className="p-2.5"><div className="text-lg font-black text-[#173B76]">{pendingCount}</div><div className="text-[10px] font-bold text-slate-600">To revise</div></Panel>
+        <Panel className="p-2.5"><div className="text-lg font-black text-[#173B76]">{mistakeItems.reduce((sum, item) => sum + item.wrong_count, 0)}</div><div className="text-[10px] font-bold text-slate-600">Wrong attempts</div></Panel>
+        <Panel className="p-2.5"><div className="text-lg font-black text-[#173B76]">{mistakeItems.filter(item => item.correct_streak === 1).length}</div><div className="text-[10px] font-bold text-slate-600">One correct away</div></Panel>
       </div>
-      {mistakeError && <div role="alert" className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700">{mistakeError}</div>}
-      {mistakeLoading ? <Panel className="p-5 text-center text-sm text-slate-500">Loading your saved mistakes…</Panel>
+      {(mistakeProfileError || mistakeError) && <div role="alert" className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-700">{mistakeProfileError || mistakeError}</div>}
+      {mistakeLoading ? <Panel className="p-5 text-center text-sm text-slate-600">Loading saved mistakes…</Panel>
+        : userRole === "admin" && mistakeProfiles.length === 0 ? <Panel className="p-5 text-center text-sm text-slate-600">No student accounts are available.</Panel>
         : pendingCount === 0 ? <Panel className="p-6 text-center">
-          <div className="text-2xl">✓</div>
-          <h3 className="mt-1 text-base font-extrabold text-slate-900">Your mistake notebook is clear!</h3>
-          <p className="mt-1 text-xs text-slate-500">New incorrect answers from practice and completed tests will appear here automatically.</p>
+          <div className="text-2xl text-emerald-600">✓</div>
+          <h3 className="mt-1 text-base font-extrabold text-slate-900">No pending mistakes</h3>
+          <p className="mt-1 text-sm text-slate-600">{userRole === "admin" ? "This student's notebook is clear." : "New incorrect answers from practice and completed tests will appear here automatically."}</p>
         </Panel>
         : <div className="space-y-2">
           {mistakeItems.map((item, itemIndex) => {
@@ -1718,55 +1798,55 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
             const explanation = feedback ? localized(feedback.answer_note) : "";
             return <Panel key={item.question_id} className="overflow-hidden">
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E6EAF1] bg-slate-50 px-3 py-2">
-                <div className="flex flex-wrap items-center gap-1.5">
-                  <span className="rounded bg-blue-50 px-2 py-0.5 text-[10px] font-bold text-[#2856A5]">{subjectName}</span>
-                  {topicName && <span className="text-[10px] text-slate-500">{topicName}</span>}
-                  <span className="text-[10px] text-slate-400">{paperName}</span>
+                <div className="flex min-w-0 flex-wrap items-center gap-1.5">
+                  <span className="rounded-md bg-blue-50 px-2 py-1 text-[11px] font-extrabold text-[#2856A5]">{subjectName}</span>
+                  {topicName && <span className="text-xs font-medium text-slate-600">{topicName}</span>}
+                  <span className="text-[11px] text-slate-500">{paperName}</span>
                 </div>
-                <div className="flex items-center gap-2 text-[10px] font-bold text-slate-500">
+                <div className="flex shrink-0 items-center gap-2 text-xs font-bold text-slate-600">
                   <span>{item.wrong_count} wrong</span>
-                  <span className={cls("rounded-full px-2 py-0.5", item.correct_streak === 1 ? "bg-amber-100 text-amber-800" : "bg-slate-200 text-slate-600")}>{item.correct_streak}/2 correct</span>
+                  <span className={cls("rounded-full px-2 py-1", item.correct_streak === 1 ? "bg-amber-100 text-amber-800" : "bg-slate-200 text-slate-700")}>{item.correct_streak}/2 correct</span>
                 </div>
               </div>
               <div className="p-3 sm:p-4">
-                <div className="text-[10px] font-extrabold uppercase tracking-wide text-slate-400">Question {itemIndex + 1}</div>
-                <div className="mt-1 whitespace-pre-line text-sm font-semibold leading-6 text-slate-900">{localized(item.question_text)}</div>
-                <div className="mt-3 grid gap-1.5 sm:grid-cols-2">
+                <div className="text-[11px] font-extrabold uppercase tracking-wide text-slate-500">Question {itemIndex + 1}</div>
+                <div className="mt-1 whitespace-pre-line text-base font-semibold leading-7 text-slate-900 sm:text-lg">{localized(item.question_text)}</div>
+                <div className="mt-3 grid grid-cols-1 gap-2">
                   {options.map((option, optionIndex) => {
                     const isSelected = selectedOption === optionIndex;
                     const isCorrect = feedback?.correct_option === optionIndex;
+                    const isWrongSelection = Boolean(feedback && !feedback.is_correct && isSelected);
                     return <button
                       key={optionIndex}
                       type="button"
                       disabled={Boolean(feedback) || Boolean(mistakeReviewingId)}
-                      onClick={() => {
-                        setMistakeSelections(current => ({ ...current, [item.question_id]: optionIndex }));
-                        setMistakeFeedback(current => {
-                          const next = { ...current };
-                          delete next[item.question_id];
-                          return next;
-                        });
-                      }}
+                      onClick={() => setMistakeSelections(current => ({ ...current, [item.question_id]: optionIndex }))}
                       className={cls(
-                        "flex items-start gap-2 rounded-lg border px-3 py-2 text-left text-xs leading-5 transition",
-                        feedback && isCorrect ? "border-emerald-300 bg-emerald-50 text-emerald-800" :
+                        "flex w-full items-center gap-3 rounded-xl border-2 px-3 py-2.5 text-left text-base leading-6 transition sm:px-4 sm:py-3",
+                        feedback && isCorrect ? "border-emerald-500 bg-emerald-50 text-emerald-900" :
+                        isWrongSelection ? "border-rose-400 bg-rose-50 text-rose-900" :
                         isSelected ? "border-[#2856A5] bg-[#EEF4FF] text-[#214D91]" :
-                        "border-[#DCE3EE] bg-white text-slate-700 hover:border-blue-300"
+                        "border-[#D9DEE7] bg-white text-slate-800 hover:border-[#2856A5] hover:bg-[#F8FAFF]"
                       )}
                     >
-                      <span className="shrink-0 font-extrabold">{String.fromCharCode(65 + optionIndex)}.</span>
+                      <span className={cls(
+                        "flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-2 text-sm font-extrabold sm:h-10 sm:w-10",
+                        feedback && isCorrect ? "border-emerald-600 text-emerald-700" :
+                        isWrongSelection ? "border-rose-500 text-rose-700" :
+                        isSelected ? "border-[#2856A5] text-[#2856A5]" : "border-slate-500 text-slate-700"
+                      )}>{String.fromCharCode(65 + optionIndex)}</span>
                       <span className="whitespace-pre-line">{localized(option)}</span>
                     </button>;
                   })}
                 </div>
                 {feedback && <div className={cls("mt-3 rounded-lg border p-3", feedback.is_correct ? "border-emerald-200 bg-emerald-50" : "border-rose-200 bg-rose-50")}>
-                  <div className={cls("text-xs font-extrabold", feedback.is_correct ? "text-emerald-800" : "text-rose-800")}>
+                  <div className={cls("text-sm font-extrabold", feedback.is_correct ? "text-emerald-800" : "text-rose-800")}>
                     {feedback.is_correct
                       ? (feedback.resolved ? "Correct — mistake cleared!" : "Correct — one more consecutive correct answer to clear this mistake.")
                       : "Not correct — your consecutive-correct streak has reset."}
                   </div>
-                  {!feedback.is_correct && <div className="mt-1 text-xs text-slate-700"><b>Correct answer:</b> {String.fromCharCode(65 + feedback.correct_option)}. {correctOptionText}</div>}
-                  {explanation && <div className="mt-1 whitespace-pre-line text-xs leading-5 text-slate-700">{explanation}</div>}
+                  {!feedback.is_correct && <div className="mt-1 text-sm text-slate-800"><b>Correct answer:</b> {String.fromCharCode(65 + feedback.correct_option)}. {correctOptionText}</div>}
+                  {explanation && <div className="mt-1 whitespace-pre-line text-sm leading-6 text-slate-700">{explanation}</div>}
                   {!feedback.resolved && <button type="button" onClick={() => {
                     setMistakeFeedback(current => {
                       const next = { ...current };
@@ -1778,25 +1858,25 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
                       delete next[item.question_id];
                       return next;
                     });
-                  }} className="mt-2 text-[11px] font-extrabold text-[#2856A5]">Try this question again →</button>}
+                  }} className="mt-2 text-xs font-extrabold text-[#2856A5]">Try this question again →</button>}
                 </div>}
                 <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-                  <div className="text-[10px] text-slate-500">{item.source_type}{item.source_year ? " · " + item.source_year : ""} · Wrong answer selected: {String.fromCharCode(65 + item.last_wrong_option)}</div>
+                  <div className="text-xs text-slate-600">{item.source_type}{item.source_year ? " · " + item.source_year : ""} · Earlier wrong choice: {String.fromCharCode(65 + item.last_wrong_option)}</div>
                   <button
                     type="button"
                     disabled={selectedOption === undefined || Boolean(feedback) || mistakeReviewingId === item.question_id}
                     onClick={() => void submitMistakeReview(item.question_id)}
-                    className="rounded-lg bg-[#2856A5] px-3 py-2 text-[11px] font-extrabold text-white hover:bg-[#204887] disabled:cursor-not-allowed disabled:opacity-40"
+                    className="rounded-lg bg-[#2856A5] px-4 py-2.5 text-sm font-extrabold text-white hover:bg-[#204887] disabled:cursor-not-allowed disabled:opacity-40"
                   >{mistakeReviewingId === item.question_id ? "Checking…" : "Check answer →"}</button>
                 </div>
               </div>
             </Panel>;
           })}
         </div>}
-      <p className="text-[10px] text-slate-400">A mistake is removed only after two correct answers in a row in this notebook. A later wrong answer in a new test will add it back.</p>
+      <p className="text-[11px] text-slate-500">A mistake is removed only after two correct answers in a row. A later wrong answer in a new test adds it back.</p>
     </div>;
   };
-  const performance = () => {
+    const performance = () => {
     const answeredRows = performanceAnswers.filter(answer => answer.selected_option !== null);
     const totalCorrect = answeredRows.filter(answer => answer.is_correct === true).length;
     const totalWrong = answeredRows.filter(answer => answer.is_correct === false).length;
