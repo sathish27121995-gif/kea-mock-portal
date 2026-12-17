@@ -478,46 +478,64 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
   const toggle = (s: string) => setPicked(v => v.includes(s) ? v.filter(x => x !== s) : [...v, s]);
   const setup = () => <Panel className="p-3 sm:p-4 lg:p-5">
   <div className="mb-3 flex flex-wrap items-center justify-between gap-2.5">
-    <div><h3 className="text-base font-extrabold text-slate-900 sm:text-lg">Configure your test</h3><p className="mt-0.5 text-xs text-slate-500 sm:text-sm">Select paper, language, questions and mode.</p></div>
+    <div>
+      <h3 className="text-base font-extrabold text-slate-900 sm:text-lg">Configure your test</h3>
+      <p className="mt-0.5 text-xs text-slate-500 sm:text-sm">Select paper, language, questions and mode.</p>
+    </div>
     <span className="rounded-full bg-blue-50 px-2.5 py-1 text-[10px] font-bold text-[#2856A5] sm:text-xs">FDA priority · SDA foundation</span>
   </div>
-  <div className="grid gap-3 md:grid-cols-[0.92fr_1.08fr] md:gap-4">
+
+  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(260px,1.7fr)_minmax(140px,.9fr)_minmax(150px,1fr)_minmax(205px,1.2fr)] lg:items-end lg:gap-3">
     <div className="min-w-0">
       <label className="mb-1.5 block text-[10px] font-extrabold uppercase tracking-wider text-slate-500 sm:text-[11px]">01 · Select paper</label>
-      <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2 md:grid-cols-1">
+      <div className="grid gap-1.5">
         {Object.keys(papers).map(p => <button key={p} onClick={() => {
           setPaper(p as keyof typeof papers);
           const nextPaper = p.startsWith("Paper 1") ? "paper1" : "paper2";
           setPicked(bankSubjects.filter(s => s.paper === nextPaper).map(s => s.slug));
-        }} className={cls("min-h-10 rounded-lg border px-3 py-2 text-left text-xs font-bold sm:text-sm", paper === p ? "border-[#2856A5] bg-blue-50 text-[#2856A5]" : "border-slate-200 text-slate-600 hover:border-blue-200")}>{paper === p ? "◉" : "○"}　{p}</button>)}
+        }} className={cls("flex min-h-10 w-full items-center gap-2 rounded-lg border px-3 py-2 text-left text-xs font-bold sm:text-sm", paper === p ? "border-[#2856A5] bg-[#EEF4FF] text-[#214D91] shadow-[inset_3px_0_0_#2856A5]" : "border-[#DCE3EE] bg-white text-slate-700 hover:border-blue-300")}>
+          <span className={cls("text-sm", paper === p ? "text-[#2856A5]" : "text-slate-400")}>{paper === p ? "◉" : "○"}</span>{p}
+        </button>)}
       </div>
     </div>
-    <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-2.5">
-      <div className="min-w-0">
-        <label className="mb-1.5 block text-[10px] font-extrabold uppercase tracking-wider text-slate-500 sm:text-[11px]">02 · Language</label>
-        <div className="grid grid-cols-2 gap-1 rounded-lg bg-slate-100 p-1">
-          {["English", "ಕನ್ನಡ"].map(x => <button key={x} onClick={() => setLang(x)} className={cls("rounded-md px-2 py-2 text-[11px] font-bold sm:text-xs", lang === x ? "bg-white text-[#2856A5] shadow-sm" : "text-slate-500")}>{x}</button>)}
-        </div>
+
+    <div className="min-w-0">
+      <label className="mb-1.5 block text-[10px] font-extrabold uppercase tracking-wider text-slate-500 sm:text-[11px]">02 · Language</label>
+      <div className="grid grid-cols-2 gap-1 rounded-lg border border-[#DCE3EE] bg-[#F1F4F9] p-1">
+        {["English", "ಕನ್ನಡ"].map(x => <button key={x} onClick={() => setLang(x)} className={cls("min-h-9 rounded-md px-2 py-2 text-[11px] font-bold sm:text-xs", lang === x ? "bg-white text-[#214D91] shadow-sm ring-1 ring-[#DCE3EE]" : "text-slate-600 hover:text-slate-900")}>{x}</button>)}
       </div>
-      <div className="min-w-0">
-        <label className="mb-1.5 block text-[10px] font-extrabold uppercase tracking-wider text-slate-500 sm:text-[11px]">03 · Questions</label>
-        <div className="grid grid-cols-4 gap-1">
-          {[10, 25, 50, 100].map(x => <button key={x} onClick={() => setCount(x)} className={cls("rounded-lg border py-2 text-xs font-extrabold sm:text-sm", count === x ? "border-[#2856A5] bg-[#2856A5] text-white" : "border-slate-200 text-slate-600")}>{x}</button>)}
-        </div>
+    </div>
+
+    <div className="min-w-0">
+      <label className="mb-1.5 block text-[10px] font-extrabold uppercase tracking-wider text-slate-500 sm:text-[11px]">03 · Questions</label>
+      <div className="grid grid-cols-4 gap-1 rounded-lg border border-[#DCE3EE] bg-[#F8FAFD] p-1">
+        {[10, 25, 50, 100].map(x => <button key={x} onClick={() => setCount(x)} className={cls("min-h-9 rounded-md px-1 py-2 text-[11px] font-extrabold sm:text-sm", count === x ? "bg-[#2856A5] text-white shadow-sm" : "text-slate-700 hover:bg-white hover:text-[#173B76]")}>{x}</button>)}
       </div>
-      <div className="min-w-0">
-        <label className="mb-1.5 block text-[10px] font-extrabold uppercase tracking-wider text-slate-500 sm:text-[11px]">04 · Test mode</label>
-        <div className="grid grid-cols-2 gap-1">
-          {["Practice", "Exam"].map(x => <button key={x} onClick={() => setMode(x)} className={cls("rounded-lg border px-2 py-2 text-center", mode === x ? "border-[#2856A5] bg-blue-50 text-[#2856A5]" : "border-slate-200 text-slate-600")}><div className="text-[11px] font-bold sm:text-xs">{x === "Exam" ? "◷ Exam" : "✎ Practice"}</div><div className="mt-0.5 hidden text-[9px] opacity-70 sm:block">{x === "Exam" ? "Timed · answers at end" : "Learn with explanations"}</div></button>)}
-        </div>
+    </div>
+
+    <div className="min-w-0">
+      <label className="mb-1.5 block text-[10px] font-extrabold uppercase tracking-wider text-slate-500 sm:text-[11px]">04 · Test mode</label>
+      <div className="grid grid-cols-2 gap-1">
+        {["Practice", "Exam"].map(x => <button key={x} onClick={() => setMode(x)} className={cls("min-h-10 rounded-lg border px-2 py-1.5 text-center transition", mode === x ? "border-[#2856A5] bg-[#EEF4FF] text-[#214D91] shadow-sm" : "border-[#DCE3EE] bg-white text-slate-700 hover:border-blue-300")}>
+          <div className="text-[11px] font-extrabold sm:text-xs">{x === "Exam" ? "◷ Exam" : "✎ Practice"}</div>
+          <div className="mt-0.5 text-[9px] font-medium text-slate-500">{x === "Exam" ? "Timed · answers at end" : "Learn with explanations"}</div>
+        </button>)}
       </div>
     </div>
   </div>
+
   <div className="mt-3 border-t border-slate-100 pt-3">
-    <div className="mb-2 flex items-center justify-between"><label className="text-[10px] font-extrabold uppercase tracking-wider text-slate-500 sm:text-[11px]">05 · Select subjects</label><button onClick={() => setPicked(subjectsForPaper.map(s => s.slug))} className="text-[11px] font-bold text-[#2856A5]">Select all</button></div>
-    <div className="flex flex-wrap gap-1.5">
-      {subjectsForPaper.map(s => { const label = lang === "ಕನ್ನಡ" ? (s.name.kn || s.slug) : lang === "Bilingual" ? (s.name.en || s.slug) + " · " + (s.name.kn || "") : (s.name.en || s.slug); return <button key={s.id} onClick={() => toggle(s.slug)} className={cls("rounded-md border px-2.5 py-1.5 text-[10px] font-bold leading-4 sm:text-[11px]", picked.includes(s.slug) ? "border-[#2856A5] bg-[#2B59A5] text-white" : "border-slate-200 bg-white text-slate-600")}>{picked.includes(s.slug) ? "✓ " : "＋ "}{label}</button>; })}
+    <div className="mb-2 flex items-center justify-between">
+      <label className="text-[10px] font-extrabold uppercase tracking-wider text-slate-500 sm:text-[11px]">05 · Select subjects</label>
+      <button onClick={() => setPicked(subjectsForPaper.map(s => s.slug))} className="text-[11px] font-bold text-[#2856A5] hover:underline">Select all</button>
     </div>
+    <div className="flex flex-wrap gap-1.5">
+      {subjectsForPaper.map(s => {
+        const label = lang === "ಕನ್ನಡ" ? (s.name.kn || s.slug) : lang === "Bilingual" ? (s.name.en || s.slug) + " · " + (s.name.kn || "") : (s.name.en || s.slug);
+        return <button key={s.id} onClick={() => toggle(s.slug)} className={cls("rounded-md border px-2.5 py-1.5 text-[10px] font-bold leading-4 sm:text-[11px]", picked.includes(s.slug) ? "border-[#2856A5] bg-[#2B59A5] text-white" : "border-[#DCE3EE] bg-white text-slate-700 hover:border-blue-300")}>{picked.includes(s.slug) ? "✓ " : "＋ "}{label}</button>;
+      })}
+    </div>
+
     {page === "mock" && <div className="mt-3 rounded-lg border border-[#D9E1ED] bg-[#F8FAFD] p-3">
       <div className="grid gap-2 sm:grid-cols-[minmax(180px,1fr)_minmax(0,2fr)] sm:items-end">
         <div><div className="text-xs font-extrabold text-slate-900">Published full-paper tests</div><label className="mt-0.5 block text-[10px] text-slate-500" htmlFor="published-full-mock">Choose a complete paper</label></div>
@@ -532,6 +550,7 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
         <Btn disabled={starting || bankLoading} onClick={() => void startPublishedFullMock()}>{starting ? "Preparing…" : "Start Full Mock →"}</Btn>
       </div>}
     </div>}
+
     <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-lg bg-slate-50 px-3 py-2 text-[10px] text-slate-600 sm:text-xs">
       <div className="flex flex-wrap gap-x-3 gap-y-1"><span><b className="text-slate-900">QUESTIONS</b> · {selectedQuestionCount} available</span><span><b className="text-slate-900">MARKING</b> · +1 / −0.25</span><span><b className="text-slate-900">SKIPPED</b> · 0</span></div>
       <span className="text-slate-400">{bankLoading ? "Loading…" : "Supabase live"}</span>
@@ -603,8 +622,8 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
             </div>
 
             <div className="mb-3 space-y-1.5">
-              {lang !== "ಕನ್ನಡ" && <h2 className="text-[15px] font-semibold leading-6 text-[#101B33] sm:text-base">{question.question_text.en}</h2>}
-              {lang !== "English" && <p className="text-[15px] font-semibold leading-7 text-[#101B33] sm:text-base sm:leading-7">{question.question_text.kn}</p>}
+              {lang !== "ಕನ್ನಡ" && <h2 className="text-[15px] font-extrabold leading-6 text-[#111827] sm:text-base sm:leading-7">{question.question_text.en}</h2>}
+              {lang !== "English" && <p className="text-[15px] font-extrabold leading-7 text-[#111827] sm:text-base sm:leading-8">{question.question_text.kn}</p>}
             </div>
 
             <div className="space-y-1.5">
@@ -617,15 +636,15 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
                   onClick={() => void saveAnswer(question.id, i)}
                   className={cls(
                     "flex min-h-[42px] w-full items-center gap-2.5 rounded-lg border px-3 py-2 text-left transition sm:min-h-[46px]",
-                    isSelected ? "border-[#214FC0] bg-[#E3ECFC]" : "border-[#DCE3EE] bg-white hover:border-blue-300",
+                    isSelected ? "border-[#214FC0] bg-[#E3ECFC]" : "border-[#CBD5E1] bg-white hover:border-blue-400",
                     isCorrect && "border-emerald-500 bg-emerald-50",
                     isWrongChoice && "border-rose-400 bg-rose-50"
                   )}>
                   <span className={cls(
                     "flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2 text-[11px] font-extrabold",
-                    isSelected ? "border-[#214FC0] bg-[#214FC0] text-white" : "border-[#64748B] bg-white text-[#53637D]"
+                    isSelected ? "border-[#214FC0] bg-[#214FC0] text-white" : "border-[#64748B] bg-white text-[#334155]"
                   )}>{String.fromCharCode(65 + i)}</span>
-                  <span className="min-w-0 flex-1 text-[13px] font-medium leading-5 text-[#101B33] sm:text-sm">
+                  <span className="min-w-0 flex-1 text-[13px] font-semibold leading-5 text-[#1F2937] sm:text-sm sm:font-bold sm:leading-6">
                     {lang !== "ಕನ್ನಡ" && option.en}
                     {lang === "Bilingual" && <span className="mx-1 text-slate-400">/</span>}
                     {lang !== "English" && <span className={cls(lang === "Bilingual" && "block mt-1")}>{option.kn}</span>}
