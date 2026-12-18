@@ -1434,12 +1434,6 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
                     <span className="rounded-full bg-[#E4EDFC] px-2.5 py-1 text-[10px] font-extrabold text-[#2856A5]">Available now</span>
                   </div>
                   <p className="mt-1 text-sm text-slate-600">{test.total_questions} questions · {test.duration_minutes} min · +1 / −{test.negative_mark}</p>
-                  <div className="mt-3">
-                    <div className="mb-1.5 text-xs font-extrabold text-slate-600">Sectional tests</div>
-                    <div className="flex flex-wrap gap-1.5">
-                      {subjectTests.map(section => <button key={section.id} type="button" disabled={starting || bankLoading} onClick={() => {setSelectedSectionalTestId(section.id);void startPublishedPYQTest(section);}} className="rounded-full bg-[#E7EDFC] px-3 py-1.5 text-xs font-semibold text-[#214D91] transition hover:bg-[#D6E2FA] disabled:opacity-50">{getShortPublishedTestTitle(section,"subject").split(" · ")[0]}</button>)}
-                    </div>
-                  </div>
                 </div>
               </div>
               <div className="border-t border-dashed border-slate-300 pt-3 sm:border-l sm:border-t-0 sm:pl-4 sm:pt-0">
