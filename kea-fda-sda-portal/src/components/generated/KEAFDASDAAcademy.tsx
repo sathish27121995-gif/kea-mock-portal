@@ -809,7 +809,7 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
   const paperSectionalGroups = paperSectionalTests.reduce((groups, test) => {
     const fullTitle = test.title.en || test.title.kn || "Subject";
     const subjectName = (fullTitle.split("·").slice(1).join("·").trim() || fullTitle)
-      .replace(/\\s*\\(\\d+\\s*(?:Questions?|ಪ್ರಶ್ನೆಗಳು?)\\)\\s*$/i, "")
+      .replace(/\s*\(\d+\s*(?:Questions?|ಪ್ರಶ್ನೆಗಳು?)\)\s*$/i, "")
       .trim();
     const existing = groups.find(group => group.subjectName.toLocaleLowerCase() === subjectName.toLocaleLowerCase());
     if (existing) existing.tests.push(test);
@@ -1449,7 +1449,7 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
                 {group.tests.map((test, setIndex) => {
                   const progress = getPublishedTestProgress(test);
                   const title = test.title.en || test.title.kn || ("Practice Set " + (setIndex + 1));
-                  const setNumber = title.match(/(?:Sectional(?:\\s+Test)?|Practice\\s+Set)\\s*(\\d+)/i)?.[1] || String(setIndex + 1);
+                  const setNumber = title.match(/(?:Sectional(?:\s+Test)?|Practice\s+Set)\s*(\d+)/i)?.[1] || String(setIndex + 1);
                   return <div key={test.id} className="rounded-xl border border-slate-200 bg-slate-50 p-3">
                     <div className="flex items-center justify-between gap-2">
                       <div className="min-w-0">
