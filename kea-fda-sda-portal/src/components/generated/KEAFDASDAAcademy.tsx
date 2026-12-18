@@ -756,9 +756,12 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
       && q.question_type === "single_choice";
   });
   const selectedQuestionCount = selectedQuestionRows.length;
-  const selectedFullMock = publishedMockTests.find(test => test.id === selectedFullMockId);
-  const selectedSectionalTest = publishedSectionalTests.find(test => test.id === selectedSectionalTestId);
-  const selectedMockSeries = publishedMockSeriesTests.find(test => test.id === selectedMockSeriesId);
+  const paperFullMockTests = publishedMockTests.filter(test => test.paper === paperCode);
+  const paperSectionalTests = publishedSectionalTests.filter(test => test.paper === paperCode);
+  const paperMockSeriesTests = publishedMockSeriesTests.filter(test => test.paper === paperCode);
+  const selectedFullMock = paperFullMockTests.find(test => test.id === selectedFullMockId);
+  const selectedSectionalTest = paperSectionalTests.find(test => test.id === selectedSectionalTestId);
+  const selectedMockSeries = paperMockSeriesTests.find(test => test.id === selectedMockSeriesId);
   const getPublishedTestProgress = (test: PublishedMockTest) => {
     const saved = mockSeriesProgress[test.id];
     const totalQuestions = Math.max(0, Number(test.total_questions) || 0);
@@ -770,13 +773,15 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
   };
   const getShortPublishedTestTitle = (test: PublishedMockTest, group: "full" | "subject" | "vijaya") => {
     const isKannada = lang === "ಕನ್ನಡ";
-    const fullTitle = (isKannada ? (test.title.kn || test.title.en) : (test.title.en || test.title.kn)) || "Test";
+    const fullTitle = (test.title.en || test.title.kn) || "Test";
     const englishTitle = test.title.en || fullTitle;
-    const paperTag = test.paper === "paper2" ? "P2" : "P1";
+    const paperLabel = test.paper === "paper2"
+      ? "Paper-2 (Kannada, English & Computer)"
+      : "Paper-1 (General Knowledge)";
 
     if (group === "vijaya") {
       const number = englishTitle.match(/Mock\s+(\d+)/i)?.[1] || fullTitle.match(/(\d+)/)?.[1] || "";
-      return (isKannada ? "ವಿಜಯ" : "Vijaya") + (number ? " " + number : "") + " · " + paperTag;
+      return "Mock " + (number || "Series") + " · " + paperLabel;
     }
 
     if (group === "subject") {
@@ -800,40 +805,21 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
         "ಪ್ರಚಲಿತ ವಿದ್ಯಮಾನಗಳು": "ಪ್ರಚಲಿತ"
       };
       subject = shortSubjects[subject] || subject;
-      const setNumber = (test.title.en || "").match(/Sectional(?:\\s+Test)?\\s*(\\d+)/i)?.[1]
-        || (test.title.kn || "").match(/ವಿಷಯವಾರು ಅಭ್ಯಾಸ\\s*(\\d+)/)?.[1]
-        || "";
-      return subject + (setNumber ? " · " + (isKannada ? "ಸೆಟ್ " : "Set ") + setNumber : "") + " · " + paperTag;
-    }
-
-    if (isKannada) {
-      let short = fullTitle
-        .replace(/^KEA ಅಕಾಡೆಮಿ\s*/i, "")
-        .replace(/^KEA FDA\s*/i, "FDA ")
-        .replace(/^KEA SDA\s*/i, "SDA ")
-        .replace(/ಪೂರ್ಣ ಮಾದರಿ ಪರೀಕ್ಷೆ\s*(\d+)/, "ಪೂರ್ಣ ಮಾದರಿ $1")
-        .replace(/ಅಭ್ಯಾಸ ಮಿಶ್ರ ಮಾದರಿ\s*(\d+)/, "ಅಭ್ಯಾಸ $1")
-        .replace(/ಅಭ್ಯಾಸ ಮಾದರಿ ಪರೀಕ್ಷೆ\s*(\d+)/, "ಅಭ್ಯಾಸ $1")
-        .replace(/ಕಲ್ಯಾಣ ಕರ್ನಾಟಕ/g, "KK")
-        .replace(/ಜನವರಿ/g, "Jan")
-        .replace(/ಫೆಬ್ರವರಿ/g, "Feb")
-        .replace(/\s*·\s*ಪೇಪರ್\s*[12].*$/, "")
-        .trim();
-      return short + " · " + paperTag;
+      const setNumber = (test.title.en || "").match(/Sectional(?:\\s+Test)?\\s*(\\d+)/i)?.[1] || "";
+      return subject + (setNumber ? " · Set " + setNumber : "") + " · " + paperLabel;
     }
 
     let short = englishTitle
-      .replace(/^KEA Academy\s*/i, "")
-      .replace(/^KEA FDA\s*/i, "FDA ")
-      .replace(/^KEA SDA\s*/i, "SDA ")
-      .replace(/Kalyana Karnataka/gi, "KK")
-      .replace(/January/gi, "Jan")
-      .replace(/February/gi, "Feb")
-      .replace(/October/gi, "Oct")
-      .replace(/\s*·\s*Paper\s*[12].*$/i, "")
+      .replace(/^KEA Academy\\s*/i, "")
+      .replace(/^KEA FDA\\/SDA\\s*/i, "")
+      .replace(/^KEA FDA\\s*/i, "FDA ")
+      .replace(/^KEA SDA\\s*/i, "SDA ")
+      .replace(/^Vijaya FDA-SDA\\s*/i, "")
+      .replace(/\\s*[·—-]\\s*Paper\\s*[12].*$/i, "")
       .trim();
+    short = short.replace(/^Full Mock/i, "Mock");
     short = short.replace(/^Original Practice Mock/i, "Original Mock");
-    return short + " · " + paperTag;
+    return short + " · " + paperLabel;
   };
   const publishedQuestionCount = liveQuestionCount;
   const draftQuestionCount = bankQuestions.filter(q => q.status === "draft").length;
@@ -1258,6 +1244,10 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
           setPaper(p as keyof typeof papers);
           const nextPaper = p.startsWith("Paper 1") ? "paper1" : "paper2";
           setPicked(bankSubjects.filter(s => s.paper === nextPaper).map(s => s.slug));
+          setSelectedFullMockId(publishedMockTests.find(test => test.paper === nextPaper)?.id || "");
+          setSelectedSectionalTestId(publishedSectionalTests.find(test => test.paper === nextPaper)?.id || "");
+          setSelectedMockSeriesId(publishedMockSeriesTests.find(test => test.paper === nextPaper)?.id || "");
+          setMockSeriesPickerOpen(false);
         }} style={{ border: "2px solid " + (paper === p ? "#2856A5" : "#94A3B8"), borderRadius: "10px", backgroundColor: paper === p ? "#EEF4FF" : "#FFFFFF", boxSizing: "border-box" }} className={cls("flex min-h-10 w-full items-center gap-2 rounded-lg border-2 border-solid px-3 py-2 text-left text-xs font-bold sm:text-sm", paper === p ? "border-[#2856A5] bg-[#EEF4FF] text-[#214D91] shadow-[inset_3px_0_0_#2856A5]" : "border-[#DCE3EE] bg-white text-slate-700 hover:border-blue-300")}>
           <span className={cls("text-sm", paper === p ? "text-[#2856A5]" : "text-slate-400")}>{paper === p ? "◉" : "○"}</span>{p}
         </button>)}
@@ -1305,9 +1295,9 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
       <div className="mb-1.5 text-[10px] font-extrabold uppercase tracking-wide text-slate-500">Choose test type</div>
       <div role="group" aria-label="Choose test type" className="grid grid-cols-3 gap-1.5 rounded-xl bg-slate-100 p-1">
         {([
-          {id:"full",label:"Full Mock",count:publishedMockTests.length},
-          {id:"subject",label:"Subject-wise",count:publishedSectionalTests.length},
-          {id:"vijaya",label:"Vijaya Series",count:publishedMockSeriesTests.length}
+          {id:"full",label:"Full Mock",count:paperFullMockTests.length},
+          {id:"subject",label:"Subject-wise",count:paperSectionalTests.length},
+          {id:"vijaya",label:"Vijaya Series",count:paperMockSeriesTests.length}
         ] as const).map(option => <button
           key={option.id}
           type="button"
@@ -1322,7 +1312,7 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
     {page === "mock" && publishedTestMode === "full" && <div className="mt-2 rounded-lg border border-[#D9E1ED] bg-[#F8FAFD] p-2.5">
       <div className="grid items-center gap-1.5 sm:grid-cols-[minmax(170px,.8fr)_minmax(0,2fr)]">
         <div><div className="text-sm font-extrabold leading-5 text-slate-900">Published full-paper tests</div><label className="text-xs text-slate-500" htmlFor="published-full-mock">Choose a complete paper</label></div>
-        {publishedMockTests.length === 0
+        {paperFullMockTests.length === 0
           ? <p className="text-xs text-slate-500">No published full-paper tests are available yet.</p>
           : <div className="relative min-w-0">
              <button
@@ -1338,7 +1328,7 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
                <span className="shrink-0 text-slate-400">{mockSeriesPickerOpen ? "▴" : "▾"}</span>
              </button>
              {mockSeriesPickerOpen && <div role="listbox" aria-labelledby="published-full-mock" style={{border:"2px solid #64748B",borderRadius:"10px",boxSizing:"border-box"}} className="absolute left-0 right-0 top-full z-50 mt-1 max-h-64 overflow-y-auto rounded-lg border-2 border-solid bg-white p-1 shadow-xl">
-               {publishedMockTests.map(test => {
+               {paperFullMockTests.map(test => {
                  const progress = getPublishedTestProgress(test);
                  const percent = progress.progressPercent;
                  const completed = progress.status === "submitted" || progress.status === "timed_out";
@@ -1366,7 +1356,7 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
              </div>}
            </div>}
       </div>
-      {!publishedMockTests.some(test => test.paper === "paper2") && <p className="mt-1 text-[10px] leading-4 text-amber-700">No separate Paper 2 Full Mock is published yet. Paper 2 practice is available in the Vijaya Mock Series below.</p>}
+      {!paperFullMockTests.length && <p className="mt-1 text-[10px] leading-4 text-amber-700">No separate Paper 2 Full Mock is published yet. Paper 2 practice is available in the Vijaya Mock Series below.</p>}
       {selectedFullMock && (() => { const progress = getPublishedTestProgress(selectedFullMock); return <div className="mt-1.5 border-t border-slate-200 pt-1.5">
         <div className="flex flex-wrap items-center justify-between gap-1.5">
           <div className="text-xs leading-5 font-medium text-slate-600">{selectedFullMock.total_questions} questions · {selectedFullMock.duration_minutes} minutes · +1 / −{selectedFullMock.negative_mark} · {progress.statusLabel}: {progress.answeredCount}/{progress.totalQuestions} answered</div>
@@ -1380,7 +1370,7 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
     {page === "mock" && publishedTestMode === "subject" && <div className="mt-1.5 rounded-lg border border-[#D9E1ED] bg-white p-2.5">
       <div className="grid items-center gap-1.5 sm:grid-cols-[minmax(170px,.8fr)_minmax(0,2fr)]">
         <div><div className="text-sm font-extrabold leading-5 text-slate-900">Subject-wise practice tests</div><label className="text-xs text-slate-500" htmlFor="paper2-sectional-test">Choose a subject-specific test</label></div>
-        {publishedSectionalTests.length === 0
+        {paperSectionalTests.length === 0
           ? <p className="text-xs text-slate-500">Subject-wise tests will appear here when published.</p>
           : <div className="relative min-w-0">
              <button
@@ -1396,7 +1386,7 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
                <span className="shrink-0 text-slate-400">{mockSeriesPickerOpen ? "▴" : "▾"}</span>
              </button>
              {mockSeriesPickerOpen && <div role="listbox" aria-labelledby="paper2-sectional-test" style={{border:"2px solid #64748B",borderRadius:"10px",boxSizing:"border-box"}} className="absolute left-0 right-0 top-full z-50 mt-1 max-h-64 overflow-y-auto rounded-lg border-2 border-solid bg-white p-1 shadow-xl">
-               {publishedSectionalTests.map(test => {
+               {paperSectionalTests.map(test => {
                  const progress = getPublishedTestProgress(test);
                  const percent = progress.progressPercent;
                  const completed = progress.status === "submitted" || progress.status === "timed_out";
@@ -1409,7 +1399,11 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
                    role="option"
                    aria-selected={selectedSectionalTestId === test.id}
                    title={fullTitle}
-                   onClick={() => {setSelectedSectionalTestId(test.id);setMockSeriesPickerOpen(false);}}
+                   onClick={() => {
+                     setSelectedSectionalTestId(test.id);
+                     setMockSeriesPickerOpen(false);
+                     void startPublishedPYQTest(test);
+                   }}
                    style={{border:"2px solid " + (selectedSectionalTestId === test.id ? "#2856A5" : "#CBD5E1"),borderRadius:"8px",boxSizing:"border-box",backgroundImage:"linear-gradient(90deg, " + (completed ? "rgba(16,185,129,0.18)" : "rgba(43,89,165,0.16)") + " 0%, " + (completed ? "rgba(16,185,129,0.18)" : "rgba(43,89,165,0.16)") + " " + percent + "%, #FFFFFF " + percent + "%, #FFFFFF 100%)"}}
                    className={cls("mb-1 block w-full rounded-md border-2 border-solid px-2.5 py-1.5 text-left transition last:mb-0",selectedSectionalTestId === test.id ? "border-[#2856A5] ring-1 ring-[#2856A5]/20" : "border-[#CBD5E1] hover:border-[#64748B]")}
                  >
@@ -1437,7 +1431,7 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
     {page === "mock" && publishedTestMode === "vijaya" && <div className="mt-1.5 rounded-lg border border-[#D9E1ED] bg-white p-2.5">
       <div className="grid gap-2 sm:grid-cols-[minmax(180px,1fr)_minmax(0,2fr)] sm:items-end">
         <div><div className="text-sm font-extrabold leading-5 text-slate-900">Vijaya FDA-SDA Mock Series</div><label className="text-xs text-slate-500" htmlFor="vijaya-mock-series">Choose Mock 1–10 · Paper 1 or Paper 2</label></div>
-        {publishedMockSeriesTests.length === 0
+        {paperMockSeriesTests.length === 0
           ? <p className="text-xs text-slate-500">No Vijaya mock-series papers imported yet.</p>
           : <div className="relative min-w-0">
             <button
@@ -1453,7 +1447,7 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
               <span className="shrink-0 text-slate-400">{mockSeriesPickerOpen ? "▴" : "▾"}</span>
             </button>
             {mockSeriesPickerOpen && <div role="listbox" aria-labelledby="vijaya-mock-series" style={{ border: "2px solid #64748B", borderRadius: "10px", boxSizing: "border-box" }} className="absolute left-0 right-0 top-full z-50 mt-1 max-h-64 overflow-y-auto rounded-lg border-2 border-solid bg-white p-1 shadow-xl">
-              {publishedMockSeriesTests.map(test => {
+              {paperMockSeriesTests.map(test => {
                 const progress = getPublishedTestProgress(test);
                 const percent = progress.progressPercent;
                 const completed = progress.status === "submitted" || progress.status === "timed_out";
