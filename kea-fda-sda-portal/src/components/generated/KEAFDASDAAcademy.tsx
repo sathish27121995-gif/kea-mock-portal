@@ -806,6 +806,21 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
   const selectedQuestionCount = selectedQuestionRows.length;
   const paperFullMockTests = publishedMockTests.filter(test => test.paper === paperCode);
   const paperSectionalTests = publishedSectionalTests.filter(test => test.paper === paperCode);
+  const paperSectionalGroups = paperSectionalTests.reduce((groups, test) => {
+    const fullTitle = test.title.en || test.title.kn || "Subject";
+    const subjectName = (fullTitle.split("·").slice(1).join("·").trim() || fullTitle)
+      .replace(/\\s*\\(\\d+\\s*(?:Questions?|ಪ್ರಶ್ನೆಗಳು?)\\)\\s*$/i, "")
+      .trim();
+    const existing = groups.find(group => group.subjectName.toLocaleLowerCase() === subjectName.toLocaleLowerCase());
+    if (existing) existing.tests.push(test);
+    else groups.push({ subjectName, tests: [test] });
+    return groups;
+  }, [] as { subjectName: string; tests: PublishedMockTest[] }[])
+    .sort((a, b) => {
+      const aOrder = bankSubjects.find(subject => subject.name.en.toLocaleLowerCase() === a.subjectName.toLocaleLowerCase())?.sort_order ?? 999;
+      const bOrder = bankSubjects.find(subject => subject.name.en.toLocaleLowerCase() === b.subjectName.toLocaleLowerCase())?.sort_order ?? 999;
+      return aOrder - bOrder || a.subjectName.localeCompare(b.subjectName);
+    });
   const paperMockSeriesTests = publishedMockSeriesTests
     .filter(test => test.paper === paperCode)
     .sort((a, b) => {
@@ -1406,35 +1421,50 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
     </div>}
 
     {page === "practice" && <div className="mt-2 space-y-2.5">
-      {paperSectionalTests.length === 0
+      {paperSectionalGroups.length === 0
         ? <Panel className="p-4 text-sm text-slate-500">No subject-wise tests are published for {paperCode === "paper1" ? "Paper 1" : "Paper 2"} yet.</Panel>
-        : paperSectionalTests.map((test, index) => {
-          const progress = getPublishedTestProgress(test);
-          const paperLabel = test.paper === "paper1" ? "Paper-1 (General Knowledge)" : "Paper-2 (Kannada, English & Computer)";
-          const title = getShortPublishedTestTitle(test, "subject").split(" · ")[0];
-          return <Panel key={test.id} className="overflow-hidden border-[#D9E1ED] p-3 sm:p-4">
-            <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_190px] sm:items-center">
-              <div className="flex min-w-0 items-center gap-3">
-                <div className="flex h-[104px] w-[82px] shrink-0 flex-col items-center justify-center rounded-xl bg-gradient-to-b from-[#315AC1] to-[#203F9B] px-1 text-center text-white shadow-md">
-                  <span className="text-[9px] font-extrabold leading-3">KEA FDA-SDA</span>
-                  <span className="mt-1 text-[10px] font-black tracking-[0.18em]">SUBJECT</span>
-                  <span className="text-3xl font-black leading-none">{index + 1}</span>
-                  <span className="mt-1 w-full truncate text-[9px] font-bold">{paperCode === "paper1" ? "Paper 1" : "Paper 2"}</span>
-                  <span className="text-[8px]">KEA Academy</span>
-                </div>
-                <div className="min-w-0 flex-1">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <h3 className="text-base font-extrabold leading-6 text-slate-900">{title} · {paperLabel}</h3>
-                    <span className="rounded-full bg-[#E4EDFC] px-2.5 py-1 text-[10px] font-extrabold text-[#2856A5]">Available now</span>
-                  </div>
-                  <p className="mt-1 text-sm text-slate-600">{test.total_questions} questions · {test.duration_minutes} min · +1 / −{test.negative_mark}</p>
-                </div>
+        : paperSectionalGroups.map((group, index) => {
+          const totalQuestions = group.tests.reduce((sum, test) => sum + (Number(test.total_questions) || 0), 0);
+          const totalSets = group.tests.length;
+          return <Panel key={group.subjectName} className="overflow-hidden border-[#D9E1ED] p-3 sm:p-4">
+            <div className="flex min-w-0 items-center gap-3">
+              <div className="flex h-[104px] w-[82px] shrink-0 flex-col items-center justify-center rounded-xl bg-gradient-to-b from-[#315AC1] to-[#203F9B] px-1 text-center text-white shadow-md">
+                <span className="text-[9px] font-extrabold leading-3">KEA FDA-SDA</span>
+                <span className="mt-1 text-[10px] font-black tracking-[0.18em]">SUBJECT</span>
+                <span className="text-3xl font-black leading-none">{index + 1}</span>
+                <span className="mt-1 w-full truncate text-[9px] font-bold">{paperCode === "paper1" ? "Paper 1" : "Paper 2"}</span>
+                <span className="text-[8px]">KEA Academy</span>
               </div>
-              <div className="border-t border-dashed border-slate-300 pt-3 sm:border-l sm:border-t-0 sm:pl-4 sm:pt-0">
-                <div className="text-[11px] font-extrabold tracking-wider text-slate-500">COMPLETION</div>
-                <div className="mt-1 flex items-baseline gap-1.5"><span className="text-2xl font-black text-[#2856A5]">{progress.progressPercent}%</span><span className="text-xs text-slate-500">{progress.answeredCount}/{progress.totalQuestions} answered</span></div>
-                <div className="mt-2 h-2 overflow-hidden rounded-full bg-slate-100"><div className={cls("h-full rounded-full transition-all",progress.status === "submitted" || progress.status === "timed_out" ? "bg-emerald-500" : "bg-[#2B59A5]")} style={{width:progress.progressPercent+"%"}} /></div>
-                <button type="button" disabled={starting || bankLoading} onClick={() => {setSelectedSectionalTestId(test.id);void startPublishedPYQTest(test);}} className="mt-3 w-full rounded-full bg-[#214FC0] px-4 py-2 text-sm font-extrabold text-white hover:bg-[#1D459F] disabled:opacity-50">{starting ? "Preparing…" : "▶ Attempt"}</button>
+              <div className="min-w-0 flex-1">
+                <div className="flex flex-wrap items-center gap-2">
+                  <h3 className="text-base font-extrabold leading-6 text-slate-900">{getShortPublishedTestTitle(group.tests[0], "subject").split(" · ")[0]}</h3>
+                  <span className="rounded-full bg-[#E4EDFC] px-2.5 py-1 text-[10px] font-extrabold text-[#2856A5]">Available now</span>
+                </div>
+                <p className="mt-1 text-sm text-slate-600">{totalSets} {totalSets === 1 ? "practice set" : "practice sets"} · {totalQuestions} questions available · {paperCode === "paper1" ? "Paper 1 · General Knowledge" : "Paper 2 · Kannada, English & Computer"}</p>
+              </div>
+            </div>
+            <div className="mt-4 border-t border-slate-100 pt-3">
+              <div className="mb-2 text-[11px] font-extrabold uppercase tracking-wider text-slate-500">Available papers / practice sets</div>
+              <div className="grid gap-2 sm:grid-cols-2">
+                {group.tests.map((test, setIndex) => {
+                  const progress = getPublishedTestProgress(test);
+                  const title = test.title.en || test.title.kn || ("Practice Set " + (setIndex + 1));
+                  const setNumber = title.match(/(?:Sectional(?:\\s+Test)?|Practice\\s+Set)\\s*(\\d+)/i)?.[1] || String(setIndex + 1);
+                  return <div key={test.id} className="rounded-xl border border-slate-200 bg-slate-50 p-3">
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="min-w-0">
+                        <div className="truncate text-sm font-extrabold text-slate-800">Set {setNumber}</div>
+                        <div className="mt-0.5 text-xs text-slate-500">{test.total_questions} questions · {test.duration_minutes} min · +1 / −{test.negative_mark}</div>
+                      </div>
+                      <div className="shrink-0 text-right">
+                        <div className="text-sm font-black text-[#2856A5]">{progress.progressPercent}%</div>
+                        <div className="text-[10px] text-slate-500">{progress.answeredCount}/{progress.totalQuestions} answered</div>
+                      </div>
+                    </div>
+                    <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-slate-200"><div className="h-full rounded-full bg-[#2B59A5] transition-all" style={{width:progress.progressPercent+"%"}} /></div>
+                    <button type="button" disabled={starting || bankLoading} onClick={() => {setSelectedSectionalTestId(test.id);void startPublishedPYQTest(test);}} className="mt-2.5 w-full rounded-full bg-[#214FC0] px-4 py-2 text-xs font-extrabold text-white hover:bg-[#1D459F] disabled:opacity-50">{starting ? "Preparing…" : "▶ Attempt Set " + setNumber}</button>
+                  </div>;
+                })}
               </div>
             </div>
           </Panel>;
