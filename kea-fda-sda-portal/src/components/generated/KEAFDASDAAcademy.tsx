@@ -453,7 +453,7 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
   };
   const [paper, setPaper] = useState<keyof typeof papers>("Paper 1 · General Knowledge");
   const [lang, setLang] = useState("ಕನ್ನಡ");
-  const [mode, setMode] = useState("Practice");
+  const [mode, setMode] = useState("Exam");
   const [count, setCount] = useState(25);
   const [picked, setPicked] = useState<string[]>([]);
   const [running, setRunning] = useState(false);
@@ -1325,30 +1325,23 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
 
     <div className="min-w-0">
       <label className="mb-1.5 block text-[10px] font-extrabold uppercase tracking-wider text-slate-500 sm:text-[11px]">04 · Test mode</label>
-      <div className="grid grid-cols-2 gap-1">
-        {["Practice", "Exam"].map(x => <button key={x} onClick={() => setMode(x)} style={{ border: "2px solid " + (mode === x ? "#2856A5" : "#94A3B8"), borderRadius: "10px", backgroundColor: mode === x ? "#EEF4FF" : "#FFFFFF", boxSizing: "border-box" }} className={cls("min-h-10 rounded-lg border-2 border-solid px-2 py-1.5 text-center transition", mode === x ? "border-[#2856A5] bg-[#EEF4FF] text-[#214D91] shadow-sm" : "border-[#DCE3EE] bg-white text-slate-700 hover:border-blue-300")}>
-          <div className="text-[11px] font-extrabold sm:text-xs">{x === "Exam" ? "◷ Exam" : "✎ Practice"}</div>
-          <div className="mt-0.5 text-[9px] font-medium text-slate-500">{x === "Exam" ? "Timed · answers at end" : "Review after submission"}</div>
-        </button>)}
+      <div className="flex min-h-10 items-center justify-center rounded-lg border-2 border-[#2856A5] bg-[#EEF4FF] px-3 py-2 text-center text-[#214D91]">
+        <div><div className="text-xs font-extrabold">◷ Exam mode</div><div className="mt-0.5 text-[9px] font-medium text-slate-500">Timed · answers at end</div></div>
       </div>
     </div>
   </div>
 
     {page === "mock" && <div className="mt-2 rounded-xl border border-[#D9E1ED] bg-white p-2">
       <div className="mb-1.5 text-[10px] font-extrabold uppercase tracking-wide text-slate-500">Choose test type</div>
-      <div role="group" aria-label="Choose test type" className="grid grid-cols-3 gap-1.5 rounded-xl bg-slate-100 p-1">
+      <div role="group" aria-label="Choose test type" className="grid grid-cols-2 gap-1.5 rounded-xl bg-slate-100 p-1">
         {([
           {id:"full",label:"Full Mock",count:paperFullMockTests.length},
-          {id:"subject",label:"Subject-wise",count:paperSectionalTests.length},
           {id:"vijaya",label:"Vijaya Series",count:paperMockSeriesTests.length}
         ] as const).map(option => <button
           key={option.id}
           type="button"
           aria-pressed={publishedTestMode===option.id}
-          onClick={() => {
-            setPublishedTestMode(option.id);
-            setMockSeriesPickerOpen(option.id === "subject" && paperSectionalTests.length > 0);
-          }}
+          onClick={() => setPublishedTestMode(option.id)}
           style={{border:"2px solid " + (publishedTestMode===option.id ? "#2856A5" : "#CBD5E1"),borderRadius:"9px",boxSizing:"border-box",backgroundColor:publishedTestMode===option.id ? "#2856A5" : "#FFFFFF",color:publishedTestMode===option.id ? "#FFFFFF" : "#334155"}}
           className="flex min-h-10 min-w-0 flex-col items-center justify-center gap-0 rounded-lg border-2 border-solid px-1.5 py-1 text-center text-[10px] font-extrabold leading-4 transition sm:flex-row sm:gap-1.5 sm:px-2.5 sm:text-xs"
         ><span className="truncate">{option.label}</span><span className={cls("text-[9px] font-bold sm:text-[10px]",publishedTestMode===option.id?"text-blue-100":"text-slate-500")}>{option.count}</span></button>)}
@@ -1412,7 +1405,7 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
         })}
     </div>}
 
-    {page === "mock" && publishedTestMode === "subject" && <div className="mt-2 space-y-2.5">
+    {page === "practice" && <div className="mt-2 space-y-2.5">
       {paperSectionalTests.length === 0
         ? <Panel className="p-4 text-sm text-slate-500">No subject-wise tests are published for {paperCode === "paper1" ? "Paper 1" : "Paper 2"} yet.</Panel>
         : paperSectionalTests.map((test, index) => {
