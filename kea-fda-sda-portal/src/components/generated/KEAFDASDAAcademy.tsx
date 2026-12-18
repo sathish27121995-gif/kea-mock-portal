@@ -841,7 +841,7 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
       && q.question_type === "single_choice";
   });
   const selectedQuestionCount = selectedQuestionRows.length;
-  const paperFullMockTests = publishedMockTests.filter(test => test.paper === paperCode);
+  const paperFullMockTests = publishedMockTests.filter(test => test.paper === paperCode).sort((a, b) => (a.created_at || "").localeCompare(b.created_at || "") || (a.title.en || "").localeCompare(b.title.en || ""));
   // Curated original practice sets are deliberately kept out of Subject Practice and mock cards.
   const isNewPracticeSet = (test: PublishedMockTest) => (test.title.en || test.title.kn || "").toLocaleLowerCase().includes("original kea-style mini practice set");
   const paperNewPracticeSets = publishedSectionalTests.filter(test => test.paper === paperCode && isNewPracticeSet(test));
@@ -1466,12 +1466,11 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
     {page === "mock" && publishedTestMode === "full" && <div className="mt-2 space-y-2.5">
       {publishedMockTests.length === 0
         ? <Panel className="p-4 text-sm text-slate-500">No published full mock tests are available yet.</Panel>
-        : [...paperFullMockTests].sort((a, b) => (a.created_at || "").localeCompare(b.created_at || "")).map((test, index) => {
+        : paperFullMockTests.map((test, index) => {
           const progress = getPublishedTestProgress(test);
           const paperLabel = test.paper === "paper1" ? "Paper-1 (General Knowledge)" : "Paper-2 (Kannada, English & Computer)";
           const subjectTests = publishedSectionalTests.filter(section => section.paper === test.paper && !isNewPracticeSet(section));
-          const orderedMocks = [...publishedMockTests].sort((a, b) => (a.created_at || "").localeCompare(b.created_at || ""));
-          const mockNumber = [...new Set(orderedMocks.map(item => item.created_at || item.id))].indexOf(test.created_at || test.id) + 1;
+          const mockNumber = index + 1;
           return <Panel key={test.id} className="overflow-hidden border-[#D9E1ED] p-3 sm:p-4">
             <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_190px] sm:items-center">
               <div className="flex min-w-0 items-center gap-3">
