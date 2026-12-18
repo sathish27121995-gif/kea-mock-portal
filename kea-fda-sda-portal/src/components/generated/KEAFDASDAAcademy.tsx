@@ -2547,6 +2547,40 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
     </div>;
   };
     const performance = () => {
+    const exportPerformanceCsv = () => {
+      const escapeCsv = (value: unknown) => {
+        const text = value === null || value === undefined ? "" : String(value);
+        return '"' + text.replace(/"/g, '""') + '"';
+      };
+      const rows: unknown[][] = [
+        ["SECTION", "DATE", "TEST / PAPER", "MODE", "STATUS", "SCORE", "TOTAL QUESTIONS", "CORRECT", "WRONG", "SKIPPED", "ACCURACY", "QUESTION ID", "PAPER", "SUBJECT", "TOPIC", "SELECTED OPTION", "CORRECTNESS"]
+      ];
+      const metaById = new Map(performanceQuestions.map(question => [question.id, question]));
+      const attemptById = new Map(performanceAttempts.map(attempt => [attempt.id, attempt]));
+      performanceAttempts.forEach(attempt => {
+        const accuracy = Number(attempt.total_questions) > 0 ? (Number(attempt.correct_count) / Number(attempt.total_questions) * 100).toFixed(1) + "%" : "";
+        rows.push(["ATTEMPT", attempt.submitted_at || attempt.started_at, attempt.paper === "paper1" ? "Paper 1 · General Knowledge" : "Paper 2 · Languages & Computer", attempt.mode, attempt.status, attempt.score, attempt.total_questions, attempt.correct_count, attempt.wrong_count, attempt.skipped_count, accuracy, "", "", "", "", "", ""]);
+      });
+      performanceAnswers.forEach(answer => {
+        const attempt = attemptById.get(answer.attempt_id);
+        const meta = metaById.get(answer.question_id);
+        const subject = bankSubjects.find(item => item.id === meta?.subject_id);
+        const topic = bankTopics.find(item => item.id === meta?.topic_id);
+        rows.push(["RESPONSE", attempt?.submitted_at || attempt?.started_at || "", attempt?.paper === "paper1" ? "Paper 1 · General Knowledge" : "Paper 2 · Languages & Computer", attempt?.mode || "", attempt?.status || "", attempt?.score ?? "", attempt?.total_questions ?? "", attempt?.correct_count ?? "", attempt?.wrong_count ?? "", attempt?.skipped_count ?? "", "", answer.question_id, meta?.paper || "", subject?.name.en || subject?.slug || "", topic?.name.en || topic?.slug || "", answer.selected_option === null ? "Skipped" : answer.selected_option, answer.selected_option === null ? "Skipped" : answer.is_correct === true ? "Correct" : answer.is_correct === false ? "Wrong" : "Not available"]);
+      });
+      const csv = "\uFEFF" + rows.map(row => row.map(escapeCsv).join(",")).join("\r\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      const date = new Date().toISOString().slice(0, 10);
+      link.href = url;
+      link.download = "KEA_Performance_Report_" + date + ".csv";
+      link.style.display = "none";
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 60000);
+    };
     const answeredRows = performanceAnswers.filter(answer => answer.selected_option !== null);
     const totalCorrect = answeredRows.filter(answer => answer.is_correct === true).length;
     const totalWrong = answeredRows.filter(answer => answer.is_correct === false).length;
@@ -2605,6 +2639,7 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
       <div className="flex flex-wrap items-end justify-between gap-2">
         <div><h2 className="text-base font-black text-slate-900 sm:text-lg">Performance Analytics</h2><p className="mt-0.5 text-[11px] text-slate-500 sm:text-xs">{userRole === "admin" ? "View a student's saved test results, accuracy and weak topics." : "Calculated from submitted and timed-out tests and saved responses."}</p></div>
         <div className="flex flex-wrap items-center gap-1.5">
+          <button type="button" onClick={exportPerformanceCsv} disabled={performanceLoading || performanceAttempts.length === 0} className="rounded-lg border border-[#DCE3EE] bg-white px-2.5 py-1.5 text-[11px] font-extrabold text-[#2856A5] shadow-sm hover:border-blue-300 disabled:cursor-not-allowed disabled:opacity-50">↓ Download CSV</button>
           {userRole === "admin" && <label className="block text-[10px] font-bold text-slate-500">ACCOUNT REPORT
             <select value={selectedPerformanceUserId} onChange={event => setSelectedPerformanceUserId(event.target.value)} disabled={!performanceProfiles.length || performanceLoading} style={{border:"2px solid #64748B",borderRadius:"10px",boxSizing:"border-box"}} className="mt-0.5 block min-w-[170px] rounded-lg border-2 border-solid border-[#64748B] bg-white px-2.5 py-1.5 text-[11px] font-bold text-slate-700 disabled:opacity-60">
               {performanceProfiles.length === 0 ? <option value="">No accounts available</option> : performanceProfiles.map(profile => <option key={profile.id} value={profile.id}>{profile.display_name || "Student"}{profile.role === "admin" ? " (Admin)" : ""}</option>)}
