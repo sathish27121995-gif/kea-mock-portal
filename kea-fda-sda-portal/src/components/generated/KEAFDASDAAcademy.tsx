@@ -1467,44 +1467,41 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
         })}
     </div>}
 
-    {page === "practice" && <div className="mt-2 space-y-2.5">
+    {page === "practice" && <div className="mt-2 space-y-2">
       {subjectsForPaper.length === 0
-        ? <Panel className="p-4 text-sm text-slate-500">No subjects are configured for this paper yet.</Panel>
+        ? <Panel className="p-3 text-sm text-slate-500">No subjects are configured for this paper yet.</Panel>
         : subjectsForPaper.map((subject, index) => {
           const subjectQuestionRows = bankQuestions.filter(q => q.status === "published" && q.paper === paperCode && q.subject_id === subject.id && q.question_type === "single_choice");
           const available = subjectQuestionRows.length;
-          const progressRows = Object.values(mockSeriesProgress);
           const relatedTests = paperSectionalTests.filter(test => {
             const title = (test.title.en || test.title.kn || "").toLocaleLowerCase();
             return title.includes(subject.name.en.toLocaleLowerCase());
           });
           const answered = relatedTests.reduce((sum, test) => sum + getPublishedTestProgress(test).answeredCount, 0);
           const percent = available > 0 ? Math.min(100, Math.floor(answered * 100 / available)) : 0;
-          return <Panel key={subject.id} className="overflow-hidden border-[#D9E1ED] p-3 sm:p-4">
-            <div className="flex min-w-0 items-center gap-3">
-              <div className="flex h-[104px] w-[82px] shrink-0 flex-col items-center justify-center rounded-xl bg-gradient-to-b from-[#315AC1] to-[#203F9B] px-1 text-center text-white shadow-md">
-                <span className="text-[9px] font-extrabold leading-3">KEA FDA-SDA</span>
-                <span className="mt-1 text-[10px] font-black tracking-[0.18em]">SUBJECT</span>
-                <span className="text-3xl font-black leading-none">{index + 1}</span>
-                <span className="mt-1 w-full truncate text-[9px] font-bold">{paperCode === "paper1" ? "Paper 1" : "Paper 2"}</span>
-                <span className="text-[8px]">KEA Academy</span>
+          const selectedLength = Math.min(count, available);
+          return <Panel key={subject.id} className="overflow-hidden border-[#D9E1ED] px-3 py-2.5 sm:px-3.5">
+            <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2">
+              <div className="flex h-11 w-11 shrink-0 flex-col items-center justify-center rounded-lg bg-gradient-to-b from-[#315AC1] to-[#203F9B] text-center text-white shadow-sm">
+                <span className="text-[8px] font-extrabold leading-none">SUB</span>
+                <span className="text-xl font-black leading-5">{index + 1}</span>
+                <span className="text-[7px] font-bold">{paperCode === "paper1" ? "P1" : "P2"}</span>
               </div>
-              <div className="min-w-0 flex-1">
+              <div className="min-w-[150px] flex-1">
                 <div className="flex flex-wrap items-center gap-2">
-                  <h3 className="text-base font-extrabold leading-6 text-slate-900">{subject.name.en}</h3>
-                  <span className="rounded-full bg-[#E4EDFC] px-2.5 py-1 text-[10px] font-extrabold text-[#2856A5]">{available > 0 ? "Available now" : "Coming soon"}</span>
+                  <h3 className="text-sm font-extrabold leading-5 text-slate-900">{subject.name.en}</h3>
+                  <span className="rounded-full bg-[#E4EDFC] px-2 py-0.5 text-[9px] font-extrabold text-[#2856A5]">{available > 0 ? "Available" : "Coming soon"}</span>
                 </div>
-                <p className="mt-1 text-sm text-slate-600">{available} questions available · {paperCode === "paper1" ? "Paper 1 · General Knowledge" : "Paper 2 · Kannada, English & Computer"}</p>
+                <p className="text-xs text-slate-500">{available} questions · {paperCode === "paper1" ? "Paper 1 · General Knowledge" : "Paper 2 · Kannada, English & Computer"}</p>
               </div>
-              <div className="hidden min-w-[120px] border-l border-slate-200 pl-4 text-right sm:block">
-                <div className="text-[10px] font-extrabold uppercase tracking-wider text-slate-500">Completion</div>
-                <div className="mt-1 text-xl font-black text-[#2856A5]">{percent}%</div>
-                <div className="text-[10px] text-slate-500">{answered} answered</div>
+              <div className="flex min-w-[78px] items-center gap-2 border-l border-slate-200 pl-3 sm:ml-1">
+                <div className="text-base font-black leading-5 text-[#2856A5]">{percent}%</div>
+                <div className="text-[10px] leading-4 text-slate-500">completed<br/>{answered} answered</div>
               </div>
-            </div>
-            <div className="mt-3 flex items-center justify-between gap-3 border-t border-slate-100 pt-3">
-              <div className="text-xs text-slate-500">Your selected test length: {Math.min(count, available)} questions · {Math.ceil(Math.min(count, available) * 72 / 60)} min</div>
-              <button type="button" disabled={starting || bankLoading || available === 0} onClick={() => void startSubjectPractice(subject)} className="shrink-0 rounded-full bg-[#214FC0] px-6 py-2.5 text-sm font-extrabold text-white hover:bg-[#1D459F] disabled:opacity-50">{starting ? "Preparing…" : "▶ Start subject test"}</button>
+              <div className="flex w-full items-center justify-between gap-2 border-t border-slate-100 pt-2 sm:ml-auto sm:w-auto sm:border-0 sm:pt-0">
+                <span className="text-[11px] text-slate-500">{selectedLength} questions · {Math.ceil(selectedLength * 72 / 60)} min</span>
+                <button type="button" disabled={starting || bankLoading || available === 0} onClick={() => void startSubjectPractice(subject)} className="shrink-0 rounded-full bg-[#214FC0] px-4 py-2 text-xs font-extrabold text-white hover:bg-[#1D459F] disabled:opacity-50">{starting ? "Preparing…" : "▶ Start test"}</button>
+              </div>
             </div>
           </Panel>;
         })}
