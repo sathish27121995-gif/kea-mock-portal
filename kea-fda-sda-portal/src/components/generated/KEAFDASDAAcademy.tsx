@@ -1000,15 +1000,16 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
     setStarting(false);
   };
 
-  const startPublishedFullMock = async () => {
-    if (starting || bankLoading || !selectedFullMock) return;
+  const startPublishedFullMock = async (testToStart?: PublishedMockTest) => {
+    const test = testToStart || selectedFullMock;
+    if (starting || bankLoading || !test) return;
     setStarting(true);
     setRuntimeError("");
     setNote("");
     const { data: linkRows, error: linkError } = await supabaseClient
       .from("mock_test_questions")
       .select("question_id, question_order")
-      .eq("mock_test_id", selectedFullMock.id)
+      .eq("mock_test_id", test.id)
       .order("question_order", { ascending: true });
     if (linkError) {
       setRuntimeError("Could not load the full-paper question order: " + linkError.message);
@@ -1019,14 +1020,14 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
     const chosen = (linkRows || [])
       .map(row => questionById.get(row.question_id))
       .filter((item): item is BankQuestion => Boolean(item));
-    if (chosen.length !== selectedFullMock.total_questions) {
-      setRuntimeError("This full paper is incomplete in the question bank: found " + chosen.length + " of " + selectedFullMock.total_questions + " questions. Refresh and contact the admin if this continues.");
+    if (chosen.length !== test.total_questions) {
+      setRuntimeError("This full paper is incomplete in the question bank: found " + chosen.length + " of " + test.total_questions + " questions. Refresh and contact the admin if this continues.");
       setStarting(false);
       return;
     }
     const languageValue = lang === "English" ? "en" : lang === "ಕನ್ನಡ" ? "kn" : "both";
     const { data, error } = await supabaseClient.rpc("start_published_mock_test", {
-      p_mock_test_id: selectedFullMock.id,
+      p_mock_test_id: test.id,
       p_language: languageValue
     });
     if (error || !data) {
@@ -1034,10 +1035,10 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
       setStarting(false);
       return;
     }
-    setPaper(selectedFullMock.paper === "paper2" ? "Paper 2 · Languages & Computer" : "Paper 1 · General Knowledge");
+    setPaper(test.paper === "paper2" ? "Paper 2 · Languages & Computer" : "Paper 1 · General Knowledge");
     setMode("Exam");
     setCount(chosen.length);
-    setActiveTestLabel(selectedFullMock.title.en || selectedFullMock.title.kn || (selectedFullMock.paper === "paper2" ? "Full Mock · Paper 2" : "Full Mock · Paper 1"));
+    setActiveTestLabel(test.title.en || test.title.kn || (test.paper === "paper2" ? "Full Mock · Paper 2" : "Full Mock · Paper 1"));
     setAttemptId(String(data));
     setReviewFilter("all");
     setActiveQuestions(chosen);
@@ -1050,7 +1051,7 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
     setShowReview(false);
     setConfirmSubmit(false);
     setSubmitting(false);
-    setTime(selectedFullMock.duration_minutes * 60);
+    setTime(test.duration_minutes * 60);
     setTimerEnabled(true);
     setRunning(true);
     setPage("mock");
@@ -1299,62 +1300,47 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
       </div>
     </div>}
 
-    {page === "mock" && publishedTestMode === "full" && <div className="mt-2 rounded-lg border border-[#D9E1ED] bg-[#F8FAFD] p-2.5">
-      <div className="grid items-center gap-1.5 sm:grid-cols-[minmax(170px,.8fr)_minmax(0,2fr)]">
-        <div><div className="text-sm font-extrabold leading-5 text-slate-900">Published full-paper tests</div><label className="text-xs text-slate-500" htmlFor="published-full-mock">Choose a complete paper</label></div>
-        {paperFullMockTests.length === 0
-          ? <p className="text-xs text-slate-500">No published full-paper tests are available yet.</p>
-          : <div className="relative min-w-0">
-             <button
-               id="published-full-mock"
-               type="button"
-               aria-haspopup="listbox"
-               aria-expanded={mockSeriesPickerOpen}
-               onClick={() => setMockSeriesPickerOpen(open => !open)}
-               style={{border:"2px solid " + (mockSeriesPickerOpen ? "#2856A5" : "#94A3B8"),borderRadius:"10px",boxSizing:"border-box"}}
-               className="flex min-h-9 w-full items-center justify-between gap-2 rounded-lg border-2 border-solid bg-white px-3 py-1.5 text-left text-sm font-bold text-slate-800 hover:border-blue-300"
-             >
-               <span className="min-w-0 truncate">{selectedFullMock ? getShortPublishedTestTitle(selectedFullMock, "full") : "Select a full paper"}</span>
-               <span className="shrink-0 text-slate-400">{mockSeriesPickerOpen ? "▴" : "▾"}</span>
-             </button>
-             {mockSeriesPickerOpen && <div role="listbox" aria-labelledby="published-full-mock" style={{border:"2px solid #64748B",borderRadius:"10px",boxSizing:"border-box"}} className="absolute left-0 right-0 top-full z-50 mt-1 max-h-64 overflow-y-auto rounded-lg border-2 border-solid bg-white p-1 shadow-xl">
-               {paperFullMockTests.map(test => {
-                 const progress = getPublishedTestProgress(test);
-                 const percent = progress.progressPercent;
-                 const completed = progress.status === "submitted" || progress.status === "timed_out";
-                 const title = getShortPublishedTestTitle(test, "full");
-                  const fullTitle = lang === "ಕನ್ನಡ" ? (test.title.kn || test.title.en || "Full Mock") : (test.title.en || test.title.kn || "Full Mock");
-                 const progressText = progress.statusLabel + " · " + progress.answeredCount + " / " + progress.totalQuestions + " answered";
-                 return <button
-                   key={test.id}
-                   type="button"
-                   role="option"
-                   aria-selected={selectedFullMockId === test.id}
-                   title={fullTitle}
-                   onClick={() => {setSelectedFullMockId(test.id);setMockSeriesPickerOpen(false);}}
-                   style={{border:"2px solid " + (selectedFullMockId === test.id ? "#2856A5" : "#CBD5E1"),borderRadius:"8px",boxSizing:"border-box",backgroundImage:"linear-gradient(90deg, " + (completed ? "rgba(16,185,129,0.18)" : "rgba(43,89,165,0.16)") + " 0%, " + (completed ? "rgba(16,185,129,0.18)" : "rgba(43,89,165,0.16)") + " " + percent + "%, #FFFFFF " + percent + "%, #FFFFFF 100%)"}}
-                   className={cls("mb-1 block w-full rounded-md border-2 border-solid px-2.5 py-1.5 text-left transition last:mb-0",selectedFullMockId === test.id ? "border-[#2856A5] ring-1 ring-[#2856A5]/20" : "border-[#CBD5E1] hover:border-[#64748B]")}
-                 >
-                   <div className="flex items-center justify-between gap-2">
-                     <span className="min-w-0 truncate text-sm font-bold leading-5 text-slate-800">{title}</span>
-                     <span className={cls("shrink-0 text-[10px] font-extrabold",completed ? "text-emerald-700" : "text-[#2856A5]")}>{percent + "%"}</span>
-                   </div>
-                   <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-slate-100"><div className={cls("h-full rounded-full transition-all",completed ? "bg-emerald-500" : "bg-[#2B59A5]")} style={{width:Math.max(percent,progress.answeredCount > 0 && percent === 0 ? 2 : 0) + "%"}} /></div>
-                   <div className="mt-0.5 text-[11px] font-medium leading-4 text-slate-600">{progressText}</div>
-                 </button>;
-               })}
-             </div>}
-           </div>}
-      </div>
-      {!paperFullMockTests.length && <p className="mt-1 text-[10px] leading-4 text-amber-700">No separate Paper 2 Full Mock is published yet. Paper 2 practice is available in the Vijaya Mock Series below.</p>}
-      {selectedFullMock && (() => { const progress = getPublishedTestProgress(selectedFullMock); return <div className="mt-1.5 border-t border-slate-200 pt-1.5">
-        <div className="flex flex-wrap items-center justify-between gap-1.5">
-          <div className="text-xs leading-5 font-medium text-slate-600">{selectedFullMock.total_questions} questions · {selectedFullMock.duration_minutes} minutes · +1 / −{selectedFullMock.negative_mark} · {progress.statusLabel}: {progress.answeredCount}/{progress.totalQuestions} answered</div>
-          <button type="button" disabled={starting || bankLoading} onClick={() => void startPublishedFullMock()} className="rounded-lg bg-[#2856A5] px-3 py-2 text-xs font-extrabold text-white hover:bg-[#204887] disabled:opacity-40">{starting ? "Preparing…" : "Start Full Mock →"}</button>
-        </div>
-        <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-slate-100"><div className="h-full rounded-full bg-[#2856A5] transition-all" style={{width: progress.progressPercent + "%"}} /></div>
-        <div className="mt-0.5 text-right text-[10px] font-extrabold text-[#2856A5]">{progress.progressPercent}% completed</div>
-      </div>; })()}
+    {page === "mock" && publishedTestMode === "full" && <div className="mt-2 space-y-2.5">
+      {publishedMockTests.length === 0
+        ? <Panel className="p-4 text-sm text-slate-500">No published full mock tests are available yet.</Panel>
+        : [...publishedMockTests].sort((a, b) => (a.created_at || "").localeCompare(b.created_at || "")).map((test, index) => {
+          const progress = getPublishedTestProgress(test);
+          const paperLabel = test.paper === "paper1" ? "Paper-1 (General Knowledge)" : "Paper-2 (Kannada, English & Computer)";
+          const subjectTests = publishedSectionalTests.filter(section => section.paper === test.paper);
+          const mockNumber = index + 1;
+          return <Panel key={test.id} className="overflow-hidden border-[#D9E1ED] p-3 sm:p-4">
+            <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_190px] sm:items-center">
+              <div className="flex min-w-0 items-center gap-3">
+                <div className="flex h-[104px] w-[82px] shrink-0 flex-col items-center justify-center rounded-xl bg-gradient-to-b from-[#315AC1] to-[#203F9B] px-1 text-center text-white shadow-md">
+                  <span className="text-[9px] font-extrabold leading-3">KEA FDA-SDA</span>
+                  <span className="mt-1 text-[10px] font-black tracking-[0.18em]">MOCK</span>
+                  <span className="text-4xl font-black leading-none">{mockNumber}</span>
+                  <span className="mt-1 w-full truncate text-[9px] font-bold">{test.paper === "paper1" ? "Paper 1" : "Paper 2"}</span>
+                  <span className="text-[8px]">KEA Academy</span>
+                </div>
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h3 className="text-base font-extrabold leading-6 text-slate-900">Mock {mockNumber} · {paperLabel}</h3>
+                    <span className="rounded-full bg-[#E4EDFC] px-2.5 py-1 text-[10px] font-extrabold text-[#2856A5]">Available now</span>
+                  </div>
+                  <p className="mt-1 text-sm text-slate-600">{test.total_questions} questions · {test.duration_minutes} min</p>
+                  <div className="mt-3">
+                    <div className="mb-1.5 text-xs font-extrabold text-slate-600">Sectional tests</div>
+                    <div className="flex flex-wrap gap-1.5">
+                      {subjectTests.map(section => <button key={section.id} type="button" disabled={starting || bankLoading} onClick={() => void startPublishedPYQTest(section)} className="rounded-full bg-[#E7EDFC] px-3 py-1.5 text-xs font-semibold text-[#214D91] transition hover:bg-[#D6E2FA] disabled:opacity-50">{getShortPublishedTestTitle(section,"subject").split(" · ")[0]}</button>)}
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div className="border-t border-dashed border-slate-300 pt-3 sm:border-l sm:border-t-0 sm:pl-4 sm:pt-0">
+                <div className="text-[11px] font-extrabold tracking-wider text-slate-500">COMPLETION</div>
+                <div className="mt-1 flex items-baseline gap-1.5"><span className="text-2xl font-black text-[#2856A5]">{progress.progressPercent}%</span><span className="text-xs text-slate-500">{progress.answeredCount}/{progress.totalQuestions} answered</span></div>
+                <div className="mt-2 h-2 overflow-hidden rounded-full bg-slate-100"><div className={cls("h-full rounded-full transition-all",progress.status === "submitted" || progress.status === "timed_out" ? "bg-emerald-500" : "bg-[#2B59A5]")} style={{width:progress.progressPercent+"%"}} /></div>
+                <button type="button" disabled={starting || bankLoading} onClick={() => {setSelectedFullMockId(test.id);void startPublishedFullMock(test);}} className="mt-3 w-full rounded-full bg-[#214FC0] px-4 py-2 text-sm font-extrabold text-white hover:bg-[#1D459F] disabled:opacity-50">{starting ? "Preparing…" : "▶ Attempt"}</button>
+              </div>
+            </div>
+          </Panel>;
+        })}
     </div>}
 
     {page === "mock" && publishedTestMode === "subject" && <div className="mt-1.5 rounded-lg border border-[#D9E1ED] bg-white p-2.5">
