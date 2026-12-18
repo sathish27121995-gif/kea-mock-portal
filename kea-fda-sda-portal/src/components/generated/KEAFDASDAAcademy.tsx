@@ -1334,18 +1334,6 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
     </div>
   </div>
 
-  <div className="mt-3 border-t border-slate-100 pt-3">
-    <div className="mb-2 flex items-center justify-between">
-      <label className="text-[10px] font-extrabold uppercase tracking-wider text-slate-500 sm:text-[11px]">05 · Select subjects</label>
-      <button onClick={() => setPicked(subjectsForPaper.map(s => s.slug))} style={{ border: "2px solid #94A3B8", borderRadius: "8px", backgroundColor: "#FFFFFF", boxSizing: "border-box" }} className="rounded-lg border-2 border-solid px-2.5 py-1 text-[11px] font-extrabold text-[#2856A5] hover:bg-blue-50">Select all</button>
-    </div>
-    <div className="flex flex-wrap gap-1.5">
-      {subjectsForPaper.map(s => {
-        const label = lang === "ಕನ್ನಡ" ? (s.name.kn || s.slug) : lang === "Bilingual" ? (s.name.en || s.slug) + " · " + (s.name.kn || "") : (s.name.en || s.slug);
-        return <button key={s.id} onClick={() => toggle(s.slug)} style={{ border: "2px solid " + (picked.includes(s.slug) ? "#1E427C" : "#94A3B8"), borderRadius: "8px", backgroundColor: picked.includes(s.slug) ? "#2B59A5" : "#FFFFFF", color: picked.includes(s.slug) ? "#FFFFFF" : "#334155", boxSizing: "border-box" }} className={cls("rounded-md border-2 border-solid px-2.5 py-1.5 text-[10px] font-bold leading-4 sm:text-[11px]", picked.includes(s.slug) ? "border-[#2856A5] bg-[#2B59A5] text-white" : "border-[#DCE3EE] bg-white text-slate-700 hover:border-blue-300")}>{picked.includes(s.slug) ? "✓ " : "＋ "}{label}</button>;
-      })}
-    </div>
-
     {page === "mock" && <div className="mt-2 rounded-xl border border-[#D9E1ED] bg-white p-2">
       <div className="mb-1.5 text-[10px] font-extrabold uppercase tracking-wide text-slate-500">Choose test type</div>
       <div role="group" aria-label="Choose test type" className="grid grid-cols-3 gap-1.5 rounded-xl bg-slate-100 p-1">
@@ -1366,6 +1354,19 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
         ><span className="truncate">{option.label}</span><span className={cls("text-[9px] font-bold sm:text-[10px]",publishedTestMode===option.id?"text-blue-100":"text-slate-500")}>{option.count}</span></button>)}
       </div>
     </div>}
+
+    {page === "mock" && publishedTestMode === "full" && <>
+    <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-lg bg-slate-50 px-3 py-2 text-[10px] text-slate-600 sm:text-xs">
+      <div className="flex flex-wrap gap-x-3 gap-y-1"><span><b className="text-slate-900">QUESTIONS</b> · {selectedQuestionCount} available</span><span><b className="text-slate-900">MARKING</b> · +1 / −0.25</span><span><b className="text-slate-900">SKIPPED</b> · 0</span></div>
+      <span className="text-slate-400">{bankLoading ? "Loading…" : "Supabase live"}</span>
+    </div>
+    {bankError && <p className="mt-2 rounded-lg bg-rose-50 p-2.5 text-xs text-rose-700">{bankError}</p>}
+    <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
+      <p className="min-w-0 flex-1 text-[10px] leading-4 text-amber-800 sm:text-xs">{selectedQuestionCount === 0 ? "No published questions found for these subjects." : selectedQuestionCount + " published questions ready · this test can use up to " + Math.min(count, selectedQuestionCount) + "."}</p>
+      <Btn disabled={starting || bankLoading || selectedQuestionCount === 0} onClick={start}>{starting ? "Preparing…" : mode === "Exam" ? "Start timed exam →" : "Start practice →"}</Btn>
+    </div>
+    {runtimeError && <p role="alert" className="mt-2 rounded-lg bg-rose-50 p-2.5 text-xs text-rose-700">{runtimeError}</p>}
+    </>}
 
     {page === "mock" && publishedTestMode === "full" && <div className="mt-2 space-y-2.5">
       {publishedMockTests.length === 0
@@ -1492,16 +1493,7 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
         })}
     </div>}
 
-    <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-lg bg-slate-50 px-3 py-2 text-[10px] text-slate-600 sm:text-xs">
-      <div className="flex flex-wrap gap-x-3 gap-y-1"><span><b className="text-slate-900">QUESTIONS</b> · {selectedQuestionCount} available</span><span><b className="text-slate-900">MARKING</b> · +1 / −0.25</span><span><b className="text-slate-900">SKIPPED</b> · 0</span></div>
-      <span className="text-slate-400">{bankLoading ? "Loading…" : "Supabase live"}</span>
-    </div>
-    {bankError && <p className="mt-2 rounded-lg bg-rose-50 p-2.5 text-xs text-rose-700">{bankError}</p>}
-    <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
-      <p className="min-w-0 flex-1 text-[10px] leading-4 text-amber-800 sm:text-xs">{selectedQuestionCount === 0 ? "No published questions found for these subjects." : selectedQuestionCount + " published questions ready · this test can use up to " + Math.min(count, selectedQuestionCount) + "."}</p>
-      <Btn disabled={starting || bankLoading || selectedQuestionCount === 0} onClick={start}>{starting ? "Preparing…" : mode === "Exam" ? "Start timed exam →" : "Start practice →"}</Btn>
-    </div>
-    {runtimeError && <p role="alert" className="mt-2 rounded-lg bg-rose-50 p-2.5 text-xs text-rose-700">{runtimeError}</p>}
+
   </div>
  </Panel>;
   const test = () => {
