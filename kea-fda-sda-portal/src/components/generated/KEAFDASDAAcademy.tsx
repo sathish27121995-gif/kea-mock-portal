@@ -399,6 +399,54 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
       setSelectedFullMockId(current => current || mockTests[0]?.id || "");
       setPublishedSectionalTests(sectionalTests);
       setSelectedSectionalTestId(current => sectionalTests.some(test => test.id === current) ? current : (sectionalTests[0]?.id || ""));
+      // Load each student's latest attempt progress for every published mock and sectional test.
+      const { data: authResult } = await supabaseClient.auth.getUser();
+      if (authResult.user) {
+        const { data: attempts, error: attemptsError } = await supabaseClient
+          .from("test_attempts")
+          .select("id, mock_test_id, total_questions, status, correct_count, wrong_count, skipped_count, started_at")
+          .eq("user_id", authResult.user.id)
+          .not("mock_test_id", "is", null)
+          .order("started_at", { ascending: false });
+        if (attemptsError) {
+          setMockSeriesProgressError(attemptsError.message);
+        } else {
+          const latestByTest = new Map<string, any>();
+          (attempts || []).forEach(attempt => {
+            if (attempt.mock_test_id && !latestByTest.has(attempt.mock_test_id)) latestByTest.set(attempt.mock_test_id, attempt);
+          });
+          const latestAttempts = [...latestByTest.values()];
+          const answeredByAttempt = new Map<string, number>();
+          if (latestAttempts.length) {
+            const { data: answerRows, error: answersError } = await supabaseClient
+              .from("attempt_answers")
+              .select("attempt_id")
+              .in("attempt_id", latestAttempts.map(attempt => attempt.id))
+              .not("selected_option", "is", null);
+            if (answersError) setMockSeriesProgressError(answersError.message);
+            else (answerRows || []).forEach(row => answeredByAttempt.set(row.attempt_id, (answeredByAttempt.get(row.attempt_id) || 0) + 1));
+          }
+          const nextProgress: Record<string, MockSeriesProgress> = {};
+          latestAttempts.forEach(attempt => {
+            const completed = attempt.status === "submitted" || attempt.status === "timed_out";
+            const answered = completed
+              ? Math.max(0, Number(attempt.correct_count || 0) + Number(attempt.wrong_count || 0))
+              : answeredByAttempt.get(attempt.id) || 0;
+            const total = Math.max(0, Number(attempt.total_questions || 0));
+            nextProgress[attempt.mock_test_id] = {
+              mock_test_id: attempt.mock_test_id,
+              answered_count: Math.min(total, answered),
+              total_questions: total,
+              status: attempt.status || "in_progress",
+              progress_percent: total ? Math.floor(Math.min(total, answered) * 100 / total) : 0
+            };
+          });
+          setMockSeriesProgress(nextProgress);
+          setMockSeriesProgressError("");
+        }
+      } else {
+        setMockSeriesProgress({});
+      }
       setPicked(current => current.length ? current : subjects.filter(s => s.paper === "paper1").map(s => s.slug));
     }
     setBankLoading(false);
