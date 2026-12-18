@@ -1469,7 +1469,7 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
         : [...paperFullMockTests].sort((a, b) => (a.created_at || "").localeCompare(b.created_at || "")).map((test, index) => {
           const progress = getPublishedTestProgress(test);
           const paperLabel = test.paper === "paper1" ? "Paper-1 (General Knowledge)" : "Paper-2 (Kannada, English & Computer)";
-          const subjectTests = publishedSectionalTests.filter(section => section.paper === test.paper);
+          const subjectTests = publishedSectionalTests.filter(section => section.paper === test.paper && !isNewPracticeSet(section));
           const orderedMocks = [...publishedMockTests].sort((a, b) => (a.created_at || "").localeCompare(b.created_at || ""));
           const mockNumber = [...new Set(orderedMocks.map(item => item.created_at || item.id))].indexOf(test.created_at || test.id) + 1;
           return <Panel key={test.id} className="overflow-hidden border-[#D9E1ED] p-3 sm:p-4">
