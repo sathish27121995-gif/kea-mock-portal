@@ -1370,7 +1370,7 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
     {page === "mock" && publishedTestMode === "full" && <div className="mt-2 space-y-2.5">
       {publishedMockTests.length === 0
         ? <Panel className="p-4 text-sm text-slate-500">No published full mock tests are available yet.</Panel>
-        : [...publishedMockTests].sort((a, b) => (a.created_at || "").localeCompare(b.created_at || "")).map((test, index) => {
+        : [...paperFullMockTests].sort((a, b) => (a.created_at || "").localeCompare(b.created_at || "")).map((test, index) => {
           const progress = getPublishedTestProgress(test);
           const paperLabel = test.paper === "paper1" ? "Paper-1 (General Knowledge)" : "Paper-2 (Kannada, English & Computer)";
           const subjectTests = publishedSectionalTests.filter(section => section.paper === test.paper);
@@ -1411,128 +1411,76 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
         })}
     </div>}
 
-    {page === "mock" && publishedTestMode === "subject" && <div className="mt-1.5 rounded-lg border border-[#D9E1ED] bg-white p-2.5">
-      <div className="grid items-center gap-1.5 sm:grid-cols-[minmax(170px,.8fr)_minmax(0,2fr)]">
-        <div><div className="text-sm font-extrabold leading-5 text-slate-900">Subject-wise practice tests</div><label className="text-xs text-slate-500" htmlFor="paper2-sectional-test">Choose a subject-specific test</label></div>
-        {paperSectionalTests.length === 0
-          ? <p className="text-xs text-slate-500">Subject-wise tests will appear here when published.</p>
-          : <div className="relative min-w-0">
-             <button
-               id="paper2-sectional-test"
-               type="button"
-               aria-haspopup="listbox"
-               aria-expanded={mockSeriesPickerOpen}
-               onClick={() => setMockSeriesPickerOpen(open => !open)}
-               style={{border:"2px solid " + (mockSeriesPickerOpen ? "#2856A5" : "#94A3B8"),borderRadius:"10px",boxSizing:"border-box"}}
-               className="flex min-h-9 w-full items-center justify-between gap-2 rounded-lg border-2 border-solid bg-white px-3 py-1.5 text-left text-sm font-bold text-slate-800 hover:border-blue-300"
-             >
-               <span className="min-w-0 truncate">{selectedSectionalTest ? getShortPublishedTestTitle(selectedSectionalTest, "subject") : "Select a subject test"}</span>
-               <span className="shrink-0 text-slate-400">{mockSeriesPickerOpen ? "▴" : "▾"}</span>
-             </button>
-             {mockSeriesPickerOpen && <div role="listbox" aria-labelledby="paper2-sectional-test" style={{border:"2px solid #64748B",borderRadius:"10px",boxSizing:"border-box"}} className="absolute left-0 right-0 top-full z-50 mt-1 max-h-64 overflow-y-auto rounded-lg border-2 border-solid bg-white p-1 shadow-xl">
-               {paperSectionalTests.map(test => {
-                 const progress = getPublishedTestProgress(test);
-                 const percent = progress.progressPercent;
-                 const completed = progress.status === "submitted" || progress.status === "timed_out";
-                 const title = getShortPublishedTestTitle(test, "subject");
-                  const fullTitle = lang === "ಕನ್ನಡ" ? (test.title.kn || test.title.en || "Subject Test") : (test.title.en || test.title.kn || "Subject Test");
-                 const progressText = progress.statusLabel + " · " + progress.answeredCount + " / " + progress.totalQuestions + " answered";
-                 return <button
-                   key={test.id}
-                   type="button"
-                   role="option"
-                   aria-selected={selectedSectionalTestId === test.id}
-                   title={fullTitle}
-                   onClick={() => {
-                     setSelectedSectionalTestId(test.id);
-                     setMockSeriesPickerOpen(false);
-                     void startPublishedPYQTest(test);
-                   }}
-                   style={{border:"2px solid " + (selectedSectionalTestId === test.id ? "#2856A5" : "#CBD5E1"),borderRadius:"8px",boxSizing:"border-box",backgroundImage:"linear-gradient(90deg, " + (completed ? "rgba(16,185,129,0.18)" : "rgba(43,89,165,0.16)") + " 0%, " + (completed ? "rgba(16,185,129,0.18)" : "rgba(43,89,165,0.16)") + " " + percent + "%, #FFFFFF " + percent + "%, #FFFFFF 100%)"}}
-                   className={cls("mb-1 block w-full rounded-md border-2 border-solid px-2.5 py-1.5 text-left transition last:mb-0",selectedSectionalTestId === test.id ? "border-[#2856A5] ring-1 ring-[#2856A5]/20" : "border-[#CBD5E1] hover:border-[#64748B]")}
-                 >
-                   <div className="flex items-center justify-between gap-2">
-                     <span className="min-w-0 truncate text-sm font-bold leading-5 text-slate-800">{title}</span>
-                     <span className={cls("shrink-0 text-[10px] font-extrabold",completed ? "text-emerald-700" : "text-[#2856A5]")}>{percent + "%"}</span>
-                   </div>
-                   <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-slate-100"><div className={cls("h-full rounded-full transition-all",completed ? "bg-emerald-500" : "bg-[#2B59A5]")} style={{width:Math.max(percent,progress.answeredCount > 0 && percent === 0 ? 2 : 0) + "%"}} /></div>
-                   <div className="mt-0.5 text-[11px] font-medium leading-4 text-slate-600">{progressText}</div>
-                 </button>;
-               })}
-             </div>}
-           </div>}
-      </div>
-      {selectedSectionalTest && (() => { const progress = getPublishedTestProgress(selectedSectionalTest); return <div className="mt-1.5 border-t border-slate-200 pt-1.5">
-        <div className="flex flex-wrap items-center justify-between gap-1.5">
-          <div className="text-xs leading-5 font-medium text-slate-600">{selectedSectionalTest.total_questions} questions · {selectedSectionalTest.duration_minutes} minutes · +1 / −{selectedSectionalTest.negative_mark} · {progress.statusLabel}: {progress.answeredCount}/{progress.totalQuestions} answered</div>
-          <button type="button" disabled={starting || bankLoading} onClick={() => void startPublishedPYQTest(selectedSectionalTest)} className="rounded-lg bg-[#2856A5] px-3 py-2 text-xs font-extrabold text-white hover:bg-[#204887] disabled:opacity-40">{starting ? "Preparing…" : "Start Subject Test →"}</button>
-        </div>
-        <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-slate-100"><div className="h-full rounded-full bg-[#2856A5] transition-all" style={{width: progress.progressPercent + "%"}} /></div>
-        <div className="mt-0.5 text-right text-[10px] font-extrabold text-[#2856A5]">{progress.progressPercent}% completed</div>
-      </div>; })()}
+    {page === "mock" && publishedTestMode === "subject" && <div className="mt-2 space-y-2.5">
+      {paperSectionalTests.length === 0
+        ? <Panel className="p-4 text-sm text-slate-500">No subject-wise tests are published for {paperCode === "paper1" ? "Paper 1" : "Paper 2"} yet.</Panel>
+        : paperSectionalTests.map((test, index) => {
+          const progress = getPublishedTestProgress(test);
+          const paperLabel = test.paper === "paper1" ? "Paper-1 (General Knowledge)" : "Paper-2 (Kannada, English & Computer)";
+          const title = getShortPublishedTestTitle(test, "subject").split(" · ")[0];
+          return <Panel key={test.id} className="overflow-hidden border-[#D9E1ED] p-3 sm:p-4">
+            <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_190px] sm:items-center">
+              <div className="flex min-w-0 items-center gap-3">
+                <div className="flex h-[104px] w-[82px] shrink-0 flex-col items-center justify-center rounded-xl bg-gradient-to-b from-[#315AC1] to-[#203F9B] px-1 text-center text-white shadow-md">
+                  <span className="text-[9px] font-extrabold leading-3">KEA FDA-SDA</span>
+                  <span className="mt-1 text-[10px] font-black tracking-[0.18em]">SUBJECT</span>
+                  <span className="text-3xl font-black leading-none">{index + 1}</span>
+                  <span className="mt-1 w-full truncate text-[9px] font-bold">{paperCode === "paper1" ? "Paper 1" : "Paper 2"}</span>
+                  <span className="text-[8px]">KEA Academy</span>
+                </div>
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h3 className="text-base font-extrabold leading-6 text-slate-900">{title} · {paperLabel}</h3>
+                    <span className="rounded-full bg-[#E4EDFC] px-2.5 py-1 text-[10px] font-extrabold text-[#2856A5]">Available now</span>
+                  </div>
+                  <p className="mt-1 text-sm text-slate-600">{test.total_questions} questions · {test.duration_minutes} min · +1 / −{test.negative_mark}</p>
+                </div>
+              </div>
+              <div className="border-t border-dashed border-slate-300 pt-3 sm:border-l sm:border-t-0 sm:pl-4 sm:pt-0">
+                <div className="text-[11px] font-extrabold tracking-wider text-slate-500">COMPLETION</div>
+                <div className="mt-1 flex items-baseline gap-1.5"><span className="text-2xl font-black text-[#2856A5]">{progress.progressPercent}%</span><span className="text-xs text-slate-500">{progress.answeredCount}/{progress.totalQuestions} answered</span></div>
+                <div className="mt-2 h-2 overflow-hidden rounded-full bg-slate-100"><div className={cls("h-full rounded-full transition-all",progress.status === "submitted" || progress.status === "timed_out" ? "bg-emerald-500" : "bg-[#2B59A5]")} style={{width:progress.progressPercent+"%"}} /></div>
+                <button type="button" disabled={starting || bankLoading} onClick={() => {setSelectedSectionalTestId(test.id);void startPublishedPYQTest(test);}} className="mt-3 w-full rounded-full bg-[#214FC0] px-4 py-2 text-sm font-extrabold text-white hover:bg-[#1D459F] disabled:opacity-50">{starting ? "Preparing…" : "▶ Attempt"}</button>
+              </div>
+            </div>
+          </Panel>;
+        })}
     </div>}
 
-    {page === "mock" && publishedTestMode === "vijaya" && <div className="mt-1.5 rounded-lg border border-[#D9E1ED] bg-white p-2.5">
-      <div className="grid gap-2 sm:grid-cols-[minmax(180px,1fr)_minmax(0,2fr)] sm:items-end">
-        <div><div className="text-sm font-extrabold leading-5 text-slate-900">Vijaya FDA-SDA Mock Series</div><label className="text-xs text-slate-500" htmlFor="vijaya-mock-series">Choose Mock 1–10 · Paper 1 or Paper 2</label></div>
-        {paperMockSeriesTests.length === 0
-          ? <p className="text-xs text-slate-500">No Vijaya mock-series papers imported yet.</p>
-          : <div className="relative min-w-0">
-            <button
-              id="vijaya-mock-series"
-              type="button"
-              aria-haspopup="listbox"
-              aria-expanded={mockSeriesPickerOpen}
-              onClick={() => setMockSeriesPickerOpen(open => !open)}
-              style={{ border: "2px solid " + (mockSeriesPickerOpen ? "#2856A5" : "#94A3B8"), borderRadius: "10px", boxSizing: "border-box" }}
-              className="flex min-h-9 w-full items-center justify-between gap-2 rounded-lg border-2 border-solid bg-white px-3 py-1.5 text-left text-sm font-bold text-slate-800 hover:border-blue-300"
-            >
-              <span className="min-w-0 truncate">{selectedMockSeries ? getShortPublishedTestTitle(selectedMockSeries, "vijaya") : "Select a paper"}</span>
-              <span className="shrink-0 text-slate-400">{mockSeriesPickerOpen ? "▴" : "▾"}</span>
-            </button>
-            {mockSeriesPickerOpen && <div role="listbox" aria-labelledby="vijaya-mock-series" style={{ border: "2px solid #64748B", borderRadius: "10px", boxSizing: "border-box" }} className="absolute left-0 right-0 top-full z-50 mt-1 max-h-64 overflow-y-auto rounded-lg border-2 border-solid bg-white p-1 shadow-xl">
-              {paperMockSeriesTests.map(test => {
-                const progress = getPublishedTestProgress(test);
-                const percent = progress.progressPercent;
-                const completed = progress.status === "submitted" || progress.status === "timed_out";
-                const title = getShortPublishedTestTitle(test, "vijaya");
-                 const fullTitle = lang === "ಕನ್ನಡ" ? (test.title.kn || test.title.en || "Vijaya Mock") : (test.title.en || test.title.kn || "Vijaya Mock");
-                const progressText = progress.statusLabel + " · " + progress.answeredCount + " / " + progress.totalQuestions + " answered";
-                return <button
-                  key={test.id}
-                  type="button"
-                  role="option"
-                  aria-selected={selectedMockSeriesId === test.id}
-                  title={fullTitle}
-                  onClick={() => {
-                    setSelectedMockSeriesId(test.id);
-                    setMockSeriesPickerOpen(false);
-                  }}
-                  style={{ border: "2px solid " + (selectedMockSeriesId === test.id ? "#2856A5" : "#CBD5E1"), borderRadius: "8px", boxSizing: "border-box", backgroundImage: "linear-gradient(90deg, " + (completed ? "rgba(16,185,129,0.18)" : "rgba(43,89,165,0.16)") + " 0%, " + (completed ? "rgba(16,185,129,0.18)" : "rgba(43,89,165,0.16)") + " " + percent + "%, #FFFFFF " + percent + "%, #FFFFFF 100%)" }}
-                  className={cls("mb-1 block w-full rounded-md border-2 border-solid px-2.5 py-1.5 text-left transition last:mb-0", selectedMockSeriesId === test.id ? "border-[#2856A5] ring-1 ring-[#2856A5]/20" : "border-[#CBD5E1] hover:border-[#64748B]")}
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="min-w-0 truncate text-sm font-bold leading-5 text-slate-800">{title}</span>
-                    <span className={cls("shrink-0 text-[10px] font-extrabold", completed ? "text-emerald-700" : progress ? "text-[#2856A5]" : "text-slate-400")}>{percent + "%"}</span>
+    {page === "mock" && publishedTestMode === "vijaya" && <div className="mt-2 space-y-2.5">
+      {paperMockSeriesTests.length === 0
+        ? <Panel className="p-4 text-sm text-slate-500">No Vijaya Series tests are published for {paperCode === "paper1" ? "Paper 1" : "Paper 2"} yet.</Panel>
+        : paperMockSeriesTests.map((test, index) => {
+          const progress = getPublishedTestProgress(test);
+          const paperLabel = test.paper === "paper1" ? "Paper-1 (General Knowledge)" : "Paper-2 (Kannada, English & Computer)";
+          const seriesNumber = Number((test.title.en || "").match(/Mock\s+(\d+)/i)?.[1] || index + 1);
+          return <Panel key={test.id} className="overflow-hidden border-[#D9E1ED] p-3 sm:p-4">
+            <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_190px] sm:items-center">
+              <div className="flex min-w-0 items-center gap-3">
+                <div className="flex h-[104px] w-[82px] shrink-0 flex-col items-center justify-center rounded-xl bg-gradient-to-b from-[#315AC1] to-[#203F9B] px-1 text-center text-white shadow-md">
+                  <span className="text-[9px] font-extrabold leading-3">VIJAYA FDA-SDA</span>
+                  <span className="mt-1 text-[10px] font-black tracking-[0.18em]">MOCK</span>
+                  <span className="text-4xl font-black leading-none">{seriesNumber}</span>
+                  <span className="mt-1 w-full truncate text-[9px] font-bold">{test.paper === "paper1" ? "Paper 1" : "Paper 2"}</span>
+                  <span className="text-[8px]">Vijaya Series</span>
+                </div>
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h3 className="text-base font-extrabold leading-6 text-slate-900">Vijaya Mock {seriesNumber} · {paperLabel}</h3>
+                    <span className="rounded-full bg-[#E4EDFC] px-2.5 py-1 text-[10px] font-extrabold text-[#2856A5]">Available now</span>
                   </div>
-                  <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-slate-100">
-                    <div className={cls("h-full rounded-full transition-all", completed ? "bg-emerald-500" : "bg-[#2B59A5]")} style={{ width: Math.max(progress ? percent : 0, progress && percent === 0 ? 2 : 0) + "%" }} />
-                  </div>
-                  <div className="mt-0.5 text-[11px] font-medium leading-4 text-slate-600">{progressText}</div>
-                </button>;
-              })}
-            </div>}
-            {mockSeriesProgressError && <p className="mt-1 text-[10px] text-rose-600">Progress unavailable: {mockSeriesProgressError}</p>}
-          </div>}
-      </div>
-      {selectedMockSeries && (() => { const progress = getPublishedTestProgress(selectedMockSeries); return <div className="mt-1.5 border-t border-slate-200 pt-1.5">
-        <div className="flex flex-wrap items-center justify-between gap-1.5">
-          <div className="text-xs leading-5 font-medium text-slate-600">{selectedMockSeries.total_questions} questions · {selectedMockSeries.duration_minutes} minutes · +1 / −{selectedMockSeries.negative_mark} · {progress.statusLabel}: {progress.answeredCount}/{progress.totalQuestions} answered</div>
-          <button type="button" disabled={starting || bankLoading} onClick={() => void startPublishedPYQTest(selectedMockSeries)} className="rounded-lg bg-[#2856A5] px-3 py-2 text-xs font-extrabold text-white hover:bg-[#204887] disabled:opacity-40">{starting ? "Preparing…" : "Start Vijaya Mock →"}</button>
-        </div>
-        <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-slate-100"><div className="h-full rounded-full bg-[#2856A5]" style={{width: progress.progressPercent + "%"}} /></div>
-        <div className="mt-0.5 text-right text-[10px] font-extrabold text-[#2856A5]">{progress.progressPercent}% completed</div>
-      </div>; })()}
+                  <p className="mt-1 text-sm text-slate-600">{test.total_questions} questions · {test.duration_minutes} min · +1 / −{test.negative_mark}</p>
+                </div>
+              </div>
+              <div className="border-t border-dashed border-slate-300 pt-3 sm:border-l sm:border-t-0 sm:pl-4 sm:pt-0">
+                <div className="text-[11px] font-extrabold tracking-wider text-slate-500">COMPLETION</div>
+                <div className="mt-1 flex items-baseline gap-1.5"><span className="text-2xl font-black text-[#2856A5]">{progress.progressPercent}%</span><span className="text-xs text-slate-500">{progress.answeredCount}/{progress.totalQuestions} answered</span></div>
+                <div className="mt-2 h-2 overflow-hidden rounded-full bg-slate-100"><div className={cls("h-full rounded-full transition-all",progress.status === "submitted" || progress.status === "timed_out" ? "bg-emerald-500" : "bg-[#2B59A5]")} style={{width:progress.progressPercent+"%"}} /></div>
+                <button type="button" disabled={starting || bankLoading} onClick={() => {setSelectedMockSeriesId(test.id);void startPublishedPYQTest(test);}} className="mt-3 w-full rounded-full bg-[#214FC0] px-4 py-2 text-sm font-extrabold text-white hover:bg-[#1D459F] disabled:opacity-50">{starting ? "Preparing…" : "▶ Attempt"}</button>
+              </div>
+            </div>
+          </Panel>;
+        })}
     </div>}
 
     <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-lg bg-slate-50 px-3 py-2 text-[10px] text-slate-600 sm:text-xs">
