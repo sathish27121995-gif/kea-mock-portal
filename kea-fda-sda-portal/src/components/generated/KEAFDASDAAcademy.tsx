@@ -196,7 +196,7 @@ const previousPaperCatalogue: Record<string, PreviousPaperMeta> = {
     title: "KEA SDA October 2026 · Paper 2 (Kannada, English & Computer)"
   }
 };
-type PublishedMockTest = { id: string; title: { en?: string; kn?: string }; exam: string; paper: string; duration_minutes: number; total_questions: number; negative_mark: number };
+type PublishedMockTest = { id: string; title: { en?: string; kn?: string }; exam: string; paper: string; duration_minutes: number; total_questions: number; negative_mark: number; created_at?: string };
 type MockSeriesProgress = { mock_test_id: string; answered_count: number; total_questions: number; status: string; progress_percent: number };
 type BankQuestion = {
   id: string;
@@ -363,11 +363,11 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
     const [subjectResult, topicResult, mockTestResult, papersResult, pyqTestResult, mockSeriesTestResult, sectionalTestResult, publishedCountResult] = await Promise.all([
       supabaseClient.from("subjects").select("id, paper, slug, name, sort_order, active").eq("active", true).order("sort_order", { ascending: true }),
       supabaseClient.from("topics").select("id, subject_id, slug, name, sort_order, active").eq("active", true).order("sort_order", { ascending: true }),
-      supabaseClient.from("mock_tests").select("id, title, exam, paper, duration_minutes, total_questions, negative_mark").eq("published", true).eq("test_type", "full_mock").order("created_at", { ascending: false }),
+      supabaseClient.from("mock_tests").select("id, title, exam, paper, duration_minutes, total_questions, negative_mark, created_at").eq("published", true).eq("test_type", "full_mock").order("created_at", { ascending: true }),
       supabaseClient.from("study_materials").select("id, title, description, exam, paper, file_url, material_type, created_at").eq("published", true).eq("material_type", "pdf").order("created_at", { ascending: false }),
       supabaseClient.from("mock_tests").select("id, title, exam, paper, duration_minutes, total_questions, negative_mark").eq("published", true).eq("test_type", "pyq").order("created_at", { ascending: false }),
-      supabaseClient.from("mock_tests").select("id, title, exam, paper, duration_minutes, total_questions, negative_mark").eq("published", true).eq("test_type", "mock_series").order("created_at", { ascending: true }),
-      supabaseClient.from("mock_tests").select("id, title, exam, paper, duration_minutes, total_questions, negative_mark").eq("published", true).eq("test_type", "sectional").order("created_at", { ascending: true }),
+      supabaseClient.from("mock_tests").select("id, title, exam, paper, duration_minutes, total_questions, negative_mark, created_at").eq("published", true).eq("test_type", "mock_series").order("created_at", { ascending: true }),
+      supabaseClient.from("mock_tests").select("id, title, exam, paper, duration_minutes, total_questions, negative_mark, created_at").eq("published", true).eq("test_type", "sectional").order("created_at", { ascending: true }),
       supabaseClient.from("questions").select("id", { count: "exact", head: true }).eq("status", "published")
     ]);
     const questionResult = await fetchAllBankQuestions();
@@ -758,7 +758,12 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
   const selectedQuestionCount = selectedQuestionRows.length;
   const paperFullMockTests = publishedMockTests.filter(test => test.paper === paperCode);
   const paperSectionalTests = publishedSectionalTests.filter(test => test.paper === paperCode);
-  const paperMockSeriesTests = publishedMockSeriesTests.filter(test => test.paper === paperCode);
+  const paperMockSeriesTests = publishedMockSeriesTests
+    .filter(test => test.paper === paperCode)
+    .sort((a, b) => {
+      const number = (test: PublishedMockTest) => Number((test.title.en || "").match(/Mock\s+(\d+)/i)?.[1] || 0);
+      return number(a) - number(b) || (a.created_at || "").localeCompare(b.created_at || "");
+    });
   const selectedFullMock = paperFullMockTests.find(test => test.id === selectedFullMockId);
   const selectedSectionalTest = paperSectionalTests.find(test => test.id === selectedSectionalTestId);
   const selectedMockSeries = paperMockSeriesTests.find(test => test.id === selectedMockSeriesId);
@@ -800,17 +805,8 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
       return subject + (setNumber ? " · Set " + setNumber : "") + " · " + paperLabel;
     }
 
-    let short = englishTitle
-      .replace(/^KEA Academy\s*/i, "")
-      .replace(/^KEA FDA\/SDA\s*/i, "")
-      .replace(/^KEA FDA\s*/i, "FDA ")
-      .replace(/^KEA SDA\s*/i, "SDA ")
-      .replace(/^Vijaya FDA-SDA\s*/i, "")
-      .replace(/\s*[·—-]\s*Paper\s*[12].*$/i, "")
-      .trim();
-    short = short.replace(/^Full Mock/i, "Mock");
-    short = short.replace(/^Original Practice Mock/i, "Original Mock");
-    return short + " · " + paperLabel;
+    const mockIndex = paperFullMockTests.findIndex(item => item.id === test.id);
+    return "Mock " + (mockIndex >= 0 ? mockIndex + 1 : 1) + " · " + paperLabel;
   };
   const publishedQuestionCount = liveQuestionCount;
   const draftQuestionCount = bankQuestions.filter(q => q.status === "draft").length;
@@ -1238,7 +1234,7 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
           setSelectedFullMockId(publishedMockTests.find(test => test.paper === nextPaper)?.id || "");
           setSelectedSectionalTestId(publishedSectionalTests.find(test => test.paper === nextPaper)?.id || "");
           setSelectedMockSeriesId(publishedMockSeriesTests.find(test => test.paper === nextPaper)?.id || "");
-          setMockSeriesPickerOpen(false);
+          setMockSeriesPickerOpen(publishedTestMode === "subject" && publishedSectionalTests.some(test => test.paper === nextPaper));
         }} style={{ border: "2px solid " + (paper === p ? "#2856A5" : "#94A3B8"), borderRadius: "10px", backgroundColor: paper === p ? "#EEF4FF" : "#FFFFFF", boxSizing: "border-box" }} className={cls("flex min-h-10 w-full items-center gap-2 rounded-lg border-2 border-solid px-3 py-2 text-left text-xs font-bold sm:text-sm", paper === p ? "border-[#2856A5] bg-[#EEF4FF] text-[#214D91] shadow-[inset_3px_0_0_#2856A5]" : "border-[#DCE3EE] bg-white text-slate-700 hover:border-blue-300")}>
           <span className={cls("text-sm", paper === p ? "text-[#2856A5]" : "text-slate-400")}>{paper === p ? "◉" : "○"}</span>{p}
         </button>)}
@@ -1293,7 +1289,10 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
           key={option.id}
           type="button"
           aria-pressed={publishedTestMode===option.id}
-          onClick={() => { setPublishedTestMode(option.id); setMockSeriesPickerOpen(false); }}
+          onClick={() => {
+            setPublishedTestMode(option.id);
+            setMockSeriesPickerOpen(option.id === "subject" && paperSectionalTests.length > 0);
+          }}
           style={{border:"2px solid " + (publishedTestMode===option.id ? "#2856A5" : "#CBD5E1"),borderRadius:"9px",boxSizing:"border-box",backgroundColor:publishedTestMode===option.id ? "#2856A5" : "#FFFFFF",color:publishedTestMode===option.id ? "#FFFFFF" : "#334155"}}
           className="flex min-h-10 min-w-0 flex-col items-center justify-center gap-0 rounded-lg border-2 border-solid px-1.5 py-1 text-center text-[10px] font-extrabold leading-4 transition sm:flex-row sm:gap-1.5 sm:px-2.5 sm:text-xs"
         ><span className="truncate">{option.label}</span><span className={cls("text-[9px] font-bold sm:text-[10px]",publishedTestMode===option.id?"text-blue-100":"text-slate-500")}>{option.count}</span></button>)}
