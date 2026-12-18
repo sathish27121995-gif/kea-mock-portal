@@ -328,6 +328,8 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
   const [performanceProfiles, setPerformanceProfiles] = useState<PerformanceProfile[]>([]);
   const [performanceProfilesLoaded, setPerformanceProfilesLoaded] = useState(false);
   const [selectedPerformanceUserId, setSelectedPerformanceUserId] = useState("");
+  const [performanceRefreshKey, setPerformanceRefreshKey] = useState(0);
+  const [mistakeRefreshKey, setMistakeRefreshKey] = useState(0);
   const [performanceAttempts, setPerformanceAttempts] = useState<PerformanceAttempt[]>([]);
   const [performanceAnswers, setPerformanceAnswers] = useState<PerformanceAnswer[]>([]);
   const [performanceQuestions, setPerformanceQuestions] = useState<PerformanceQuestionMeta[]>([]);
@@ -627,7 +629,7 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
     };
     void load();
     return () => { cancelled = true; };
-  }, [page, userRole, selectedMistakeUserId, mistakeProfilesLoaded, mistakeProfileError, supabaseClient]);
+  }, [page, userRole, selectedMistakeUserId, mistakeProfilesLoaded, mistakeProfileError, mistakeRefreshKey, supabaseClient]);
 
   useEffect(() => {
     if ((page !== "mock" && page !== "pyq") || running) return;
@@ -797,7 +799,34 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
     };
     void loadPerformance();
     return () => { cancelled = true; };
-  }, [page, supabaseClient, userRole, selectedPerformanceUserId, performanceProfilesLoaded, performanceProfileError]);
+  }, [page, supabaseClient, userRole, selectedPerformanceUserId, performanceProfilesLoaded, performanceProfileError, performanceRefreshKey]);
+  // Keep both admin accounts' reports synchronized when either account saves answers,
+  // submits a test, or reviews a mistake. Report queries remain scoped to the selected account.
+  useEffect(() => {
+    let active = true;
+    const channel = supabaseClient
+      .channel("academy-progress-live-sync")
+      .on("postgres_changes", { event: "*", schema: "public", table: "test_attempts" }, () => {
+        if (!active) return;
+        setPerformanceRefreshKey(value => value + 1);
+        setMistakeRefreshKey(value => value + 1);
+      })
+      .on("postgres_changes", { event: "*", schema: "public", table: "attempt_answers" }, () => {
+        if (!active) return;
+        setPerformanceRefreshKey(value => value + 1);
+        setMistakeRefreshKey(value => value + 1);
+      })
+      .on("postgres_changes", { event: "*", schema: "public", table: "mistake_review_progress" }, () => {
+        if (!active) return;
+        setMistakeRefreshKey(value => value + 1);
+      })
+      .subscribe();
+    return () => {
+      active = false;
+      void supabaseClient.removeChannel(channel);
+    };
+  }, [supabaseClient]);
+
   const paperCode = paper.startsWith("Paper 1") ? "paper1" : "paper2";
   const subjectsForPaper = bankSubjects.filter(s => s.paper === paperCode);
   const selectedQuestionRows = bankQuestions.filter(q => {
@@ -2296,7 +2325,7 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
           <p className="mt-0.5 text-xs text-slate-600 sm:text-sm">{userRole === "admin" ? "Review a student's saved incorrect answers and learning progress." : "Revisit saved wrong answers. Two consecutive correct reviews clear a mistake; a new wrong answer adds it back."}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          {userRole === "admin" && <label className="text-[10px] font-extrabold text-slate-500">STUDENT REPORT
+          {userRole === "admin" && <label className="text-[10px] font-extrabold text-slate-500">ACCOUNT REPORT
             <select value={selectedMistakeUserId} onChange={event => { setSelectedMistakeUserId(event.target.value); setMistakePaperFilter("all"); setMistakeSubjectFilter(""); setMistakeTopicFilter(""); }} disabled={!mistakeProfiles.length || mistakeLoading} style={{border:"2px solid #64748B",borderRadius:"10px",boxSizing:"border-box"}} className="mt-1 block min-w-[175px] rounded-lg border-2 border-solid border-[#64748B] bg-white px-3 py-2 text-xs font-bold text-slate-700 disabled:opacity-60">
               {mistakeProfiles.length === 0 ? <option value="">No accounts available</option> : mistakeProfiles.map(profile => <option key={profile.id} value={profile.id}>{profile.display_name || "Student"}{profile.role === "admin" ? " (Admin)" : ""}</option>)}
             </select>
@@ -2537,7 +2566,7 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
       <div className="flex flex-wrap items-end justify-between gap-2">
         <div><h2 className="text-base font-black text-slate-900 sm:text-lg">Performance Analytics</h2><p className="mt-0.5 text-[11px] text-slate-500 sm:text-xs">{userRole === "admin" ? "View a student's saved test results, accuracy and weak topics." : "Calculated from submitted and timed-out tests and saved responses."}</p></div>
         <div className="flex flex-wrap items-center gap-1.5">
-          {userRole === "admin" && <label className="block text-[10px] font-bold text-slate-500">STUDENT REPORT
+          {userRole === "admin" && <label className="block text-[10px] font-bold text-slate-500">ACCOUNT REPORT
             <select value={selectedPerformanceUserId} onChange={event => setSelectedPerformanceUserId(event.target.value)} disabled={!performanceProfiles.length || performanceLoading} style={{border:"2px solid #64748B",borderRadius:"10px",boxSizing:"border-box"}} className="mt-0.5 block min-w-[170px] rounded-lg border-2 border-solid border-[#64748B] bg-white px-2.5 py-1.5 text-[11px] font-bold text-slate-700 disabled:opacity-60">
               {performanceProfiles.length === 0 ? <option value="">No accounts available</option> : performanceProfiles.map(profile => <option key={profile.id} value={profile.id}>{profile.display_name || "Student"}{profile.role === "admin" ? " (Admin)" : ""}</option>)}
             </select>
