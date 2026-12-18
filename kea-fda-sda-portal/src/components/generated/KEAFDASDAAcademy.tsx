@@ -772,7 +772,6 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
     return { answeredCount, totalQuestions, progressPercent, status, statusLabel };
   };
   const getShortPublishedTestTitle = (test: PublishedMockTest, group: "full" | "subject" | "vijaya") => {
-    const isKannada = lang === "ಕನ್ನಡ";
     const fullTitle = (test.title.en || test.title.kn) || "Test";
     const englishTitle = test.title.en || fullTitle;
     const paperLabel = test.paper === "paper2"
@@ -794,28 +793,20 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
         "General Science": "Science",
         "General English": "English",
         "General Kannada": "Kannada",
-        "Computer Knowledge": "Computer",
-        "ಸಂವಿಧಾನ ಮತ್ತು ಆಡಳಿತ": "ಸಂವಿಧಾನ",
-        "ಅರ್ಥಶಾಸ್ತ್ರ ಮತ್ತು ಗ್ರಾಮೀಣಾಭಿವೃದ್ಧಿ": "ಅರ್ಥಶಾಸ್ತ್ರ",
-        "ಇತಿಹಾಸ ಮತ್ತು ಸಂಸ್ಕೃತಿ": "ಇತಿಹಾಸ",
-        "ಸಾಮಾನ್ಯ ವಿಜ್ಞಾನ": "ವಿಜ್ಞಾನ",
-        "ಸಾಮಾನ್ಯ ಇಂಗ್ಲಿಷ್": "ಇಂಗ್ಲಿಷ್",
-        "ಸಾಮಾನ್ಯ ಕನ್ನಡ": "ಕನ್ನಡ",
-        "ಕಂಪ್ಯೂಟರ್ ಜ್ಞಾನ": "ಕಂಪ್ಯೂಟರ್",
-        "ಪ್ರಚಲಿತ ವಿದ್ಯಮಾನಗಳು": "ಪ್ರಚಲಿತ"
+        "Computer Knowledge": "Computer"
       };
       subject = shortSubjects[subject] || subject;
-      const setNumber = (test.title.en || "").match(/Sectional(?:\\s+Test)?\\s*(\\d+)/i)?.[1] || "";
+      const setNumber = (test.title.en || "").match(/Sectional(?:\s+Test)?\s*(\d+)/i)?.[1] || "";
       return subject + (setNumber ? " · Set " + setNumber : "") + " · " + paperLabel;
     }
 
     let short = englishTitle
-      .replace(/^KEA Academy\\s*/i, "")
-      .replace(/^KEA FDA\\/SDA\\s*/i, "")
-      .replace(/^KEA FDA\\s*/i, "FDA ")
-      .replace(/^KEA SDA\\s*/i, "SDA ")
-      .replace(/^Vijaya FDA-SDA\\s*/i, "")
-      .replace(/\\s*[·—-]\\s*Paper\\s*[12].*$/i, "")
+      .replace(/^KEA Academy\s*/i, "")
+      .replace(/^KEA FDA\/SDA\s*/i, "")
+      .replace(/^KEA FDA\s*/i, "FDA ")
+      .replace(/^KEA SDA\s*/i, "SDA ")
+      .replace(/^Vijaya FDA-SDA\s*/i, "")
+      .replace(/\s*[·—-]\s*Paper\s*[12].*$/i, "")
       .trim();
     short = short.replace(/^Full Mock/i, "Mock");
     short = short.replace(/^Original Practice Mock/i, "Original Mock");
