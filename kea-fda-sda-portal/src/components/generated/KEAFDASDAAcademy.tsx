@@ -887,8 +887,8 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
       : "Paper-1 (General Knowledge)";
 
     if (group === "vijaya") {
-      const number = englishTitle.match(/Mock\s+(\d+)/i)?.[1] || fullTitle.match(/(\d+)/)?.[1] || "";
-      return "Vijaya Mock " + (number || "Series") + " · " + paperLabel;
+      const orderedIndex = paperMockSeriesTests.findIndex(item => item.id === test.id);
+      return "Vijaya Mock " + (orderedIndex >= 0 ? orderedIndex + 1 : 1) + " · " + paperLabel;
     }
 
     if (group === "subject") {
@@ -1561,7 +1561,7 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
         : paperMockSeriesTests.map((test, index) => {
           const progress = getPublishedTestProgress(test);
           const paperLabel = test.paper === "paper1" ? "Paper-1 (General Knowledge)" : "Paper-2 (Kannada, English & Computer)";
-          const seriesNumber = Number((test.title.en || "").match(/Mock\s+(\d+)/i)?.[1] || index + 1);
+          const seriesNumber = index + 1;
           const subjectTests = paperSectionalTests;
           return <Panel key={test.id} className="overflow-hidden border-[#D9E1ED] p-3 sm:p-4">
             <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_190px] sm:items-center">
