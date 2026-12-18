@@ -172,7 +172,7 @@ async function loadHistory(){
 }
 function pct(n,d){return d?Math.round((Number(n||0)/Number(d))*100):0}
 function csvCell(v){const x=String(v??'');return '"'+x.replace(/"/g,'""')+'"'}
-function downloadCsv(rows){const csv='\ufeff'+rows.map(r=>r.map(csvCell).join(',')).join('\r\n');const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=`KEA_Performance_Report_${new Date().toISOString().slice(0,10)}.csv`;document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url)}
+function downloadCsv(rows){const csv='\ufeff'+rows.map(r=>r.map(csvCell).join(',')).join('\r\n');const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=`KEA_Performance_Report_${new Date().toISOString().slice(0,10)}.csv`;a.style.display='none';document.body.appendChild(a);a.click();a.remove();/* Safari/iOS may not finish opening a Blob URL before the click handler returns. */setTimeout(()=>URL.revokeObjectURL(url),60000)}
 async function loadPerformance(){
  const completed=recentAttempts.filter(a=>['submitted','timed_out'].includes(a.status));
  const attemptIds=completed.map(a=>a.id);
@@ -196,13 +196,15 @@ async function loadPerformance(){
  const weakList=Object.entries(weak).sort((a,b)=>b[1]-a[1]).slice(0,10);
  $('weakTopics').innerHTML=weakList.length?`<table class="history-table"><thead><tr><th>Subject · Topic</th><th>Open mistakes</th><th>Suggested action</th></tr></thead><tbody>${weakList.map(([k,n])=>`<tr><td>${esc(k)}</td><td>${n}</td><td>Revise and retry</td></tr>`).join('')}</tbody></table>`:'<div class="empty">No open mistake records are available yet. Keep attempting tests and review incorrect answers.</div>';
 }
-function exportPerformanceCsv(){
- const out=[['Record Type','Attempt Date','Test / Paper','Exam','Paper Type','Year','Mode','Language','Status','Score','Accuracy %','Total Questions','Attempted','Correct','Wrong','Skipped','Duration Seconds','Question ID','Question No.','Subject','Topic','Difficulty','Selected Option','Marked for Review','Mistake Status','Consecutive Correct']];
+async function exportPerformanceCsv(){
+ const btn=$('exportPerformanceBtn');const oldLabel=btn.textContent;btn.disabled=true;btn.textContent='Preparing CSV…';
+ try{await loadHistory();const out=[['Record Type','Attempt Date','Test / Paper','Exam','Paper Type','Year','Mode','Language','Status','Score','Accuracy %','Total Questions','Attempted','Correct','Wrong','Skipped','Duration Seconds','Question ID','Question No.','Subject','Topic','Difficulty','Selected Option','Marked for Review','Mistake Status','Consecutive Correct']];
  for(const a of recentAttempts){const done=['submitted','timed_out'].includes(a.status);out.push(['ATTEMPT',a.submitted_at||a.created_at,a.papers?.title||'',a.papers?.exams?.code||'',a.papers?.paper_type||'',a.papers?.year||'',a.mode||'',a.language||'',a.status,done?a.score:'',done?(a.accuracy??pct(a.correct_count,a.total_questions)):'',a.total_questions??'',a.answered_count??'',a.correct_count??'',a.wrong_count??'',a.unanswered_count??'',a.duration_seconds??'','','','','','','','','','']);}
  for(const m of mistakeRows){const q=questionMeta[m.question_id]||{};out.push(['MISTAKE',m.last_attempted_at,'','','','','','','', '', '', '', '', '', '', '', '',m.question_id,q.question_number??'',q.subject??'',q.topic??'',q.difficulty??'','','',m.is_mastered?'Mastered':'Needs revision',m.consecutive_correct??0]);}
  const attemptById=Object.fromEntries(recentAttempts.map(a=>[a.id,a]));
  for(const r of responseRows){const a=attemptById[r.attempt_id]||{},q=questionMeta[r.question_id]||{};out.push(['RESPONSE',r.answered_at,a.papers?.title||'',a.papers?.exams?.code||'',a.papers?.paper_type||'',a.papers?.year||'',a.mode||'',a.language||'',a.status||'', '', '', '', '', '', '', '', '',r.question_id,q.question_number??'',q.subject??'',q.topic??'',q.difficulty??'',r.selected_option_index===null?'':String.fromCharCode(65+Number(r.selected_option_index)),r.marked_for_review?'Yes':'No','Correctness not exposed to student report','']);}
- downloadCsv(out);
+ downloadCsv(out);btn.textContent='CSV report generated';setTimeout(()=>{btn.textContent=oldLabel;btn.disabled=false},1800);
+ }catch(e){alert('CSV export failed: '+(e?.message||e));btn.textContent=oldLabel;btn.disabled=false}
 }
 $('exportPerformanceBtn').onclick=exportPerformanceCsv;
 async function startTest(id){const t=allTests.find(x=>x.id===id);if(!t)return;const {data:qs,error}=await db.from('student_questions').select('id,paper_id,question_number,subject,topic,question_en,question_kn,options_en,options_kn').eq('paper_id',id).order('question_number');if(error){alert(error.message);return}if(!qs?.length){alert('This paper has no questions yet.');return}const {data:attempt,error:ae}=await db.from('user_attempts').insert({user_id:currentUser.id,paper_id:id,mode:'exam',language:'en',total_questions:qs.length}).select().single();if(ae){alert(ae.message);return}activeAttempt=attempt;activeQuestions=qs;currentTest=t;answers={};marked=new Set();questionIndex=0;$('studentView').classList.add('hidden');$('testRunner').classList.remove('hidden');$('runTitle').textContent=t.title;$('runMeta').textContent=`${qs.length} questions • ${t.total_marks??qs.length} marks • ${t.duration_minutes} minutes`;secondsLeft=(t.duration_minutes||60)*60;await loadSavedAnswers();startTimer();await renderQuestion();window.scrollTo({top:0,behavior:'smooth'})}
