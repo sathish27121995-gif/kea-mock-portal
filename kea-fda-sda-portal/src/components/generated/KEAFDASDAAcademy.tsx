@@ -1307,7 +1307,8 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
           const progress = getPublishedTestProgress(test);
           const paperLabel = test.paper === "paper1" ? "Paper-1 (General Knowledge)" : "Paper-2 (Kannada, English & Computer)";
           const subjectTests = publishedSectionalTests.filter(section => section.paper === test.paper);
-          const mockNumber = index + 1;
+          const orderedMocks = [...publishedMockTests].sort((a, b) => (a.created_at || "").localeCompare(b.created_at || ""));
+          const mockNumber = [...new Set(orderedMocks.map(item => item.created_at || item.id))].indexOf(test.created_at || test.id) + 1;
           return <Panel key={test.id} className="overflow-hidden border-[#D9E1ED] p-3 sm:p-4">
             <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_190px] sm:items-center">
               <div className="flex min-w-0 items-center gap-3">
