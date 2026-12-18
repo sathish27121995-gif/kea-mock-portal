@@ -785,7 +785,7 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
 
     if (group === "vijaya") {
       const number = englishTitle.match(/Mock\s+(\d+)/i)?.[1] || fullTitle.match(/(\d+)/)?.[1] || "";
-      return "Mock " + (number || "Series") + " · " + paperLabel;
+      return "Vijaya Mock " + (number || "Series") + " · " + paperLabel;
     }
 
     if (group === "subject") {
