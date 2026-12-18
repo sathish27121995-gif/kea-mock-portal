@@ -21,6 +21,10 @@ const nav = [{
   label: "Subject Practice",
   icon: "▦"
 }, {
+  id: "newsets",
+  label: "New Practice Sets",
+  icon: "✦"
+}, {
   id: "notes",
   label: "Study Notes",
   icon: "▧"
@@ -838,7 +842,10 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
   });
   const selectedQuestionCount = selectedQuestionRows.length;
   const paperFullMockTests = publishedMockTests.filter(test => test.paper === paperCode);
-  const paperSectionalTests = publishedSectionalTests.filter(test => test.paper === paperCode);
+  // Curated original practice sets are deliberately kept out of Subject Practice and mock cards.
+  const isNewPracticeSet = (test: PublishedMockTest) => (test.title.en || test.title.kn || "").toLocaleLowerCase().includes("original kea-style mini practice set");
+  const paperNewPracticeSets = publishedSectionalTests.filter(test => test.paper === paperCode && isNewPracticeSet(test));
+  const paperSectionalTests = publishedSectionalTests.filter(test => test.paper === paperCode && !isNewPracticeSet(test));
   const paperSectionalGroups = paperSectionalTests.reduce((groups, test) => {
     const fullTitle = test.title.en || test.title.kn || "Subject";
     const subjectName = (fullTitle.split("·").slice(1).join("·").trim() || fullTitle)
@@ -1498,6 +1505,15 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
             </div>
           </Panel>;
         })}
+    </div>}
+
+    {page === "newsets" && <div className="mt-2 space-y-3">
+      <div className="flex flex-wrap items-center justify-between gap-2"><div><h2 className="text-lg font-black text-slate-900">New Practice Sets</h2><p className="mt-0.5 text-xs text-slate-500">Original bilingual KEA-style practice papers. Separate from full mocks, Vijaya Series and PYQs.</p></div><span className="rounded-full bg-[#E4EDFC] px-3 py-1.5 text-[10px] font-extrabold text-[#2856A5]">{paperNewPracticeSets.length} sets · {paperNewPracticeSets.reduce((n,t)=>n+(Number(t.total_questions)||0),0)} questions</span></div>
+      {paperNewPracticeSets.length === 0 ? <Panel className="p-4 text-sm text-slate-500">No new practice sets are published for {paperCode === "paper1" ? "Paper 1" : "Paper 2"} yet. Use the other paper selector above to check the second paper.</Panel> : paperNewPracticeSets.map(test => {
+        const progress = getPublishedTestProgress(test);
+        const paperLabel = test.paper === "paper1" ? "Paper 1 · General Knowledge" : "Paper 2 · Kannada, English & Computer";
+        return <Panel key={test.id} className="border-[#D9E1ED] p-3 sm:p-4"><div className="flex flex-wrap items-start justify-between gap-3"><div className="min-w-0 flex-1"><div className="flex flex-wrap items-center gap-2"><span className="rounded-full bg-emerald-50 px-2.5 py-1 text-[10px] font-extrabold text-emerald-700">ORIGINAL PRACTICE</span><span className="rounded-full bg-[#E4EDFC] px-2.5 py-1 text-[10px] font-extrabold text-[#2856A5]">{paperLabel}</span></div><h3 className="mt-2 text-sm font-extrabold leading-5 text-slate-900">{test.title.en || test.title.kn}</h3><p className="mt-1 text-xs text-slate-500">{test.total_questions} questions · {test.duration_minutes} min · +1 / −{test.negative_mark} · Bilingual</p><p className="mt-1 text-[10px] text-slate-400">Original AI-authored KEA-style practice · not an official previous-year paper</p></div><div className="w-full sm:w-40"><div className="flex items-baseline justify-between"><span className="text-[10px] font-extrabold text-slate-500">PROGRESS</span><span className="text-sm font-black text-[#2856A5]">{progress.progressPercent}%</span></div><div className="mt-1 h-2 overflow-hidden rounded-full bg-slate-100"><div className="h-full rounded-full bg-[#2856A5]" style={{width:progress.progressPercent+"%"}} /></div><p className="mt-1 text-[10px] text-slate-500">{progress.answeredCount}/{progress.totalQuestions} answered</p><button type="button" disabled={starting || bankLoading} onClick={() => {setSelectedSectionalTestId(test.id);void startPublishedPYQTest(test);}} className="mt-2 w-full rounded-full bg-[#2856A5] px-3 py-2 text-xs font-extrabold text-white hover:bg-[#204887] disabled:opacity-50">{starting ? "Preparing…" : progress.status === "in_progress" ? "Continue set →" : "Start set →"}</button></div></div></Panel>;
+      })}
     </div>}
 
     {page === "practice" && <div className="mt-2 space-y-2">
