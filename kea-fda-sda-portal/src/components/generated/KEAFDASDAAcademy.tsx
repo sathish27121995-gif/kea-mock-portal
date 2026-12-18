@@ -322,6 +322,7 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
   const [bankLoading, setBankLoading] = useState(true);
   const [bankError, setBankError] = useState("");
   const [liveQuestionCount, setLiveQuestionCount] = useState(0);
+  const [subjectProgress, setSubjectProgress] = useState<Record<string, number>>({});
   const [performanceLoading, setPerformanceLoading] = useState(false);
   const [performanceError, setPerformanceError] = useState("");
   const [performanceProfileError, setPerformanceProfileError] = useState("");
@@ -828,6 +829,36 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
   }, [supabaseClient]);
 
   const paperCode = paper.startsWith("Paper 1") ? "paper1" : "paper2";
+  useEffect(() => {
+    if (page !== "practice") return;
+    let cancelled = false;
+    const loadSubjectProgress = async () => {
+      const { data: authData, error: authError } = await supabaseClient.auth.getUser();
+      if (authError || !authData.user) {
+        if (!cancelled) setSubjectProgress({});
+        return;
+      }
+      const { data, error } = await supabaseClient
+        .from("student_subject_progress")
+        .select("subject_id, attempted_questions")
+        .eq("user_id", authData.user.id)
+        .eq("paper", paperCode);
+      if (!cancelled) {
+        if (error) {
+          console.error("Could not load synchronized subject progress:", error.message);
+          setSubjectProgress({});
+        } else {
+          const next: Record<string, number> = {};
+          (data || []).forEach((row: { subject_id: string; attempted_questions: number }) => {
+            next[row.subject_id] = Number(row.attempted_questions) || 0;
+          });
+          setSubjectProgress(next);
+        }
+      }
+    };
+    void loadSubjectProgress();
+    return () => { cancelled = true; };
+  }, [page, paperCode, supabaseClient, performanceRefreshKey]);
   const subjectsForPaper = bankSubjects.filter(s => s.paper === paperCode);
   const selectedQuestionRows = bankQuestions.filter(q => {
     const subject = bankSubjects.find(s => s.id === q.subject_id);
@@ -1507,11 +1538,9 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
         : subjectsForPaper.map((subject, index) => {
           const subjectQuestionRows = bankQuestions.filter(q => q.status === "published" && q.paper === paperCode && q.subject_id === subject.id && q.question_type === "single_choice");
           const available = subjectQuestionRows.length;
-          const relatedTests = paperSectionalTests.filter(test => {
-            const title = (test.title.en || test.title.kn || "").toLocaleLowerCase();
-            return title.includes(subject.name.en.toLocaleLowerCase());
-          });
-          const answered = relatedTests.reduce((sum, test) => sum + getPublishedTestProgress(test).answeredCount, 0);
+          // Progress is question-level across every submitted attempt (subject practice, sectional, PYQ and full mocks).
+          // Repeated questions count once, so retakes never inflate completion.
+          const answered = Math.min(available, subjectProgress[subject.id] || 0);
           const percent = available > 0 ? Math.min(100, Math.floor(answered * 100 / available)) : 0;
           const selectedLength = Math.min(count, available);
           return <Panel key={subject.id} className="overflow-hidden border-[#D9E1ED] px-3 py-2.5 sm:px-3.5">
