@@ -1172,6 +1172,25 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
       return;
     }
     setAttemptResult(data as AttemptResult);
+    const { data: finishedAttempt } = await supabaseClient
+      .from("test_attempts")
+      .select("mock_test_id, total_questions, status, correct_count, wrong_count")
+      .eq("id", attemptId)
+      .maybeSingle();
+    if (finishedAttempt?.mock_test_id) {
+      const answered = Math.max(0, Number(finishedAttempt.correct_count || 0) + Number(finishedAttempt.wrong_count || 0));
+      const total = Math.max(0, Number(finishedAttempt.total_questions || 0));
+      setMockSeriesProgress(current => ({
+        ...current,
+        [finishedAttempt.mock_test_id]: {
+          mock_test_id: finishedAttempt.mock_test_id,
+          answered_count: Math.min(total, answered),
+          total_questions: total,
+          status: finishedAttempt.status || "submitted",
+          progress_percent: total ? Math.floor(Math.min(total, answered) * 100 / total) : 0
+        }
+      }));
+    }
     setConfirmSubmit(false);
     const { data: reviewData, error: reviewError } = await supabaseClient.rpc("get_academy_attempt_review", {
       p_attempt_id: attemptId
