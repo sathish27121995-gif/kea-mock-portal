@@ -1493,8 +1493,6 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
         })}
     </div>}
 
-
-  </div>
  </Panel>;
   const test = () => {
     if (!question) return <Panel className="p-4 text-sm text-slate-500">No question is loaded for this attempt.</Panel>;
