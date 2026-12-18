@@ -12,7 +12,10 @@
       "question_kn",
       "options_en",
       "options_kn",
-      "correct_option_index"
+      "correct_option_index",
+      "explanation_en",
+      "explanation_kn",
+      "difficulty"
     ],
     "properties": {
       "question_number": {
@@ -59,16 +62,12 @@
         "maximum": 3
       },
       "explanation_en": {
-        "type": [
-          "string",
-          "null"
-        ]
+        "type": "string",
+        "minLength": 12
       },
       "explanation_kn": {
-        "type": [
-          "string",
-          "null"
-        ]
+        "type": "string",
+        "minLength": 12
       },
       "official_key_note": {
         "type": [
