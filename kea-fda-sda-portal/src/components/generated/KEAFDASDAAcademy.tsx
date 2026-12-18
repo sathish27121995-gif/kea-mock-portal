@@ -564,7 +564,7 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
       const { data, error } = await supabaseClient
         .from("profiles")
         .select("id, display_name, role")
-        .eq("role", "student")
+        .in("role", ["student", "admin"])
         .order("display_name", { ascending: true });
       if (cancelled) return;
       if (error) {
@@ -576,8 +576,10 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
       }
       const profiles = (data || []) as PerformanceProfile[];
       setMistakeProfiles(profiles);
+      const { data: authData } = await supabaseClient.auth.getUser();
+      const ownProfile = profiles.find(profile => profile.id === authData.user?.id);
       setSelectedMistakeUserId(current =>
-        profiles.some(profile => profile.id === current) ? current : (profiles[0]?.id || "")
+        profiles.some(profile => profile.id === current) ? current : (ownProfile?.id || profiles.find(profile => profile.role === "student")?.id || profiles[0]?.id || "")
       );
       setMistakeProfilesLoaded(true);
     };
@@ -658,7 +660,7 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
       const { data, error } = await supabaseClient
         .from("profiles")
         .select("id, display_name, role")
-        .eq("role", "student")
+        .in("role", ["student", "admin"])
         .order("display_name", { ascending: true });
       if (cancelled) return;
       if (error) {
@@ -670,8 +672,10 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
       }
       const profiles = (data || []) as PerformanceProfile[];
       setPerformanceProfiles(profiles);
+      const { data: authData } = await supabaseClient.auth.getUser();
+      const ownProfile = profiles.find(profile => profile.id === authData.user?.id);
       setSelectedPerformanceUserId(current =>
-        profiles.some(profile => profile.id === current) ? current : (profiles[0]?.id || "")
+        profiles.some(profile => profile.id === current) ? current : (ownProfile?.id || profiles.find(profile => profile.role === "student")?.id || profiles[0]?.id || "")
       );
       setPerformanceProfilesLoaded(true);
       if (!profiles.length) setPerformanceLoading(false);
@@ -2294,7 +2298,7 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
         <div className="flex flex-wrap items-center gap-2">
           {userRole === "admin" && <label className="text-[10px] font-extrabold text-slate-500">STUDENT REPORT
             <select value={selectedMistakeUserId} onChange={event => { setSelectedMistakeUserId(event.target.value); setMistakePaperFilter("all"); setMistakeSubjectFilter(""); setMistakeTopicFilter(""); }} disabled={!mistakeProfiles.length || mistakeLoading} style={{border:"2px solid #64748B",borderRadius:"10px",boxSizing:"border-box"}} className="mt-1 block min-w-[175px] rounded-lg border-2 border-solid border-[#64748B] bg-white px-3 py-2 text-xs font-bold text-slate-700 disabled:opacity-60">
-              {mistakeProfiles.length === 0 ? <option value="">No student accounts</option> : mistakeProfiles.map(profile => <option key={profile.id} value={profile.id}>{profile.display_name || "Student"}</option>)}
+              {mistakeProfiles.length === 0 ? <option value="">No accounts available</option> : mistakeProfiles.map(profile => <option key={profile.id} value={profile.id}>{profile.display_name || "Student"}{profile.role === "admin" ? " (Admin)" : ""}</option>)}
             </select>
           </label>}
           <span className="rounded-lg bg-rose-50 px-3 py-2 text-xs font-extrabold text-rose-700">{pendingCount} pending</span>
@@ -2535,7 +2539,7 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
         <div className="flex flex-wrap items-center gap-1.5">
           {userRole === "admin" && <label className="block text-[10px] font-bold text-slate-500">STUDENT REPORT
             <select value={selectedPerformanceUserId} onChange={event => setSelectedPerformanceUserId(event.target.value)} disabled={!performanceProfiles.length || performanceLoading} style={{border:"2px solid #64748B",borderRadius:"10px",boxSizing:"border-box"}} className="mt-0.5 block min-w-[170px] rounded-lg border-2 border-solid border-[#64748B] bg-white px-2.5 py-1.5 text-[11px] font-bold text-slate-700 disabled:opacity-60">
-              {performanceProfiles.length === 0 ? <option value="">No student accounts</option> : performanceProfiles.map(profile => <option key={profile.id} value={profile.id}>{profile.display_name || "Student"}</option>)}
+              {performanceProfiles.length === 0 ? <option value="">No accounts available</option> : performanceProfiles.map(profile => <option key={profile.id} value={profile.id}>{profile.display_name || "Student"}{profile.role === "admin" ? " (Admin)" : ""}</option>)}
             </select>
           </label>}
           <button type="button" onClick={() => setPage("mock")} className="rounded-lg border border-[#DCE3EE] bg-white px-2.5 py-1.5 text-[11px] font-bold text-[#2856A5] hover:border-blue-300">Take a test →</button>
