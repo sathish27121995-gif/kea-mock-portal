@@ -335,6 +335,8 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
   const [performanceAnswers, setPerformanceAnswers] = useState<PerformanceAnswer[]>([]);
   const [performanceQuestions, setPerformanceQuestions] = useState<PerformanceQuestionMeta[]>([]);
   const [heatmapPaper, setHeatmapPaper] = useState<"paper1" | "paper2">("paper1");
+  const [heatmapSubjectId, setHeatmapSubjectId] = useState("all");
+  const [heatmapTopicId, setHeatmapTopicId] = useState("all");
   const [importBusy, setImportBusy] = useState(false);
   const fetchAllBankQuestions = async () => {
     const rows: BankQuestion[] = [];
@@ -2558,7 +2560,14 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
       : 0;
     const bestAttempt = [...performanceAttempts].sort((a, b) => percentageForAttempt(b) - percentageForAttempt(a))[0];
     const questionMeta = new Map(performanceQuestions.map(question => [question.id, question]));
-    const heatmapAnswers = performanceAnswers.filter(answer => questionMeta.get(answer.question_id)?.paper === heatmapPaper);
+    const heatmapSubjectOptions = bankSubjects.filter(subject => subject.active && subject.paper === heatmapPaper).sort((a,b) => a.sort_order-b.sort_order);
+    const heatmapTopicOptions = bankTopics.filter(topic => topic.active && (heatmapSubjectId === "all" || topic.subject_id === heatmapSubjectId)).sort((a,b) => a.sort_order-b.sort_order);
+    const heatmapAnswers = performanceAnswers.filter(answer => {
+      const meta = questionMeta.get(answer.question_id);
+      return meta?.paper === heatmapPaper
+        && (heatmapSubjectId === "all" || meta.subject_id === heatmapSubjectId)
+        && (heatmapTopicId === "all" || meta.topic_id === heatmapTopicId);
+    });
     const heatmapAnsweredRows = heatmapAnswers.filter(answer => answer.selected_option !== null);
     const heatmapCorrect = heatmapAnsweredRows.filter(answer => answer.is_correct === true).length;
     const heatmapWrong = heatmapAnsweredRows.filter(answer => answer.is_correct === false).length;
@@ -2625,9 +2634,17 @@ export const KEAFDASDAAcademy = ({ userRole, displayName = "Student", onSignOut,
               <div><h3 className="text-sm font-extrabold leading-5 text-slate-900">{heatmapAnswers.some(answer => Boolean(questionMeta.get(answer.question_id)?.topic_id)) ? "Subject / topic accuracy" : "Subject accuracy"}</h3><p className="text-xs text-slate-600">Weakest areas first · skipped shown separately.</p></div>
               <div className="flex flex-wrap items-center gap-1.5">
                 <div className="inline-flex rounded-lg border border-[#DCE3EE] bg-slate-50 p-0.5">
-                  <button type="button" onClick={() => setHeatmapPaper("paper1")} aria-pressed={heatmapPaper === "paper1"} className={cls("rounded-md px-2.5 py-0.5 text-[11px] font-extrabold transition", heatmapPaper === "paper1" ? "bg-[#2856A5] text-white shadow-sm" : "text-slate-600 hover:bg-white")}>Paper 1</button>
-                  <button type="button" onClick={() => setHeatmapPaper("paper2")} aria-pressed={heatmapPaper === "paper2"} className={cls("rounded-md px-2.5 py-0.5 text-[11px] font-extrabold transition", heatmapPaper === "paper2" ? "bg-[#2856A5] text-white shadow-sm" : "text-slate-600 hover:bg-white")}>Paper 2</button>
+                  <button type="button" onClick={() => { setHeatmapPaper("paper1"); setHeatmapSubjectId("all"); setHeatmapTopicId("all"); }} aria-pressed={heatmapPaper === "paper1"} className={cls("rounded-md px-2.5 py-0.5 text-[11px] font-extrabold transition", heatmapPaper === "paper1" ? "bg-[#2856A5] text-white shadow-sm" : "text-slate-600 hover:bg-white")}>Paper 1</button>
+                  <button type="button" onClick={() => { setHeatmapPaper("paper2"); setHeatmapSubjectId("all"); setHeatmapTopicId("all"); }} aria-pressed={heatmapPaper === "paper2"} className={cls("rounded-md px-2.5 py-0.5 text-[11px] font-extrabold transition", heatmapPaper === "paper2" ? "bg-[#2856A5] text-white shadow-sm" : "text-slate-600 hover:bg-white")}>Paper 2</button>
                 </div>
+                <select aria-label="Filter performance by subject" value={heatmapSubjectId} onChange={event => { setHeatmapSubjectId(event.target.value); setHeatmapTopicId("all"); }} className="max-w-[180px] rounded-lg border border-[#DCE3EE] bg-white px-2 py-1 text-[11px] font-bold text-slate-700">
+                  <option value="all">All subjects</option>
+                  {heatmapSubjectOptions.map(subject => <option key={subject.id} value={subject.id}>{lang === "ಕನ್ನಡ" ? (subject.name.kn || subject.name.en || subject.slug) : (subject.name.en || subject.name.kn || subject.slug)}</option>)}
+                </select>
+                <select aria-label="Filter performance by topic" value={heatmapTopicId} onChange={event => setHeatmapTopicId(event.target.value)} disabled={heatmapSubjectId === "all" || heatmapTopicOptions.length === 0} className="max-w-[180px] rounded-lg border border-[#DCE3EE] bg-white px-2 py-1 text-[11px] font-bold text-slate-700 disabled:bg-slate-50 disabled:text-slate-400">
+                  <option value="all">All topics</option>
+                  {heatmapTopicOptions.filter(topic => heatmapSubjectId !== "all" ? topic.subject_id === heatmapSubjectId : false).map(topic => <option key={topic.id} value={topic.id}>{lang === "ಕನ್ನಡ" ? (topic.name.kn || topic.name.en || topic.slug) : (topic.name.en || topic.name.kn || topic.slug)}</option>)}
+                </select>
                 <span className="rounded-full bg-blue-50 px-2.5 py-1 text-[11px] font-bold text-[#2856A5]">{topicRows.length} {heatmapAnswers.some(answer => Boolean(questionMeta.get(answer.question_id)?.topic_id)) ? "areas" : "subjects"}</span>
               </div>
             </div>
